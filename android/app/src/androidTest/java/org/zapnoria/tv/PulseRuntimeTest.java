@@ -100,4 +100,12 @@ public class PulseRuntimeTest {
        sc.onActivity(a->{assertEquals(0f,((ExoPlayer)((java.util.ArrayList<?>)field(a,"extraPlayers")).get(0)).getVolume(),.001f);call(a,"closePlayer");});
     }
  }
+
+ @Test public void coldStartAndInsetsAreSafe() throws Exception {
+    try(ActivityScenario<MainActivity> sc=ActivityScenario.launch(MainActivity.class)){
+       sc.onActivity(a->{View root=(View)field(a,"root");assertNotNull(root);call(a,"immersive");root.requestApplyInsets();assertNotNull(field(a,"web"));});
+       InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+       sc.onActivity(a->{View root=(View)field(a,"root");assertTrue(root.isAttachedToWindow());if(android.os.Build.VERSION.SDK_INT>=30&&!(boolean)field(a,"television")){android.view.WindowInsets insets=root.getRootWindowInsets();assertNotNull(insets);android.graphics.Insets bars=insets.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout());assertTrue(root.getPaddingTop()>=bars.top);assertTrue(root.getPaddingBottom()>=bars.bottom);}});
+    }
+ }
 }
