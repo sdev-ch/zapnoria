@@ -12,7 +12,7 @@ PRIVATE="#EXTM3U\n#EXTINF:-1,Private One\nhttps://example.test/live/user/passwor
 BRIDGE="""(tv)=>{window.ZapnoriaNative={isTelevision:()=>tv,
  loadLibrary:()=>localStorage.getItem('test-native-library')||'',
  saveLibrary:s=>{localStorage.setItem('test-native-library',s);return true;},
- setLanguage:()=>{},setTheme:()=>{},openMedia:()=>{window.mediaOpened=true;},
+ setLanguage:()=>{},setTheme:()=>{},remotePairing:()=>{window.remotePairRequested=true;},openMedia:()=>{window.mediaOpened=true;},
  play:(json,index)=>{window.nativePlayback={rows:JSON.parse(json),index};}};}"""
 with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or ('/usr/bin/chromium' if Path('/usr/bin/chromium').exists() else None),headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
@@ -53,7 +53,7 @@ with sync_playwright() as pw:
  assert p.evaluate('nativePlayback.rows.some(c=>c.name==="News One")')
  assert p.evaluate('nativePlayback.rows.every(c=>c.group&&c.id)')
  p.locator('nav [data-action=media]').click();p.get_by_role('button',name='Browse files').click();assert p.evaluate('mediaOpened')
- p.locator('nav [data-action=settings]').click();p.locator('[data-tab=security]').click()
+ p.locator('nav [data-action=settings]').click();p.locator('[data-tab=security]').click();p.locator('[data-action=remotePair]').click();assert p.evaluate('remotePairRequested')
  p.get_by_role('button',name='Set PIN').click();p.locator('#pinNew').fill('482716');p.locator('#pinConfirm').fill('482716');p.locator('#pinForm [type=submit]').click();p.locator('#pinDialog').wait_for(state='hidden')
  p.get_by_role('button',name='Lock now').click();p.locator('nav [data-action=settings]').click();assert p.locator('#pinDialog').is_visible()
  p.locator('#pinOld').fill('111111');p.locator('#pinForm [type=submit]').click();p.get_by_text('Incorrect PIN',exact=True).wait_for()
@@ -64,6 +64,7 @@ with sync_playwright() as pw:
  # Large provider library: page size is bounded, all groups remain reachable from the player bridge.
  p.evaluate('''()=>{const large=['#EXTM3U',...Array.from({length:1200},(_,i)=>'#EXTINF:-1 group-title="Group '+(i%8)+'",Stress '+i+'\\nhttps://example.test/live-test/'+i+'.m3u8')].join('\\n');addM3u(large,'Stress test','', '',true);nav('live','Group 0')}''')
  assert p.locator('.tile').count()<=24
+ p.locator('.tile').first.focus();assert p.locator('#spotName').inner_text()==p.locator('.tile').first.locator('.tiletitle').inner_text();assert p.locator('.channel-spotlight').is_visible()
  p.locator('.tile').first.click();assert p.evaluate('nativePlayback.rows.length>=1200')
  p.screenshot(path=str(OUT/'Zapnoria-Pulse-TV-Library.png'),animations='disabled')
  assert not errors,errors

@@ -2,7 +2,7 @@ name: Test, build Windows and Android, publish web
 on:
   push:
     branches: [main]
-    tags: ['v0.1.1']
+    tags: ['v0.1.2']
   pull_request:
   workflow_dispatch:
     inputs:
@@ -86,7 +86,7 @@ jobs:
             trap 'rm -f "$ZAP_PREVIEW_KEYSTORE"' EXIT
             printf '%s' "$PREVIEW_KEYSTORE_B64" | base64 -d > "$ZAP_PREVIEW_KEYSTORE"
           fi
-          gradle -p android :app:assembleDebug :app:lintDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest
+          gradle -p android :app:assembleDebug :app:lintDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest :remote:assembleDebug :remote:lintDebug :remote:testDebugUnitTest
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -94,11 +94,17 @@ jobs:
           path: |
             android/app/build/reports/lint-results-debug.html
             android/app/build/test-results/testDebugUnitTest/
+            android/remote/build/test-results/testDebugUnitTest/
+            android/remote/build/reports/lint-results-debug.html
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
           name: zapnoria-preview-apk
           path: android/app/build/outputs/apk/debug/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zapnoria-remote-apk
+          path: android/remote/build/outputs/apk/debug/*.apk
       - name: Build signed release (tag only)
         if: startsWith(github.ref, 'refs/tags/v')
         env:
@@ -130,10 +136,12 @@ jobs:
       matrix:
         include:
           - device: phone
+            api: 35
             target: google_apis
             arch: x86_64
             expected_tv: 'false'
           - device: tv
+            api: 34
             target: android-tv
             arch: x86
             expected_tv: 'true'
@@ -165,7 +173,7 @@ jobs:
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           target: ${{ matrix.target }}
           arch: ${{ matrix.arch }}
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
@@ -187,7 +195,7 @@ jobs:
         if: steps.runtime_first.outcome == 'failure' && steps.runtime_classify.outputs.retry == 'true'
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           target: ${{ matrix.target }}
           arch: ${{ matrix.arch }}
           emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim
@@ -283,13 +291,13 @@ jobs:
           base = os.environ['PAGE_URL'].rstrip('/') + '/'
           sha = os.environ['EXPECTED_SHA']
           def get(path):
-              req = urllib.request.Request(base + path + '?build=' + sha, headers={'Cache-Control': 'no-cache', 'User-Agent': 'Zapnoria-CI/0.1.1'})
+              req = urllib.request.Request(base + path + '?build=' + sha, headers={'Cache-Control': 'no-cache', 'User-Agent': 'Zapnoria-CI/0.1.2'})
               with urllib.request.urlopen(req, timeout=12) as r:
                   if r.status != 200: raise RuntimeError(f'{path}: HTTP {r.status}')
                   return r.read(2 * 1024 * 1024)
           for attempt in range(12):
               try:
-                  assert json.loads(get('build.json')) == {'version': '0.1.1', 'commit': sha}, 'revision not propagated'
+                  assert json.loads(get('build.json')) == {'version': '0.1.2', 'commit': sha}, 'revision not propagated'
                   assert '🇲🇦 MA · العربية' in get('').decode('utf-8'), 'landing language option missing'
                   assert b'id="app"' in get('player.html'), 'player missing'
                   assert b'aio-signature' in get('') and b'aio-signature' in get('app.js'), 'Inline AIO signature missing'
@@ -342,23 +350,30 @@ jobs:
         with:
           name: zapnoria-windows
           path: windows
+      - uses: actions/download-artifact@v4
+        with:
+          name: zapnoria-remote-apk
+          path: remote
       - name: Verify assets and publish public prerelease
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          TAG=v0.1.1-preview.5
+          TAG=v0.1.2-preview.1
           mkdir -p release
           test "$(find apk -type f -name '*.apk' | wc -l)" -eq 1
-          cp "$(find apk -type f -name '*.apk')" release/Zapnoria-0.1.1-Android-Preview.apk
-          cp windows/Zapnoria-0.1.1-Windows-x64-Setup.exe windows/Zapnoria-0.1.1-Windows-x64-Portable.exe windows/SHA256SUMS-WINDOWS.txt windows/WINDOWS-SIGNATURES.txt release/
-          (cd release && sha256sum -c SHA256SUMS-WINDOWS.txt && sha256sum Zapnoria-0.1.1-Android-Preview.apk > SHA256SUMS-ANDROID.txt)
+          cp "$(find apk -type f -name '*.apk')" release/Zapnoria-0.1.2-Android-Preview.apk
+          cp windows/Zapnoria-0.1.2-Windows-x64-Setup.exe windows/Zapnoria-0.1.2-Windows-x64-Portable.exe windows/SHA256SUMS-WINDOWS.txt windows/WINDOWS-SIGNATURES.txt release/
+          (cd release && sha256sum -c SHA256SUMS-WINDOWS.txt && sha256sum Zapnoria-0.1.2-Android-Preview.apk > SHA256SUMS-ANDROID.txt)
+          test "$(find remote -type f -name '*.apk' | wc -l)" -eq 1
+          cp "$(find remote -type f -name '*.apk')" release/Zapnoria-0.1.2-Remote-Preview.apk
+          (cd release && sha256sum Zapnoria-0.1.2-Remote-Preview.apk > SHA256SUMS-REMOTE.txt)
           cat > release-notes.md <<'NOTES'
-          # Zapnoria 0.1.1 — PRISM public preview
+          # Zapnoria 0.1.2 — PRISM public preview
           [AIO · Open source](https://aio.sdev.ch).
 
-          Windows x64 guided installer and portable executable; Android / Android TV debug APK. Web single/dual/quad playback, Windows install/launch/uninstall smoke tests, Android compile/lint/unit tests and Android phone/TV emulator instrumentation passed in this workflow. Cinema refinements: channel artwork at zapping, gesture feedback, optional UI sound, first-playback tips, active-pane audio focus and restored audio after exiting multiview. Includes all previous Lean-back and media-library features. Four-stream hardware/provider capacity remains unverified; no IPTV subscription or third-party channels included.
+          Windows x64 guided installer and portable executable; Android / Android TV debug APK. Web single/dual/quad playback, Windows install/launch/uninstall smoke tests, Android compile/lint/unit tests and Android phone/TV emulator instrumentation passed in this workflow. Studio: distinct TV/mobile layouts, Android safe-area handling and experimental native companion APK with authenticated local commands. Cinema refinements: channel artwork at zapping, gesture feedback, optional UI sound, first-playback tips, active-pane audio focus and restored audio after exiting multiview. Includes all previous Lean-back and media-library features. Four-stream hardware/provider capacity remains unverified; no IPTV subscription or third-party channels included.
 
           **Preview, not a stable signed release.** Windows Authenticode status is reported in WINDOWS-SIGNATURES.txt. Android is debug-signed; a later build may require uninstalling the existing app. Keep credentials backed up securely. Real device and provider playback acceptance is not yet complete. Do not disable security protections. Verify SHA-256 before installing.
 
@@ -369,7 +384,7 @@ jobs:
             echo "Preview tag already exists; refusing to overwrite immutable binaries." >&2
             exit 1
           fi
-          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Zapnoria 0.1.1 PRISM — Lean-back refinement' --notes-file release-notes.md --prerelease --draft
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets | length' | grep -qx 6
+          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Zapnoria 0.1.2 STUDIO — Remote companion' --notes-file release-notes.md --prerelease --draft
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets | length' | grep -qx 8
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,isDraft,isPrerelease,assets --jq 'if (.isDraft == false and .isPrerelease == true and (.assets | length) == 6) then . else error("Preview publication verification failed") end' 
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,isDraft,isPrerelease,assets --jq 'if (.isDraft == false and .isPrerelease == true and (.assets | length) == 8) then . else error("Preview publication verification failed") end' 

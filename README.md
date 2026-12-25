@@ -91,3 +91,6 @@ The first screen uses the local Zapnoria vector mark and a lightweight animated 
 
 ### Cinema refinement (0.1.1)
 Compact native zap overlay with channel artwork, responsive touch feedback for volume and brightness, optional navigation sounds, exclusive active-pane audio and remote-first controls. See [the design audit](docs/LEANBACK.md). New browser screenshots are generated during CI and displayed on the [official site](https://sdev-ch.github.io/zapnoria/); native hardware appearance is not inferred from them.
+
+### Studio and Zapnoria Remote (0.1.2 candidate)
+TV-focused channel spotlight, separate mobile composition, structured settings and Android system-inset handling. A separate native Android Remote companion is built for an explicitly enabled local TV session. Pair under Settings → Security → Pair remote. See [the UX and security audit](docs/LEANBACK.md). The companion is experimental and not a system-wide TV remote. [Official downloads](https://sdev-ch.github.io/zapnoria/#download).
