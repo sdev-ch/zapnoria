@@ -1,7 +1,7 @@
 const fs = require('node:fs'), crypto = require('node:crypto'), path = require('node:path');
 const web = path.resolve(__dirname, '../web');
 let html = fs.readFileSync(path.join(web, 'index.html'), 'utf8');
-const scripts = ['locales/fr.js', 'locales/global.js', 'i18n.js', 'core.js', 'guide-loader.js', 'sources.js', 'app.js'];
+const scripts = ['locales/fr.js', 'locales/global.js', 'locales/de.js', 'locales/es.js', 'locales/pt.js', 'locales/it.js', 'locales/ar.js', 'locales/zh.js', 'locales/hi.js', 'locales/ja.js', 'locales/ru.js', 'i18n.js', 'core.js', 'guide-loader.js', 'sources.js', 'app.js'];
 if (fs.existsSync(path.join(web, 'vendor/hls.min.js')))
     scripts.unshift('vendor/hls.min.js');
 const contents = scripts.map(f => fs.readFileSync(path.join(web, f), 'utf8').replace(/<\/script/gi, '<\\/script'));

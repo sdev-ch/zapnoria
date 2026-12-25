@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.0 — PULSE candidate
+
+- Device-specific TV and phone profiles, native channel drawer, remote shortcuts and experimental 2/4-view.
+- Android encrypted playlist retention, optional private credential persistence, settings PIN and seven configuration tabs.
+- Radio and native local media; mobile playback gestures and adaptive layout.
+- Separate core locale dictionaries and new angular Z identity. Existing public releases retained.
+- Candidate validation is required; see [PULSE](docs/PULSE.md).
+
 ## 0.1.0 — Aurora, consolidated pre-release candidate
 
 - Retains the previous local Aurora prototype: responsive web/TV/mobile UI, demo, themes, sounds, Xtream live and movies, HTTP Basic playlist import, M3U, XMLTV, private sessions, encrypted vault, favorites, history and channel management.

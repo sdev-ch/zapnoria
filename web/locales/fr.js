@@ -242,3 +242,50 @@ window.ZFrench["XMLTV URL (.xml / .xml.gz)"]="URL XMLTV (.xml / .xml.gz)";
 window.ZFrench["Import channels before loading a guide"]="Importez des chaînes avant de charger un guide";
 
 Object.assign(window.ZFrench,{"About": "À propos", "Close": "Fermer", "Designed and developed in Switzerland by AIO — AI-assisted software engineering.": "Conçu et développé en Suisse par AIO — ingénierie logicielle assistée par IA.", "Technology": "Technologies", "Resources and acknowledgements": "Ressources et remerciements", "Thanks to GitHub for hosting the source code, builds and website, and to the open-source communities behind these tools.": "Merci à GitHub pour l’hébergement du code, des compilations et du site, ainsi qu’aux communautés open source à l’origine de ces outils.", "External catalogs are optional; rights, subscriptions and network restrictions apply. No provider affiliation is claimed.": "Catalogues externes facultatifs : droits, abonnements et restrictions réseau applicables. Aucune affiliation à un fournisseur revendiquée.", "incompatible entries filtered": "entrées incompatibles filtrées"});
+
+Object.assign(window.ZFrench,{
+  "Radio": "Radio",
+  "Local media": "Médias locaux",
+  "AUDIO": "AUDIO",
+  "Listen to your radio stations.": "Écoutez vos stations de radio.",
+  "Open a video or audio file stored on this device.": "Ouvrir un fichier vidéo ou audio sur cet appareil.",
+  "Browse files": "Parcourir les fichiers",
+  "Media stays on this device. Supported formats depend on the player and device.": "Les médias restent sur cet appareil. Les formats dépendent du lecteur et de l’appareil.",
+  "Sources": "Sources",
+  "TV guide": "Guide TV",
+  "Appearance": "Apparence",
+  "Security": "Sécurité",
+  "Transfer": "Transfert",
+  "Settings lock": "Verrouillage des réglages",
+  "Protect configuration changes with a six-digit PIN. This is a local parental guard, not a system security boundary.": "Protégez les réglages par un code à six chiffres. Ce contrôle parental local ne remplace pas la sécurité du système.",
+  "Change PIN": "Changer le code PIN",
+  "Disable PIN": "Désactiver le code PIN",
+  "Lock now": "Verrouiller maintenant",
+  "Set PIN": "Créer un code PIN",
+  "Unlock settings": "Déverrouiller les réglages",
+  "Enter six digits.": "Saisissez six chiffres.",
+  "Current PIN": "Code actuel",
+  "New PIN": "Nouveau code",
+  "Confirm PIN": "Confirmer le code",
+  "Next field": "Champ suivant",
+  "Confirm": "Confirmer",
+  "Cancel": "Annuler",
+  "Incorrect PIN": "Code PIN incorrect",
+  "Too many attempts. Try again later.": "Trop de tentatives. Réessayez plus tard.",
+  "PINs must match and contain six digits.": "Les codes doivent correspondre et contenir six chiffres.",
+  "PIN protection requires a secure local or HTTPS context.": "Le code PIN nécessite une origine locale sécurisée ou HTTPS.",
+  "Save private subscriptions encrypted on this Android device": "Conserver les abonnements privés chiffrés sur cet appareil Android",
+  "Playlists marked Save are kept encrypted. Xtream and Basic credentials stay in memory unless you enable this option.": "Les playlists à conserver sont chiffrées. Les identifiants Xtream et Basic restent en mémoire sauf si cette option est activée.",
+  "Public playlists are saved automatically. For private subscriptions, use the encrypted vault below.": "Les playlists publiques sont enregistrées automatiquement. Utilisez le coffre chiffré pour les abonnements privés.",
+  "Save this playlist on this Android device (encrypted)": "Conserver cette playlist sur cet appareil Android (chiffrée)",
+  "Saved Android library could not be read. Existing data was not overwritten.": "Impossible de lire la bibliothèque Android. Les données existantes ne sont pas écrasées.",
+  "Select an option": "Choisir une option",
+  "Channels": "Chaînes",
+  "Categories": "Catégories"
+});
+
+Object.assign(window.ZFrench,{Subscriptions:'Abonnements','Private sources require encrypted storage or vault export.':'Les sources privées nécessitent un stockage chiffré ou un export du coffre.'});
+
+Object.assign(window.ZFrench,{'Last channel':'Dernière chaîne',Resume:'Reprendre'});
+
+Object.assign(window.ZFrench,{More:'Plus'});

@@ -1,0 +1,78 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+package org.zapnoria.tv;
+import android.content.Context;
+import android.net.Uri;
+import android.os.SystemClock;
+import android.view.KeyEvent;
+import android.view.View;
+import android.widget.ListView;
+import androidx.media3.common.Player;
+import androidx.media3.common.util.UnstableApi;
+import androidx.media3.exoplayer.ExoPlayer;
+import androidx.test.core.app.ActivityScenario;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.io.File;
+import java.io.FileInputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicBoolean;
+import static org.junit.Assert.*;
+
+@UnstableApi
+@RunWith(AndroidJUnit4.class)
+public class PulseRuntimeTest {
+ static Object field(Object o,String key){try{Field f=o.getClass().getDeclaredField(key);f.setAccessible(true);return f.get(o);}catch(Exception e){throw new AssertionError(e);}}
+ static void set(Object o,String key,Object v){try{Field f=o.getClass().getDeclaredField(key);f.setAccessible(true);f.set(o,v);}catch(Exception e){throw new AssertionError(e);}}
+ static void call(MainActivity a,String name){try{Method m=MainActivity.class.getDeclaredMethod(name);m.setAccessible(true);m.invoke(a);}catch(Exception e){throw new AssertionError(e);}}
+ static void key(MainActivity a,int code){assertTrue(a.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,code)));}
+ @Test public void deviceKeystoreRoundTripAndCiphertext() throws Exception {
+    Context ctx=InstrumentationRegistry.getInstrumentation().getTargetContext();
+    File f=new File(ctx.getNoBackupFilesDir(),"library.enc");
+    // Fresh emulator only; test isolated app data and do not require an IPTV subscription.
+    String original=new DeviceLibrary(ctx).load();
+    String sample="{\"cfg\":{\"channels\":[],\"sources\":[]},\"probe\":\"ZAP_TEST_PRIVATE_42\"}";
+    assertTrue(new DeviceLibrary(ctx).save(sample));
+    assertEquals(sample,new DeviceLibrary(ctx).load());
+    byte[] bytes=new byte[(int)f.length()];try(FileInputStream in=new FileInputStream(f)){assertEquals(bytes.length,in.read(bytes));}
+    assertFalse(new String(bytes,StandardCharsets.ISO_8859_1).contains("ZAP_TEST_PRIVATE_42"));
+    if(original!=null&&!original.isEmpty())assertTrue(new DeviceLibrary(ctx).save(original));else assertTrue(f.delete());
+ }
+ @Test public void launchNativePlaybackAndRemoteDrawer() throws Exception {
+    try(ActivityScenario<MainActivity> sc=ActivityScenario.launch(MainActivity.class)){
+       AtomicBoolean ready=new AtomicBoolean(false);
+       sc.onActivity(a->{
+          String mode=InstrumentationRegistry.getArguments().getString("expectedTv");
+          if(mode!=null)assertEquals(Boolean.parseBoolean(mode),(boolean)field(a,"television"));
+          try{
+             Uri fixture=Uri.parse("asset:///demo/aurora.webm");JSONArray list=new JSONArray();
+             for(int i=0;i<4;i++){JSONObject c=new JSONObject();c.put("name","Fixture "+(i+1));c.put("url",fixture.toString());c.put("group","Tests");list.put(c);}
+             set(a,"lineup",list);set(a,"selectedLocalMedia",fixture);set(a,"channelIndex",0);call(a,"openPlayer");
+          }catch(Exception e){throw new AssertionError(e);}
+       });
+       long until=SystemClock.elapsedRealtime()+25000;
+       while(SystemClock.elapsedRealtime()<until&&!ready.get()){
+          sc.onActivity(a->{ExoPlayer p=(ExoPlayer)field(a,"player");long[] timing=(long[])field(a,"tuneStarted");ready.set(p!=null&&timing[0]==0L&&p.getPlaybackState()!=Player.STATE_IDLE);});SystemClock.sleep(150);
+       }
+       assertTrue("Local WebM first frame not rendered",ready.get());
+       sc.onActivity(a->{
+          View controls=(View)field(a,"controls");controls.setVisibility(View.GONE);((View)field(a,"playerView")).requestFocus();
+          key(a,KeyEvent.KEYCODE_DPAD_LEFT);assertEquals(View.VISIBLE,((View)field(a,"drawer")).getVisibility());
+          ListView list=(ListView)field(a,"channelList");assertEquals(4,list.getCount());
+          assertTrue(list.performItemClick(list.getChildAt(0),1,1));assertEquals(1,((int[])field(a,"paneChannels"))[0]);
+          key(a,KeyEvent.KEYCODE_BACK);assertEquals(View.GONE,((View)field(a,"drawer")).getVisibility());
+          key(a,KeyEvent.KEYCODE_LAST_CHANNEL);assertEquals(0,((int[])field(a,"paneChannels"))[0]);
+          key(a,KeyEvent.KEYCODE_PROG_GREEN);assertEquals(2,((int[])field(a,"paneChannels")).length);
+          key(a,KeyEvent.KEYCODE_DPAD_RIGHT);assertEquals(1,field(a,"selectedPane"));
+          key(a,KeyEvent.KEYCODE_DPAD_CENTER);assertEquals(View.VISIBLE,((View)field(a,"drawer")).getVisibility());
+          key(a,KeyEvent.KEYCODE_BACK);key(a,KeyEvent.KEYCODE_PROG_RED);assertEquals(1,((int[])field(a,"paneChannels")).length);
+          call(a,"closePlayer");assertNull(field(a,"player"));
+       });
+    }
+ }
+}

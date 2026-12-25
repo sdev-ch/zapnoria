@@ -2,48 +2,58 @@
 'use strict';
 const t = window.ZI18n.t;
 const C = window.ZCore, $ = s => document.querySelector(s), app = $('#app'), native = window.ZapnoriaNative, desktop = window.ZapnoriaDesktop;
+const tvMode = !!native?.isTelevision?.();
+const deviceProfile = tvMode ? 'tv' : native ? 'mobile' : desktop ? 'desktop' : 'web';
+document.documentElement.dataset.device = deviceProfile;
 const icons = { home: '<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/>', tv: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m8 2 4 3 4-3M8 22h8"/>', guide: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M10 10v10M3 15h18"/>', star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/>', search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>', settings: '<circle cx="12" cy="12" r="3"/><path d="m10 2-1 3-3 1-3-1-2 4 2 2v2l-2 2 2 4 3-1 3 1 1 3h4l1-3 3-1 3 1 2-4-2-2v-2l2-2-2-4-3 1-3-1-1-3z"/>', plus: '<path d="M12 5v14M5 12h14"/>', play: '<path d="m8 5 12 7-12 7z" fill="currentColor"/>', layers: '<path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/>', sport: '<circle cx="12" cy="12" r="9"/><path d="m12 7 5 4-2 6H9l-2-6zM12 3v4m9 2-4 2m1 8-3-2m-9 2 3-2M3 9l4 2"/>', film: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4m-4 6h4m10-6h4m-4 6h4"/>', music: '<path d="M9 18V5l12-2v13M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="16" rx="3" ry="2"/>', news: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>', globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>', arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>', download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>' };
 const I = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[n] || icons.tv}</svg>`;
 const e = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const blank = () => ({ version: 1, channels: [], sources: [], favorites: [], recent: [], hidden: [], epgUrl: '' });
-let cfg = blank();
+let cfg = blank(), savedDevice = null, deviceReadFailed = false;
 try {
-    const raw = localStorage.getItem('zapnoria-v1');
-    if (raw)
-        cfg = C.cleanConfig(JSON.parse(raw));
-}
-catch { }
+    if(native?.loadLibrary){const raw=native.loadLibrary();if(raw===null||raw===undefined)deviceReadFailed=true;else if(raw){savedDevice=JSON.parse(raw);cfg=C.cleanConfig(savedDevice.cfg);}}
+    if(!savedDevice){const raw=localStorage.getItem('zapnoria-v1');if(raw)cfg=C.cleanConfig(JSON.parse(raw));}
+}catch{if(native?.loadLibrary)deviceReadFailed=true;}
 ;
 let privateSources = new Set([...cfg.sources.filter(s => s.type !== 'm3u' || C.hasCredentials(s.url)).map(s => s.id), ...cfg.channels.filter(c => C.hasCredentials(c.url) || C.hasCredentials(c.logo)).map(c => c.source)]), basicAuth = new Map(), xtreamSessions = new Map(), privateEpg = C.hasCredentials(cfg.epgUrl), demoMode = false, showcaseMode = false, localVideoUrl = null, realConfig = null, realEpg = null;
-let prefs = { theme: 'aurora', sound: false, layout: 'grid', sort: 'provider' };
+if(savedDevice){for(const id of savedDevice.privateSources||[])privateSources.add(id);basicAuth=new Map((savedDevice.basic||[]).filter(x=>Array.isArray(x)&&x.length===2&&privateSources.has(x[0])));xtreamSessions=new Map((savedDevice.xtream||[]).filter(x=>Array.isArray(x)&&x.length===2&&privateSources.has(x[0])));privateEpg=!!savedDevice.privateEpg;}
+let prefs = { theme: 'aurora', sound: false, layout: tvMode?'list':'grid', sort: 'provider' };
 try {
     prefs = { ...prefs, ...JSON.parse(localStorage.getItem('zapnoria-prefs') || '{}') };
 }
 catch { }
 ;
+let rememberPrivate=!!savedDevice?.rememberPrivate, rememberedM3u=new Set(savedDevice?.rememberedM3u||[]), recentSaveTimer;
+let settingsTab='sources',pinRecord=null,pinUnlocked=false,pinFailures=0,pinRetryAt=0;
+try{pinRecord=JSON.parse(localStorage.getItem('zapnoria-settings-pin')||'null');pinRetryAt=Number(localStorage.getItem('zapnoria-pin-retry')||0);}catch{}
 let audioCtx;
-let page = 'home', query = '', group = '', offset = 0, epg = new Map(), busy = false, playing = [], pi = -1, hls = null, activeBefore = null, toastTimer;
-const makeNavs = () => [['home', t("Home"), 'home'], ['live', t("Live TV"), 'tv'], ['guide', t('Guide TV'), 'guide'], ['movies', t("Movies"), 'film'], ['favorites', t("Favorites"), 'star'], ['search', t("Search"), 'search'], ['settings', t("Settings"), 'settings']];
+let page = tvMode?'live':'home', query = '', group = '', offset = 0, epg = new Map(), busy = false, playing = [], pi = -1, hls = null, activeBefore = null, toastTimer;
+const makeNavs = () => [['home', t("Home"), 'home'], ['live', t("Live TV"), 'tv'], ['radio', t('Radio'), 'music'], ['media', t('Local media'), 'film'], ['guide', t('Guide TV'), 'guide'], ['movies', t("Movies"), 'film'], ['favorites', t("Favorites"), 'star'], ['search', t("Search"), 'search'], ['settings', t("Settings"), 'settings']];
 let navs = makeNavs();
+const mobilePrimary=['live','radio','media','favorites','settings'];
+const mobileProfile=deviceProfile==='mobile';
+function navigationItems(){return mobileProfile?navs.filter(([p])=>mobilePrimary.includes(p)):navs;}
+function moreNav(){if(!mobileProfile)return '';return `<button class="navbtn ${mobilePrimary.includes(page)?'':'active'}" data-action="more" aria-label="${e(t('More'))}" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>${e(t('More'))}</button>`;}
 const palettes = ['#274765', '#493669', '#1e5353', '#5a394a', '#4a4a75', '#325d4a', '#5c4b32'];
-const visible = () => cfg.channels.filter(c => !cfg.hidden.includes(c.id));
+const visible = () => {const hidden=new Set(cfg.hidden);return cfg.channels.filter(c=>!hidden.has(c.id))};
+const isRadio=c=>c.media==='radio'||/\bradio\b/i.test(c.group||'')||/\.(mp3|aac|ogg|opus)(?:$|[?#])/i.test(c.url||'');
 const channel = id => cfg.channels.find(c => c.id === id);
 const groups = () => [...new Set(visible().map(c => c.group))].sort((a, b) => a.localeCompare(b, ZI18n.language()));
 function publicConfig() { const keep = cfg.channels.filter(c => !privateSources.has(c.source)); return C.cleanConfig({ ...cfg, channels: keep, sources: cfg.sources.filter(s => !privateSources.has(s.id)), epgUrl: privateEpg ? '' : cfg.epgUrl }); }
 function persist() { if (demoMode)
     return true; try {
-    localStorage.setItem('zapnoria-v1', JSON.stringify(publicConfig()));
+    if(native?.saveLibrary){if(deviceReadFailed)throw Error('Library could not be decrypted; existing data was not overwritten.');const retainedPrivate=new Set([...privateSources].filter(id=>rememberPrivate||rememberedM3u.has(id)));const stored=C.cleanConfig({...cfg,channels:cfg.channels.filter(c=>!privateSources.has(c.source)||retainedPrivate.has(c.source)),sources:cfg.sources.filter(x=>!privateSources.has(x.id)||retainedPrivate.has(x.id)),epgUrl:!privateEpg||rememberPrivate?cfg.epgUrl:''});const data={cfg:stored,rememberPrivate,rememberedM3u:[...rememberedM3u],privateSources:[...retainedPrivate],privateEpg:privateEpg&&rememberPrivate,basic:rememberPrivate?[...basicAuth]:[],xtream:rememberPrivate?[...xtreamSessions]:[]};if(!native.saveLibrary(JSON.stringify(data)))throw Error('Device storage unavailable');localStorage.removeItem('zapnoria-v1');}else localStorage.setItem('zapnoria-v1', JSON.stringify(publicConfig()));
     return true;
 }
 catch {
-    toast(t("Local storage is full or unavailable. Export your configuration."));
+    toast(t(deviceReadFailed?'Saved Android library could not be read. Existing data was not overwritten.':'Local storage is full or unavailable. Export your configuration.'));
     return false;
 } }
 function toast(s) { const t = $('#toast'); t.textContent = s; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 4200); }
-function nav(p, g = '') { chime('nav'); page = p; group = g; query = ''; offset = 0; render(); window.scrollTo(0, 0); requestAnimationFrame(() => { if (p === 'search')
+function nav(p, g = '') { if(p==='settings'&&pinRecord&&!pinUnlocked){pinPrompt('unlock');return;}if(page==='settings'&&p!=='settings')pinUnlocked=false;if(p==='settings'&&page!=='settings')settingsTab='sources';chime('nav'); page = p; group = g; query = ''; offset = 0; render(); window.scrollTo(0, 0); requestAnimationFrame(() => { if (p === 'search')
     $('#searchInput')?.focus();
 else
-    $('.main [data-autofocus]')?.focus({ preventScroll: true }); }); }
+    ($('.main [data-autofocus]')||(tvMode?$('.main .tile, .main .primary, .main .settings-tab'):null))?.focus({ preventScroll: true }); }); }
 const btn = (txt, action, icon = '', cls = 'secondary', extra = '') => `<button class="${cls}" data-action="${action}" ${extra}>${icon ? I(icon) : ''}${e(txt)}</button>`;
 function head(k, title, subtitle) { return `<header class="pagehead"><small>${e(k)}</small><h1>${e(title)}</h1><p>${e(subtitle)}</p></header>`; }
 function section(k, t, body, link = '') { return `<section class="section"><div class="sectionhead"><div><small>${e(k)}</small><h2>${e(t)}</h2></div>${link}</div>${body}</section>`; }
@@ -56,22 +66,22 @@ function catIcon(g) { return /sport/i.test(g) ? 'sport' : /film|cin[eé]|movie/i
 function home() { const cs = visible(), recent = cfg.recent.map(channel).filter(c => c && !cfg.hidden.includes(c.id)), fav = cs.filter(c => cfg.favorites.includes(c.id)), gs = groups(); return `<div class="hero"><div class="heroart" aria-hidden="true"><div class="orbit"></div><div class="orbit two"></div><div class="orbit three"></div><div class="prism"><div class="prism-inner"></div><div class="prism-mark">Z</div></div><div class="art-caption">ZAPNORIA / AURORA ENGINE<span>01 — INFINITE VISION</span></div></div><div class="herocontent"><span class="pill"><span class="dot"></span> ${demoMode ? (showcaseMode ? t('REAL MEDIA SHOWCASE') : t("INTERACTIVE PREVIEW · FICTIONAL")) : cs.length ? t("YOUR TV UNIVERSE") : t("YOUR TV, YOUR RULES")}</span><h1>${cs.length ? t("The world is<br><em>live.</em>") : t("Television.<br><em>Reimagined.</em>")}</h1><p>${cs.length ? `${cs.length}${t(" channels in your universe. Find your favorites, explore the guide and keep watching.")}` : t("Your channels, movies and programs. An immersive, free and ad-free experience.")}</p><div class="actions">${cs.length ? btn(t("Watch now"), 'play', 'play', 'primary', `data-id="${e((recent[0] || cs[0]).id)}" data-autofocus`) : btn(t("Add my playlist"), 'settings', 'plus', 'primary', 'data-autofocus')}${btn(cs.length ? 'Guide TV' : t("Launch demo"), cs.length ? 'guide' : 'demo', 'guide')}${t("</div></div><div class=\"hero-spec\"><span>01 / AURORA</span><span>TV · CINEMA · LIVE</span></div></div>")}${section(t("YOUR PICKS"), recent.length ? t("Resume live TV") : fav.length ? t("Your selection") : t("Ready to watch"), cs.length ? shelf([...new Map([...recent, ...fav, ...cs].map(c => [c.id, c])).values()].slice(0, 6)) : empty(t("Your library is waiting for its first channels. Import an authorized M3U playlist.")), cs.length ? btn(t("View all"), 'live', 'arrow', 'linkbtn') : '')}${section(t('EXPLORE'), t("TV worlds"), gs.length ? `<div class="shelf">${gs.slice(0, 12).map((g, i) => `<button class="tile category" data-action="group" data-group="${e(g)}" style="--tilecolor:${palettes[i % 7]}">${I(catIcon(g))}<strong>${e(g)}</strong><span>${cs.filter(c => c.group === g).length}${t(" channels</span></button>")}`).join('')}</div>` : `<div class="shelf demo">${[[t("Sports"), 'sport'], [t("Cinema"), 'film'], [t("News"), 'news'], [t("Music"), 'music']].map(([g, i]) => `<button class="tile category" data-action="settings">${I(i)}<strong>${g}${t("</strong><span>Example category</span></button>")}`).join('')}</div>`)}${quickActions()}`; }
 function filtered() { let cs = visible(); if (page === 'movies')
     cs = cs.filter(c => c.media === 'movie'); if (page === 'live')
-    cs = cs.filter(c => c.media !== 'movie'); if (page === 'favorites')
+    cs = cs.filter(c => c.media !== 'movie'&&!isRadio(c)); if(page==='radio')cs=cs.filter(isRadio); if (page === 'favorites')
     cs = cs.filter(c => cfg.favorites.includes(c.id)); if (group)
     cs = cs.filter(c => c.group === group); if (query) {
     const q = query.toLocaleLowerCase();
     cs = cs.filter(c => (c.name + ' ' + c.group).toLocaleLowerCase().includes(q));
 } if (prefs.sort === 'az')
     cs = [...cs].sort((a, b) => a.name.localeCompare(b.name, ZI18n.language())); return cs; }
-function results() { const cs = filtered(), n = 48; offset = Math.min(offset, Math.max(0, Math.floor((cs.length - 1) / n) * n)); return `<div id="results">${shelf(cs.slice(offset, offset + n))}${cs.length > n ? `<div class="pagination"><button class="secondary" data-action="pagePrev" ${offset === 0 ? 'disabled' : ''}>‹</button>${offset + 1}–${Math.min(offset + n, cs.length)} / ${cs.length}<button class="secondary" data-action="pageNext" ${offset + n >= cs.length ? 'disabled' : ''}>›</button></div>` : ''}</div>`; }
-function library() { const names = { live: [t("LIVE NOW"), t("All channels"), t("Explore your library by category.")], movies: [t("YOUR CINEMA"), t("Movies"), t("Movies available in your subscription.")], favorites: [t("YOUR COLLECTION"), t("Favorites"), t("Your favorite channels, just a remote click away.")], search: [t("DISCOVER"), t("Search"), t("Search for a channel or category.")] }; return head(...names[page]) + `<div class="searchbox">${I('search')}${t("<input id=\"searchInput\" aria-label=\"Search channels\" placeholder=\"Search channels…\" value=\"")}${e(query)}" autocomplete="off"></div>` + `<div class="filters"><button class="chip ${!group ? 'on' : ''}${t("\" data-action=\"filter\" data-group=\"\">All</button>")}${groups().map(g => `<button class="chip ${group === g ? 'on' : ''}" data-action="filter" data-group="${e(g)}">${e(g)}</button>`).join('')}</div>` + `<div class="viewtools">${btn(prefs.layout === 'grid' ? t("List view") : t("Grid view"), 'layout', 'layers')}${btn(prefs.sort === 'az' ? t("Provider order") : t("Sort A–Z"), 'sort', 'arrow')}</div>` + results(); }
+function results() { const cs = filtered(), n = tvMode?24:48; offset = Math.min(offset, Math.max(0, Math.floor((cs.length - 1) / n) * n)); return `<div id="results">${shelf(cs.slice(offset, offset + n))}${cs.length > n ? `<div class="pagination"><button class="secondary" data-action="pagePrev" ${offset === 0 ? 'disabled' : ''}>‹</button>${offset + 1}–${Math.min(offset + n, cs.length)} / ${cs.length}<button class="secondary" data-action="pageNext" ${offset + n >= cs.length ? 'disabled' : ''}>›</button></div>` : ''}</div>`; }
+function library() { const last=cfg.recent.map(channel).find(c=>c&&c.media!=='movie'&&!isRadio(c)&&!cfg.hidden.includes(c.id));const resume=page==='live'&&last?`<div class="resume-strip"><span class="resume-live"><i></i>${e(t('Last channel'))}</span><strong>${e(last.name)}</strong>${btn(t('Resume'),'play','play','primary',`data-id="${e(last.id)}"`)}</div>`:'';const names = { radio:[t('AUDIO'),t('Radio'),t('Listen to your radio stations.')], live: [t("LIVE NOW"), t("All channels"), t("Explore your library by category.")], movies: [t("YOUR CINEMA"), t("Movies"), t("Movies available in your subscription.")], favorites: [t("YOUR COLLECTION"), t("Favorites"), t("Your favorite channels, just a remote click away.")], search: [t("DISCOVER"), t("Search"), t("Search for a channel or category.")] }; return head(...names[page]) + resume + `<div class="searchbox">${I('search')}${t("<input id=\"searchInput\" aria-label=\"Search channels\" placeholder=\"Search channels…\" value=\"")}${e(query)}" autocomplete="off"></div>` + `<div class="filters"><button class="chip ${!group ? 'on' : ''}${t("\" data-action=\"filter\" data-group=\"\">All</button>")}${groups().map(g => `<button class="chip ${group === g ? 'on' : ''}" data-action="filter" data-group="${e(g)}">${e(g)}</button>`).join('')}</div>` + `<div class="viewtools">${btn(prefs.layout === 'grid' ? t("List view") : t("Grid view"), 'layout', 'layers')}${btn(prefs.sort === 'az' ? t("Provider order") : t("Sort A–Z"), 'sort', 'arrow')}</div>` + results(); }
 function guide() { const cs = visible().filter(c => c.media !== 'movie'); return head(t("PROGRAMS"), 'Guide TV', t("Current and upcoming programs from your XMLTV source.")) + (!epg.size ? empty(t("No XMLTV guide loaded. Configure a program source.")) : btn(t("Refresh guide"), 'epgRefresh', 'guide')) + (cs.length ? `${t("<div class=\"section guide\"><div class=\"guide-row header\"><div>CHANNEL</div><div>NOW</div><div>UP NEXT</div></div>")}${cs.slice(offset, offset + 80).map(c => { const ps = epg.get(c.tvgId) || epg.get(c.name) || [], now = Date.now(), p = C.current(ps, now), next = ps.find(x => x.start > now); const cell = (x, cls) => `<div class="${cls}">${x ? `<small>${time(x.start)} — ${time(x.stop)}</small><strong>${e(x.title)}</strong>${cls === 'current' ? `<div class="progress"><i style="width:${Math.max(0, Math.min(100, (now - x.start) / (x.stop - x.start) * 100))}%"></i></div>` : ''}` : t("<small>Not available</small>")}</div>`; return `<div class="guide-row"><button data-action="play" data-id="${e(c.id)}">${e(c.name)}</button>${cell(p, 'current')}${cell(next, '')}</div>`; }).join('')}</div>${cs.length > 80 ? `<div class="pagination"><button class="secondary" data-action="guidePrev" ${offset === 0 ? 'disabled' : ''}>‹</button>${offset + 1}–${Math.min(offset + 80, cs.length)} / ${cs.length}<button class="secondary" data-action="guideNext" ${offset + 80 >= cs.length ? 'disabled' : ''}>›</button></div>` : ''}` : ''); }
 function settings() { return head(t("CONTROL CENTER"), t("Your TV universe"), t("Import, customize and transfer configurations without an account.")) + `<div class="stats"><div class="stat"><b>${cfg.channels.length}${t("</b><small>Channels</small></div><div class=\"stat\"><b>")}${cfg.sources.length}</b><small>Sources</small></div><div class="stat"><b>${groups().length}${t("</b><small>Worlds</small></div><div class=\"stat\"><b>")}${cfg.favorites.length}${t("</b><small>Favorites</small></div></div><section class=\"section settingsgrid\">")}${discoveryPanel()}${authPanel()}<div class="panel"><h2>${I('plus')}${t(" New source</h2><p>Your provider’s HTTP(S) URL or a local M3U file. Links stay on this device.</p><form id=\"sourceForm\"><label for=\"sourceName\">Name</label><input id=\"sourceName\" placeholder=\"My television\" maxlength=\"80\"><label for=\"sourceUrl\">URL M3U / M3U8</label><input id=\"sourceUrl\" type=\"password\" autocomplete=\"off\" placeholder=\"https://…\" required><label class=\"checkline\"><input type=\"checkbox\" id=\"sourceRemember\"> Remember URLs on this device (unencrypted)</label><div class=\"actions\"><button class=\"primary\" type=\"submit\">Import playlist</button></div></form><label for=\"m3uFile\">Or M3U / M3U8 file</label><input type=\"file\" id=\"m3uFile\" accept=\".m3u,.m3u8,.txt\"><label for=\"m3uText\">Or paste M3U content</label><textarea id=\"m3uText\" placeholder=\"#EXTM3U\"></textarea>")}${btn(t("Import text"), 'pasteM3u')}</div><div class="panel"><h2>${I('guide')}${t(" XMLTV programs</h2><p>Match by tvg-id, with channel name fallback. No program data is invented.</p><form id=\"epgForm\"><label for=\"epgUrl\">XMLTV URL (uncompressed XML)</label><input id=\"epgUrl\" type=\"password\" autocomplete=\"off\" value=\"")}${e(cfg.epgUrl)}${t("\" placeholder=\"https://…\" required><div class=\"actions\"><button class=\"primary\" type=\"submit\">Load guide</button></div></form><label for=\"epgFile\">Or XML file</label><input type=\"file\" id=\"epgFile\" accept=\".xml\"><p>")}${epg.size ? epg.size + t(" program identifiers loaded") : t("No guide loaded in memory")}${t("</p><hr style=\"border:0;border-top:1px solid var(--line);margin:22px 0\"><h2>Transfer to TV</h2><p>Export JSON, then import it on Android. This file may contain IPTV credentials: never publish it on GitHub.</p><div class=\"actions\">")}${btn(t("Export JSON"), 'export', 'download')}${btn(t("Copy JSON"), 'copy')}${t("</div><label for=\"configFile\">Import JSON configuration</label><input type=\"file\" id=\"configFile\" accept=\".json\"><label for=\"configText\">Or paste JSON configuration</label><textarea id=\"configText\" placeholder=\"{…}\"></textarea>")}${btn(t("Restore"), 'restore')}${t("<form id=\"configUrlForm\"><label for=\"configUrl\">Or trusted JSON URL (optional)</label><input id=\"configUrl\" type=\"url\" placeholder=\"https://…\" required><div class=\"actions\"><button class=\"secondary\" type=\"submit\">Import from URL</button></div></form></div></section>")}${languagePanel()}${appearancePanel()}${vaultPanel()}${section(t("LIBRARY"), t("My sources"), `<div class="panel">${cfg.sources.length ? cfg.sources.map(s => `<div class="source-row"><div><strong>${e(s.name)}</strong><small>${cfg.channels.filter(c => c.source === s.id).length}${t(" channels · ")}${privateSources.has(s.id) ? t("Private session") : s.type === 'xtream' ? 'Xtream' : s.url ? t("Remote URL") : t("Local import")}</small></div><div class="actions">${(s.url || xtreamSessions.has(s.id) || basicAuth.has(s.id)) ? btn(t("Refresh"), 'refreshSource', '', 'secondary', `data-id="${e(s.id)}"`) : ''}${btn(t("Delete"), 'removeSource', '', 'danger', `data-id="${e(s.id)}"`)}</div></div>`).join('') : t("<p>No sources configured.</p>")}</div>`)}${section(t("CUSTOMIZATION"), t("Manage channels"), `${t("<div class=\"panel\"><label for=\"manageSearch\">Filter by name</label><input id=\"manageSearch\" placeholder=\"Search…\"><div id=\"manageResults\">")}${manageRows('')}</div></div>`)}${t("<p class=\"footnote\">Private sources remain in memory for the session and are excluded from plain exports. Remembered sources are not encrypted. Web: HTTPS and CORS depend on the provider. Android: native network playback, formats depend on device codecs.</p>")}`; }
 function manageRows(q) { const rows = cfg.channels.filter(c => c.name.toLowerCase().includes(q.toLowerCase())).slice(0, 60); return rows.length ? rows.map(c => `<div class="source-row"><div><strong>${e(c.name)}</strong><small>${e(c.group)}${cfg.hidden.includes(c.id) ? t(" · HIDDEN") : ''}</small></div><div class="actions">${btn(t("Edit"), 'edit', '', 'secondary', `data-id="${e(c.id)}"`)}${btn(cfg.hidden.includes(c.id) ? t("Show") : t("Hide"), 'hide', '', 'secondary', `data-id="${e(c.id)}"`)}</div></div>`).join('') : t("<p>No channels.</p>"); }
 function clock() { const el = $('#clock'); if (el)
     el.textContent = time(Date.now()); }
 setInterval(clock, 10000);
-function render() { document.documentElement.lang = ZI18n.language(); ZI18n.applyStatic(); native?.setLanguage?.(ZI18n.language()); desktop?.setLanguage?.(ZI18n.language()); document.documentElement.dataset.theme = ['aurora', 'violet', 'oled', 'amber'].includes(prefs.theme) ? prefs.theme : 'aurora'; native?.setTheme?.(document.documentElement.dataset.theme); app.innerHTML = `${t("<div class=\"shell\"><nav class=\"rail\" aria-label=\"Main navigation\"><svg class=\"brand\" viewBox=\"0 0 128 128\" role=\"img\" aria-label=\"Zapnoria\"><rect width=\"128\" height=\"128\" rx=\"30\" fill=\"#101a2e\"/><path d=\"M30 31h68L32 97h67\" stroke=\"currentColor\" stroke-width=\"16\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>")}${navs.map(([p, t, i]) => `<button class="navbtn ${page === p ? 'active' : ''}" data-action="${p}" ${page === p ? 'aria-current="page"' : ''}>${I(i)}${t}</button>`).join('')}</nav><main class="main"><header class="topbar"><div class="wordmark">ZAP<span>NORIA</span></div><span class="version">0.1.0</span><div class="spacer"></div><span class="status"><span class="dot"></span>${native ? 'ANDROID' : desktop ? 'WINDOWS' : t("WEB MODE")}</span><span class="clock" id="clock"></span>${btn(ZI18n.language() === 'fr' ? 'EN' : 'FR', 'language', '', 'secondary', `data-lang="${ZI18n.language() === 'fr' ? 'en' : 'fr'}" aria-label="${ZI18n.language() === 'fr' ? 'English' : 'Français'}"`)}${btn(prefs.sound ? t("Sound on") : t("Sound off"), 'sound', 'music', 'soundbtn')}${demoMode ? btn(t("Exit demo"), 'exitDemo', '', 'secondary') : ''}${t("<button class=\"iconbtn\" aria-label=\"Settings\" data-action=\"settings\">")}${I('settings')}</button></header>${page === 'home' ? home() : page === 'settings' ? settings() : page === 'guide' ? guide() : library()}${signatureFooter()}</main></div>`; clock(); const guideFile=$('#epgFile');if(guideFile)guideFile.accept='.xml,.gz,application/gzip';const guideLabel=app.querySelector('label[for="epgUrl"]');if(guideLabel)guideLabel.textContent=t('XMLTV URL (.xml / .xml.gz)'); }
+function render() { const priorFocus=document.activeElement;const focusKey=priorFocus?.dataset?.action?{action:priorFocus.dataset.action,id:priorFocus.dataset.id,tab:priorFocus.dataset.tab,lang:priorFocus.dataset.lang,group:priorFocus.dataset.group}:null;document.documentElement.lang = ZI18n.language(); ZI18n.applyStatic(); native?.setLanguage?.(ZI18n.language()); desktop?.setLanguage?.(ZI18n.language()); document.documentElement.dataset.theme = ['aurora', 'violet', 'oled', 'amber'].includes(prefs.theme) ? prefs.theme : 'aurora'; native?.setTheme?.(document.documentElement.dataset.theme); app.innerHTML = `${t("<div class=\"shell\"><nav class=\"rail\" aria-label=\"Main navigation\"><svg class=\"brand\" viewBox=\"0 0 128 128\" role=\"img\" aria-label=\"Zapnoria\"><rect width=\"128\" height=\"128\" rx=\"30\" fill=\"#101a2e\"/><path d=\"M30 31h68L32 97h67\" stroke=\"currentColor\" stroke-width=\"16\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>")}${navigationItems().map(([p, t, i]) => `<button class="navbtn ${page === p ? 'active' : ''}" data-action="${p}" ${page === p ? 'aria-current="page"' : ''}>${I(i)}${t}</button>`).join('')}${moreNav()}</nav><main class="main"><header class="topbar"><div class="wordmark">ZAP<span>NORIA</span></div><span class="version">0.1.0</span><div class="spacer"></div><span class="status"><span class="dot"></span>${native ? 'ANDROID' : desktop ? 'WINDOWS' : t("WEB MODE")}</span><span class="clock" id="clock"></span>${btn(ZI18n.language() === 'fr' ? 'EN' : 'FR', 'language', '', 'secondary', `data-lang="${ZI18n.language() === 'fr' ? 'en' : 'fr'}" aria-label="${ZI18n.language() === 'fr' ? 'English' : 'Français'}"`)}${btn(prefs.sound ? t("Sound on") : t("Sound off"), 'sound', 'music', 'soundbtn')}${demoMode ? btn(t("Exit demo"), 'exitDemo', '', 'secondary') : ''}${t("<button class=\"iconbtn\" aria-label=\"Settings\" data-action=\"settings\">")}${I('settings')}</button></header>${page === 'home' ? home() : page === 'settings' ? settings() : page === 'guide' ? guide() : page==='media'?mediaPage():library()}${signatureFooter()}</main></div>`; const brand=$('.brand path');if(brand){brand.setAttribute('d','M24 27H104V44L51 83H104V101H24V84L78 45H24Z');brand.setAttribute('fill','currentColor');brand.removeAttribute('stroke');}clock(); const guideFile=$('#epgFile');if(guideFile)guideFile.accept='.xml,.gz,application/gzip';const guideLabel=app.querySelector('label[for="epgUrl"]');if(guideLabel)guideLabel.textContent=t('XMLTV URL (.xml / .xml.gz)'); if(page==='settings'){const remember=$('#sourceRemember');if(remember)remember.checked=true;const label=remember?.parentElement;if(label&&native?.saveLibrary)label.lastChild.textContent=' '+t('Save this playlist on this Android device (encrypted)');applySettingsTabs();} if(tvMode&&focusKey){const matching=[...app.querySelectorAll('[data-action]')].find(el=>el.dataset.action===focusKey.action&&el.dataset.id===focusKey.id&&el.dataset.tab===focusKey.tab&&el.dataset.lang===focusKey.lang&&el.dataset.group===focusKey.group&&el.getClientRects().length);if(matching)matching.focus({preventScroll:true});} }
 let req = 0;
 const pending = new Map();
 window.zapNativeResult = (id, ok, text) => { const p = pending.get(String(id)); if (p) {
@@ -134,7 +144,7 @@ finally {
     busy = false;
     app.removeAttribute('aria-busy');
 } }
-function addM3u(text, name, url = '', existing = '', remember = false, type = 'm3u') { if (demoMode)
+function addM3u(text, name, url = '', existing = '', remember = true, type = 'm3u') { if (demoMode)
     exitDemo(false); const id = existing || C.hash((url || name) + '|' + (url ? 'remote' : Date.now())), parsed = C.parseM3U(text, url, id), webtv = url === ZSources.webtv, cs = webtv && !native && !desktop ? parsed.filter(c => c.url.startsWith('https:') && c.kind !== 'dash') : parsed; if (!cs.length)
     throw Error(t("No valid channel URL found")); const old = new Map(cfg.channels.filter(c => c.source === id).map(c => [c.id, c])); if (existing) {
     for (const c of cs) {
@@ -144,10 +154,10 @@ function addM3u(text, name, url = '', existing = '', remember = false, type = 'm
             c.group = previous.group;
         }
     }
-} if (!remember || C.hasCredentials(url) || cs.some(c => C.hasCredentials(c.url) || C.hasCredentials(c.logo)))
+} if(/radio/i.test(name||'')||/ipradio/i.test(url))for(const c of cs)c.media='radio';else for(const c of cs)if(isRadio(c))c.media='radio'; if (!remember || type!=='m3u' || C.hasCredentials(url) || cs.some(c => C.hasCredentials(c.url) || C.hasCredentials(c.logo)))
     privateSources.add(id);
 else
-    privateSources.delete(id); cfg.channels = [...cfg.channels.filter(c => c.source !== id), ...cs].slice(0, 20000); cfg.sources = [...cfg.sources.filter(s => s.id !== id), { id, name: name || t("My playlist"), url, type }]; cfg = C.cleanConfig(cfg); persist(); render(); toast(cs.length + t(" channels imported") + (webtv && cs.length < parsed.length ? ` · ${parsed.length-cs.length} ${t("incompatible entries filtered")}` : "")); }
+    privateSources.delete(id); if(native?.saveLibrary&&type==='m3u'){if(remember)rememberedM3u.add(id);else rememberedM3u.delete(id);} cfg.channels = [...cfg.channels.filter(c => c.source !== id), ...cs].slice(0, 20000); cfg.sources = [...cfg.sources.filter(s => s.id !== id), { id, name: name || t("My playlist"), url, type }]; cfg = C.cleanConfig(cfg); const saved=persist(); render(); if(!saved)return;toast(cs.length + t(" channels imported") + (webtv && cs.length < parsed.length ? ` · ${parsed.length-cs.length} ${t("incompatible entries filtered")}` : "")); }
 function parseEpg(text) { const doc = new DOMParser().parseFromString(text, 'application/xml'); if (doc.querySelector('parsererror') || doc.documentElement.tagName !== 'tv')
     throw Error(t("Invalid XMLTV")); const next = new Map(); for (const n of Array.from(doc.querySelectorAll('programme')).slice(0, 150000)) {
     const id = n.getAttribute('channel'), start = C.xmlTime(n.getAttribute('start')), stop = C.xmlTime(n.getAttribute('stop'));
@@ -166,30 +176,32 @@ function parseEpg(text) { const doc = new DOMParser().parseFromString(text, 'app
                 next.set(display.textContent, arr);
 } epg = next; render(); toast(t("TV guide loaded")); }
 function restore(text) { if (demoMode)
-    exitDemo(false); const c = C.cleanConfig(JSON.parse(text)); if (cfg.channels.length && !confirm(t("Replace the local configuration? Imported sources remain private until saved in the encrypted vault.")))
-    return; cfg = c; privateSources = new Set([...c.sources.map(s => s.id), ...c.channels.map(c => c.source)]); xtreamSessions.clear(); basicAuth.clear(); privateEpg = !!c.epgUrl; epg = new Map(); persist(); nav('home'); toast(t("Configuration restored")); }
+    exitDemo(false); const c = C.cleanConfig(JSON.parse(text)); if (cfg.channels.length && !confirm(t("Replace the local configuration? Private sources require encrypted storage or vault export.")))
+    return; cfg = c; rememberedM3u.clear();if(native?.saveLibrary)for(const src of c.sources)if(src.type==='m3u')rememberedM3u.add(src.id); privateSources = new Set([...c.sources.filter(s=>s.type!=='m3u'||C.hasCredentials(s.url)).map(s=>s.id),...c.channels.filter(x=>C.hasCredentials(x.url)||C.hasCredentials(x.logo)).map(x=>x.source)]); xtreamSessions.clear(); basicAuth.clear(); privateEpg = C.hasCredentials(c.epgUrl); epg = new Map(); persist(); nav('home'); toast(t("Configuration restored")); }
 function download() { if (demoMode) {
     toast(t("Exit the demo before exporting."));
     return;
 } if (!confirm(t("Export remembered sources? URLs may contain passwords. Private sources are excluded.")))
-    return; const txt = JSON.stringify(publicConfig(), null, 2); if (native?.shareText) {
+    return; const txt = JSON.stringify(publicConfig(), null, 2); if (native?.saveConfigFile){native.saveConfigFile(txt,'zapnoria-config.json');return;}if (native?.shareText) {
     native.shareText(txt);
     return;
 } const u = URL.createObjectURL(new Blob([txt], { type: 'application/json' })), a = document.createElement('a'); a.href = u; a.download = 'zapnoria-config.json'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
-function saveRecent(c) { if (c.url?.startsWith('blob:')) return; cfg.recent = [c.id, ...cfg.recent.filter(id => id !== c.id)].slice(0, 24); persist(); }
+function saveRecent(c) { if (c.url?.startsWith('blob:')) return; cfg.recent = [c.id, ...cfg.recent.filter(id => id !== c.id)].slice(0, 24); if(!demoMode){clearTimeout(recentSaveTimer);recentSaveTimer=setTimeout(()=>persist(),600);} }
 const video = $('#video'), dialog = $('#player');
+$('#channelDrawerBtn').onclick=()=>openWebChannels();
+$('#lastChannelBtn').onclick=()=>{if(previousWebChannel>=0)changeWebChannel(previousWebChannel);};
 function stop() { if (hls) {
     hls.destroy();
     hls = null;
 } video.pause(); video.removeAttribute('src'); video.load(); }
 function startPlayer(id) { const c = channel(id); if (!c)
-    return; chime('play'); const pool = ['live', 'movies', 'favorites', 'search'].includes(page) ? filtered() : visible(); playing = pool.some(x => x.id === id) ? pool : [c, ...pool]; pi = playing.findIndex(x => x.id === id); saveRecent(c); if (native?.play && !demoMode) {
-    native.play(JSON.stringify(playing.map(x => ({ name: x.name, url: x.url, kind: x.kind }))), pi);
+    return; chime('play'); const pool = visible().filter(x=>c.media==='movie'?x.media==='movie':isRadio(c)?isRadio(x):x.media!=='movie'&&!isRadio(x)); playing = pool.some(x => x.id === id) ? pool : [c, ...pool]; pi = playing.findIndex(x => x.id === id);previousWebChannel=-1; saveRecent(c); if (native?.play && !demoMode) {
+    native.play(JSON.stringify(playing.map(x => ({ id:x.id, name: x.name, url: x.url, kind: x.kind, group:x.group }))), pi);
     return;
 } activeBefore = document.activeElement; if (!dialog.open)
     dialog.showModal(); tune(); }
 function tune() { const c = playing[pi]; if (!c)
-    return; stop(); saveRecent(c); $('#playingName').textContent = c.name; const status = $('#playerStatus'); const fictional=demoMode&&!showcaseMode&&!localVideoUrl; $('#demoScreen').hidden = !fictional; video.hidden = fictional; video.loop=showcaseMode&&!localVideoUrl&&/\.webm$/i.test(c.url); $('#playerInfo').textContent = c.group + ' · ' + (pi + 1) + ' / ' + playing.length; $('#playerProgram').textContent = program(c)?.title || t("No program information"); if (fictional) {
+    return; stop(); saveRecent(c); $('#playingName').textContent = c.name;$('#lastChannelBtn').disabled=previousWebChannel<0; const status = $('#playerStatus'); const fictional=demoMode&&!showcaseMode&&!localVideoUrl; $('#demoScreen').hidden = !fictional; video.hidden = fictional; video.loop=showcaseMode&&!localVideoUrl&&/\.webm$/i.test(c.url); $('#playerInfo').textContent = c.group + ' · ' + (pi + 1) + ' / ' + playing.length; $('#playerProgram').textContent = program(c)?.title || t("No program information"); if (fictional) {
     $('#demoName').textContent = c.name;
     status.textContent = t("Fictional preview · no stream");
     return;
@@ -214,8 +226,10 @@ else {
     video.src = c.url;
     video.play().catch(() => { status.textContent = t("Press Play or check the stream format."); });
 } }
+let previousWebChannel=-1;
+function changeWebChannel(index){if(index===pi||index<0||index>=playing.length)return;previousWebChannel=pi;pi=index;tune();}
 function zap(step) { if (!playing.length)
-    return; chime('nav'); pi = (pi + step + playing.length) % playing.length; tune(); }
+    return; chime('nav'); changeWebChannel((pi + step + playing.length) % playing.length); }
 video.addEventListener('playing', () => $('#playerStatus').textContent = t("Playing"));
 video.addEventListener('error', () => $('#playerStatus').textContent = t("Stream unavailable or format incompatible with this browser."));
 video.addEventListener('waiting', () => $('#playerStatus').textContent = t("Buffering…"));
@@ -238,6 +252,13 @@ app.addEventListener('click', ev => { const b = ev.target.closest('[data-action]
     return; const a = b.dataset.action, id = b.dataset.id, g = b.dataset.group; if (a !== 'sound')
     chime('tap'); if (navs.some(x => x[0] === a))
     return nav(a); switch (a) {
+    case 'more':openMoreNavigation();break;
+    case 'settingsTab':
+        settingsTab=b.dataset.tab;activateSettingsTab();break;
+    case 'pinSet':pinPrompt('set');break;
+    case 'pinDisable':pinPrompt('disable');break;
+    case 'pinLock':pinUnlocked=false;nav(tvMode?'live':'home');break;
+    case 'nativeMedia':native?.openMedia?.();break;
     case 'about':
         openAbout();
         break;
@@ -326,11 +347,11 @@ app.addEventListener('click', ev => { const b = ev.target.closest('[data-action]
         Array.from(app.querySelectorAll('[data-action=favorite]')).find(x => x.dataset.id === id)?.focus();
         break;
     case 'pageNext':
-        offset += 48;
+        offset += tvMode?24:48;
         render();
         break;
     case 'pagePrev':
-        offset -= 48;
+        offset -= tvMode?24:48;
         render();
         break;
     case 'guideNext':
@@ -351,7 +372,7 @@ app.addEventListener('click', ev => { const b = ev.target.closest('[data-action]
         if (s)
             task(async () => { if (xtreamSessions.has(id))
                 return connectXtream(xtreamSessions.get(id), id); const auth = basicAuth.get(id); if (s.type === 'basic' && !auth)
-                throw Error(t("Reconnect this Basic source.")); return addM3u(await fetchText(s.url, auth || ''), s.name, s.url, id, !privateSources.has(id), s.type); });
+                throw Error(t("Reconnect this Basic source.")); return addM3u(await fetchText(s.url, auth || ''), s.name, s.url, id, rememberedM3u.has(id)||!privateSources.has(id), s.type); });
         break;
     }
     case 'removeSource':
@@ -360,7 +381,7 @@ app.addEventListener('click', ev => { const b = ev.target.closest('[data-action]
             break;
         }
         if (confirm(t("Delete this source and its channels?"))) {
-            privateSources.delete(id);
+            privateSources.delete(id);rememberedM3u.delete(id);
             xtreamSessions.delete(id);
             basicAuth.delete(id);
             cfg.sources = cfg.sources.filter(s => s.id !== id);
@@ -418,11 +439,11 @@ app.addEventListener('submit', ev => { ev.preventDefault(); if (ev.target.id ===
 } if (ev.target.id === 'basicForm') {
     const url = $('#basicUrl').value, user = $('#basicUser').value, pw = $('#basicPass').value;
     task(async () => { checkTransport(url); if (user.includes(':'))
-        throw Error(t("Invalid Basic username")); const auth = 'Basic ' + btoa(String.fromCharCode(...new TextEncoder().encode(user + ':' + pw))); const text = await fetchText(url, auth); const id = C.hash(url + '|basic|' + user); addM3u(text, t("HTTP Basic source"), url, id, false, 'basic'); basicAuth.set(id, auth); });
+        throw Error(t("Invalid Basic username")); const auth = 'Basic ' + btoa(String.fromCharCode(...new TextEncoder().encode(user + ':' + pw))); const text = await fetchText(url, auth); const id = C.hash(url + '|basic|' + user); addM3u(text, t("HTTP Basic source"), url, id, false, 'basic'); basicAuth.set(id, auth);persist(); });
 } if (ev.target.id === 'epgForm') {
     const url = $('#epgUrl').value;
     if (demoMode) exitDemo(false);
-    task(async () => { await loadGuide(url); cfg.epgUrl = C.allowed(url, undefined, ['http:', 'https:']); privateEpg = true; persist(); render(); });
+    task(async () => { await loadGuide(url); cfg.epgUrl = C.allowed(url, undefined, ['http:', 'https:']); privateEpg = C.hasCredentials(url); persist(); render(); });
 } if (ev.target.id === 'configUrlForm') {
     const url = $('#configUrl').value;
     task(async () => restore(await fetchText(url)));
@@ -433,7 +454,7 @@ app.addEventListener('input', ev => { if (ev.target.id === 'searchInput') {
     $('#results').outerHTML = results();
 } if (ev.target.id === 'manageSearch')
     $('#manageResults').innerHTML = manageRows(ev.target.value); });
-app.addEventListener('change', ev => { if (ev.target.id === 'swissPreset' && ev.target.value !== '') { const item=ZSources.ch[Number(ev.target.value)]; if(item){$('#sourceName').value=item[0];$('#sourceUrl').value=item[1];$('#presetInfo').textContent=item[2];} return; } if (ev.target.id === 'guidePreset' && ev.target.value) { $('#epgUrl').value=ZSources.url(ev.target.value); $('#guideHint').textContent='Selected — click Load guide to download.'; return; } const f = ev.target.files?.[0]; if (!f)
+app.addEventListener('change', ev => { if(ev.target.id==='rememberPrivate'){rememberPrivate=ev.target.checked;if(!persist()){rememberPrivate=!rememberPrivate;ev.target.checked=rememberPrivate;}return;} if (ev.target.id === 'swissPreset' && ev.target.value !== '') { const item=ZSources.ch[Number(ev.target.value)]; if(item){$('#sourceName').value=item[0];$('#sourceUrl').value=item[1];$('#presetInfo').textContent=item[2];} return; } if (ev.target.id === 'guidePreset' && ev.target.value) { $('#epgUrl').value=ZSources.url(ev.target.value); $('#guideHint').textContent='Selected — click Load guide to download.'; return; } const f = ev.target.files?.[0]; if (!f)
     return; if (ev.target.id === 'localVideoFile') { openLocalVideo(f); return; } if (ev.target.id === 'epgFile') { task(async()=>{if(demoMode)exitDemo(false); await loadGuideFile(f);}); return; } task(async () => { if (f.size > (ev.target.id === 'vaultFile' ? 22 : 15) * 1024 * 1024)
     throw Error(t("File exceeds 15 MB")); const txt = await f.text(); if (ev.target.id === 'm3uFile')
     addM3u(txt, f.name, '', '', $('#sourceRemember')?.checked || false); if (ev.target.id === 'epgFile') {
@@ -446,7 +467,7 @@ app.addEventListener('change', ev => { if (ev.target.id === 'swissPreset' && ev.
     await restoreVault(await C.openVault(JSON.parse(txt), pass));
 } }); });
 // Spatial focus for TV remotes, gamepads exposed as keyboard, and keyboards.
-function moveFocus(key) { const root = $('#aboutDialog').open ? $('#aboutDialog') : dialog.open ? dialog : $('#editDialog').open ? $('#editDialog') : app; const els = Array.from(root.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea,select,a[href]')).filter(x => x.getClientRects().length); const cur = document.activeElement; if (!els.includes(cur)) {
+function moveFocus(key) { const root = $('#moreNavigation')?.open ? $('#moreNavigation') : $('#webChannelsDialog')?.open ? $('#webChannelsDialog') : $('#pinDialog')?.open ? $('#pinDialog') : $('#tvPicker')?.open ? $('#tvPicker') : $('#aboutDialog').open ? $('#aboutDialog') : dialog.open ? dialog : $('#editDialog').open ? $('#editDialog') : app; const els = Array.from(root.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea,select,a[href]')).filter(x => x.getClientRects().length); const cur = document.activeElement; if (!els.includes(cur)) {
     els[0]?.focus();
     return;
 } const r = cur.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let best, score = Infinity; for (const x of els) {
@@ -465,31 +486,31 @@ function moveFocus(key) { const root = $('#aboutDialog').open ? $('#aboutDialog'
     best.focus({ preventScroll: true });
     best.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
 } }
-window.zapBack = () => { if ($('#aboutDialog').open) $('#aboutDialog').close();
+window.zapBack = () => { if($('#moreNavigation')?.open)$('#moreNavigation').close();else if($('#webChannelsDialog')?.open)$('#webChannelsDialog').close();else if($('#pinDialog')?.open)$('#pinDialog').close();else if($('#tvPicker')?.open)$('#tvPicker').close();else if ($('#aboutDialog').open) $('#aboutDialog').close();
 else if (dialog.open)
     dialog.close();
 else if ($('#editDialog').open)
     $('#editDialog').close();
-else if (page !== 'home')
-    nav('home');
+else if (page !== (tvMode?'live':'home'))
+    nav(tvMode?'live':'home');
 else
     return false; return true; };
-document.addEventListener('keydown', ev => { if (ev.key === 'Escape' || ev.key === 'BrowserBack' || ev.key === 'GoBack') {
+document.addEventListener('keydown', ev => { if(tvMode&&['Enter',' ','Select'].includes(ev.key)&&document.activeElement?.tagName==='SELECT'){ev.preventDefault();openTvPicker(document.activeElement);return;}if (ev.key === 'Escape' || ev.key === 'BrowserBack' || ev.key === 'GoBack') {
     if (window.zapBack())
         ev.preventDefault();
     return;
-} if (!$('#aboutDialog').open && dialog.open && ['PageUp', 'PageDown', 'ChannelUp', 'ChannelDown'].includes(ev.key)) {
+} if (!$('#aboutDialog').open && !$('#webChannelsDialog')?.open && dialog.open && ['PageUp', 'PageDown', 'ChannelUp', 'ChannelDown'].includes(ev.key)) {
     ev.preventDefault();
     zap(['PageUp', 'ChannelUp'].includes(ev.key) ? -1 : 1);
     return;
-} if (!ev.key.startsWith('Arrow') || /INPUT|TEXTAREA|SELECT|VIDEO/.test(document.activeElement?.tagName))
-    return; ev.preventDefault(); moveFocus(ev.key); });
+} if(!ev.key.startsWith('Arrow'))return;const tag=document.activeElement?.tagName;const textField=/INPUT|TEXTAREA/.test(tag||'');if(tag==='VIDEO'||(!tvMode&&/INPUT|TEXTAREA|SELECT/.test(tag||''))||(tvMode&&textField&&['ArrowLeft','ArrowRight'].includes(ev.key)&&document.activeElement?.type!=='checkbox'))return;ev.preventDefault();moveFocus(ev.key); });
 app.addEventListener('error', ev => { if (ev.target.tagName === 'IMG' && ev.target.closest('.tilelogo')) {
     ev.target.parentElement.textContent = 'TV';
 } }, true);
 desktop?.onCommand?.(command => { if (['home', 'settings', 'search'].includes(command)) { if (dialog.open) dialog.close(); nav(command); } });
 persist();
 render();
+if(tvMode)requestAnimationFrame(()=>($('.main .tile, .main .primary')||$('.navbtn.active'))?.focus());
 if (new URLSearchParams(location.search).get('showcase') === '1') startShowcase();
 else if (new URLSearchParams(location.search).get('demo') === '1') startDemo();
 // Saved guide URLs are never auto-fetched; user refreshes on demand.
@@ -598,7 +619,7 @@ function vaultPanel() { let has = false; try {
 catch { } return section('PRIVACY / VAULT', t("Private vault"), `<div class="panel vaultpanel"><h2>${I('layers')}${t(" Your credentials, under lock</h2><p>Save private subscriptions and transfer them to another installation using an AES-GCM encrypted vault. The passphrase is never stored. Backups are manual.</p><label for=\"vaultPass\">Passphrase (at least 12 characters)</label><input id=\"vaultPass\" type=\"password\" autocomplete=\"off\" placeholder=\"Your passphrase\"><div class=\"actions\">")}${btn(t("Save vault"), 'vaultSave', 'star', 'primary')}${btn(t("Export encrypted"), 'vaultExport', 'download')}${has ? btn(t("Unlock"), 'vaultUnlock', 'play') : ''}${has ? btn(t("Delete vault"), 'vaultDelete', '', 'danger') : ''}${t("</div><label for=\"vaultFile\">Restore an encrypted vault (JSON file)</label><input id=\"vaultFile\" type=\"file\" accept=\".json\"><p>Warning: losing the passphrase means losing access to the vault. Do not reuse your IPTV password.</p></div>")}`); }
 async function saveVault(exportFile) { if (demoMode)
     throw Error(t("Exit demo before saving")); const pass = $('#vaultPass').value; const vault = await C.sealVault({ cfg, privateSources: [...privateSources], privateEpg, xtream: [...xtreamSessions], basic: [...basicAuth] }, pass); const txt = JSON.stringify(vault); if (exportFile) {
-    if (native?.shareText) {
+    if (native?.saveConfigFile){native.saveConfigFile(txt,'zapnoria-vault.json');return;}if (native?.shareText) {
         native.shareText(txt);
         toast(t("Encrypted vault share requested"));
         return;
@@ -626,8 +647,9 @@ catch { } if (!txt)
 async function restoreVault(payload) { if (!payload?.cfg)
     throw Error(t("Incomplete vault")); const next = C.cleanConfig(payload.cfg), ids = new Set([...next.sources.map(s => s.id), ...next.channels.map(c => c.source)]); if (!confirm(t("Restore this vault and replace the active configuration?")))
     return; if (demoMode)
-    exitDemo(false); cfg = next; privateSources = ids; privateEpg = !!next.epgUrl; const pairs = (x) => Array.isArray(x) ? x.filter(p => Array.isArray(p) && p.length === 2 && privateSources.has(p[0])) : []; xtreamSessions = new Map(pairs(payload.xtream).filter(p => p[1] && typeof p[1].server === 'string' && typeof p[1].user === 'string' && typeof p[1].password === 'string')); basicAuth = new Map(pairs(payload.basic).filter(p => typeof p[1] === 'string' && /^Basic [A-Za-z0-9+/=]+$/.test(p[1]))); epg = new Map(); persist(); nav('home'); toast(t("Vault unlocked")); }
+    exitDemo(false); cfg = next; rememberedM3u.clear();privateSources = ids; privateEpg = !!next.epgUrl; const pairs = (x) => Array.isArray(x) ? x.filter(p => Array.isArray(p) && p.length === 2 && privateSources.has(p[0])) : []; xtreamSessions = new Map(pairs(payload.xtream).filter(p => p[1] && typeof p[1].server === 'string' && typeof p[1].user === 'string' && typeof p[1].password === 'string')); basicAuth = new Map(pairs(payload.basic).filter(p => typeof p[1] === 'string' && /^Basic [A-Za-z0-9+/=]+$/.test(p[1]))); epg = new Map(); persist(); nav('home'); toast(t("Vault unlocked")); }
 
+function mediaPage(){return head('MEDIA',t('Local media'),t('Open a video or audio file stored on this device.'))+`<div class="panel">${native?.openMedia?btn(t('Browse files'),'nativeMedia','film','primary','data-autofocus'):`<label class="secondary file-action">${e(t('Open video file'))}<input id="localVideoFile" type="file" accept="video/*,audio/*,.mkv,.webm,.mp4"></label>`}<p>${e(t('Media stays on this device. Supported formats depend on the player and device.'))}</p></div>`}
 function quickActions(){return `<div class="nova-actions"><div><small>01 / PLAY</small><h3>${e(t('Play real demo'))}</h3><p>${e(t('Original sample videos. No subscription or external TV streams.'))}</p>${btn(t('Play real demo'),'showcase','play','primary')}</div><div><small>02 / DISCOVER</small><h3>${e(t('Source discovery'))}</h3><p>${e(t('Swiss playlists and optional country guides.'))}</p>${btn(t('Configure my sources'),'settings','plus')}</div><div><small>03 / MEDIA</small><h3>${e(t('Open video file'))}</h3><p>${e(t('Play a compatible local video without uploading it.'))}</p><label class="secondary file-action">${e(t('Open video file'))}<input id="localVideoFile" type="file" accept="video/*,audio/*,.mkv,.webm,.mp4"></label></div></div>`}
 function discoveryPanel(){let regions;try{regions=new Intl.DisplayNames([ZI18n.language()],{type:'region'})}catch{};const region=c=>c==='US2'?'US — Cable & satellite':c==='US_SPORTS'?'US — Sports teams':regions?.of(c)||c;return `<div class="panel discovery"><div class="discovery-top"><span class="discovery-glyph">✦</span><div><small>SWITZERLAND / EPG DIRECTORY</small><h2>${e(t('Source discovery'))}</h2></div></div><p>${e(t('Choose a source you are authorized to use. Nothing is loaded automatically.'))}</p><label for="swissPreset">${e(t('Swiss playlist directory'))}</label><select id="swissPreset"><option value="">${e(t('Choose a playlist…'))}</option>${ZSources.ch.map((x,i)=>`<option value="${i}">${e(x[0])}</option>`).join('')}</select><p id="presetInfo">${e(t('Provider networks, rights, multicast, codecs and Web CORS restrictions may apply.'))}</p><a href="https://github.com/iptv-ch/iptv-ch.github.io" target="_blank" rel="noopener noreferrer">${e(t('Upstream Swiss catalog'))} ↗</a><hr><label for="guidePreset">${e(t('Country guide (XMLTV GZIP)'))}</label><select id="guidePreset"><option value="">${e(t('Choose a country…'))}</option>${ZSources.epg.map(c=>`<option value="${c}">${e(region(c))} (${c})</option>`).join('')}</select><p id="guideHint">${e(t('One country at a time. Guide is downloaded only after clicking Load guide.'))}</p><a href="https://ge.m3uiptv.com/epg-tv-xml/" target="_blank" rel="noopener noreferrer">${e(t('Upstream guide directory'))} ↗</a><hr><p>${e(t('Optional public HLS test from Mux. This is a test video, not a TV channel. Network availability may vary.'))}</p>${btn(t('Public HLS test'),'publicHls','play')}</div>`}
 function aioSignature(){return `<svg class="aio-signature" viewBox="0 0 250 162" fill="currentColor" aria-hidden="true" focusable="false"><g transform="translate(0 162) scale(.1 -.1)"><path d="M1648 1600 c-109 -19 -274 -96 -297 -137 -8 -16 -5 -110 5 -161 5 -23 6 -23 52 15 103 84 211 123 342 123 156 0 274 -51 390 -169 99 -100 160 -215 185 -351 23 -125 8 -269 -37 -375 -108 -248 -369 -403 -621 -367 -96 14 -219 69 -282 127 -35 33 -40 35 -47 18 -4 -10 -4 -56 -1 -103 4 -70 9 -88 27 -103 73 -61 257 -117 386 -117 158 0 354 80 478 195 68 62 165 200 206 290 84 186 90 421 14 615 -88 229 -254 392 -478 471 -87 31 -238 45 -322 29z"/><path d="M617 1558 c-54 -150 -148 -392 -222 -568 -12 -30 -42 -104 -65 -165 -24 -60 -51 -129 -61 -152 -11 -24 -19 -48 -19 -54 0 -10 -26 -77 -61 -156 -11 -24 -19 -46 -19 -50 0 -5 -17 -51 -39 -103 -97 -237 -119 -301 -107 -306 7 -3 48 -4 91 -2 l79 3 8 38 c4 21 15 48 23 60 8 12 15 28 15 37 0 8 7 29 16 45 9 17 31 70 51 120 19 50 38 95 42 100 4 6 20 43 36 83 l28 72 252 0 c190 0 255 3 263 12 5 7 18 39 28 71 16 51 16 65 6 120 -22 105 -52 206 -104 347 -28 74 -68 185 -90 245 -21 61 -45 124 -52 140 -8 17 -17 47 -20 68 -6 32 -10 37 -35 37 -25 0 -31 -6 -44 -42z m55 -431 c9 -18 28 -64 43 -102 14 -39 44 -115 66 -170 21 -55 39 -103 39 -107 0 -5 -79 -8 -176 -8 -171 0 -175 1 -170 20 3 11 9 30 12 43 15 57 149 357 159 357 6 0 18 -15 27 -33z"/><path d="M1061 800 l1 -800 78 0 c72 0 78 2 84 22 3 13 6 373 6 801 l0 777 -85 0 -85 0 1 -800z"/><path d="M1723 900 c-44 -18 -66 -51 -71 -104 -5 -63 20 -100 78 -117 34 -10 46 -9 78 5 44 20 82 71 82 110 0 38 -36 95 -67 107 -30 11 -71 11 -100 -1z"/></g></svg>`}
@@ -637,3 +659,57 @@ async function loadGuideFile(file){const next=await ZGuide.parse(file,visible())
 async function loadGuide(url){if(!visible().length)throw Error(t('Import channels before loading a guide'));const u=C.allowed(url,undefined,['http:','https:']);if(!u)throw Error(t('Invalid HTTP(S) URL'));if(/\.gz(?:$|[?#])/i.test(u)){if(location.protocol==='https:'&&u.startsWith('http:'))throw Error(t('HTTP blocked on HTTPS. Use Android or an HTTPS source.'));const ctrl=new AbortController(), timer=setTimeout(()=>ctrl.abort(),60000);try{const r=await fetch(u,{signal:ctrl.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)throw Error('HTTP '+r.status);await loadGuideFile(await ZGuide.boundedBlob(r));}finally{clearTimeout(timer)}}else{const txt=await fetchText(u);await loadGuideFile(new Blob([txt]))}}
 function startShowcase(external=false){if(demoMode)exitDemo(false);if(!/^(https?:|zapnoria:)$/.test(location.protocol)&&!external){toast(t('Open the hosted Web player for real demo media.'));return;}realConfig=cfg;realEpg=epg;demoMode=true;showcaseMode=true;cfg=blank();epg=new Map();const clips=external?[['Big Buck Bunny — Mux HLS test',ZSources.publicHls,'hls']]:[['Aurora — Original visual loop',new URL('demo/aurora.webm',location.href).href,'auto'],['Horizon — Original visual loop',new URL('demo/horizon.webm',location.href).href,'auto']];cfg.channels=clips.map(([name,url,kind],i)=>({id:'showcase'+i,name,url,kind,group:'Media showcase',media:'live',source:'showcase',logo:'',tvgId:''}));nav('home');toast(t('Real media showcase — press Watch now'));}
 function openLocalVideo(file){if(!file||dialog.open)return;if(localVideoUrl)URL.revokeObjectURL(localVideoUrl);localVideoUrl=URL.createObjectURL(file);playing=[{id:'local',name:file.name,url:localVideoUrl,group:'Local media',kind:'auto'}];pi=0;activeBefore=document.activeElement;dialog.showModal();tune();}
+
+/* Device-specific settings navigation. Keep inactive forms mounted so changing tabs does not erase input. */
+function applySettingsTabs(){
+ const main=$('.main'),grid=main.querySelector('.settingsgrid');if(!grid)return;
+ const groupsByTab={sources:[],accounts:[],guide:[],appearance:[],security:[],channels:[],transfer:[]};
+ const src=$('#sourceForm')?.closest('.panel'),disc=grid.querySelector('.discovery'),gp=$('#epgForm')?.closest('.panel');
+ if(disc){const label=disc.querySelector('label[for="guidePreset"]'),select=disc.querySelector('#guidePreset'),hint=disc.querySelector('#guideHint');if(label&&select&&hint&&gp){const link=hint.nextElementSibling;const box=document.createElement('div');box.className='guide-picker';for(const el of [label,select,hint,link])if(el)box.append(el);gp.insertBefore(box,gp.querySelector('form'));}groupsByTab.sources.push(disc);}
+ if(src)groupsByTab.sources.push(src);
+ for(const panel of [...grid.querySelectorAll(':scope > .panel')])if(panel!==src&&panel!==disc&&panel!==gp)groupsByTab.accounts.push(panel);
+ if(gp){const hr=gp.querySelector('hr');if(hr){const transfer=document.createElement('div');transfer.className='panel';while(hr.nextSibling)transfer.append(hr.nextSibling);hr.remove();groupsByTab.transfer.push(transfer);}groupsByTab.guide.push(gp);}
+ for(const sec of [...main.querySelectorAll(':scope > .section')]){if(sec===grid)continue;
+  if(sec.querySelector('.language-grid,.themegrid'))groupsByTab.appearance.push(sec);
+  else if(sec.querySelector('.vaultpanel'))groupsByTab.security.push(sec);
+  else if(sec.querySelector('#manageSearch'))groupsByTab.channels.push(sec);
+  else groupsByTab.sources.push(sec);
+ }
+ const controls=document.createElement('div');controls.className='panel';controls.innerHTML='<h2>'+e(t('Settings lock'))+'</h2><p>'+e(t('Protect configuration changes with a six-digit PIN. This is a local parental guard, not a system security boundary.'))+'</p><div class="actions">'+(pinRecord?btn(t('Change PIN'),'pinSet')+btn(t('Disable PIN'),'pinDisable')+btn(t('Lock now'),'pinLock'):btn(t('Set PIN'),'pinSet','settings','primary'))+'</div>'+(native?.saveLibrary?'<label class="checkline"><input id="rememberPrivate" type="checkbox" '+(rememberPrivate?'checked':'')+'>'+e(t('Save private subscriptions encrypted on this Android device'))+'</label><p>'+e(t('Playlists marked Save are kept encrypted. Xtream and Basic credentials stay in memory unless you enable this option.'))+'</p>':'<p>'+e(t('Public playlists are saved automatically. For private subscriptions, use the encrypted vault below.'))+'</p>');
+ groupsByTab.security.unshift(controls);
+ const tabs=document.createElement('div');tabs.className='settings-tabs';tabs.setAttribute('role','tablist');
+ const labels={sources:'Sources',accounts:'Subscriptions',guide:'TV guide',appearance:'Appearance',security:'Security',channels:'Manage channels',transfer:'Transfer'};
+ tabs.innerHTML=Object.entries(labels).map(([id,label])=>btn(t(label),'settingsTab','','settings-tab','data-tab="'+id+'" role="tab" aria-controls="settings-'+id+'"')).join('');
+ const wrap=document.createElement('div');wrap.className='settings-pages';
+ for(const [id,els] of Object.entries(groupsByTab)){const panel=document.createElement('section');panel.id='settings-'+id;panel.dataset.settingsPage=id;panel.setAttribute('role','tabpanel');for(const el of els)panel.append(el);wrap.append(panel);}
+ grid.replaceWith(tabs,wrap);activateSettingsTab();
+}
+function activateSettingsTab(){for(const el of app.querySelectorAll('[data-settings-page]')){const active=el.dataset.settingsPage===settingsTab;el.hidden=!active;if(active&&!tvMode&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&el.animate)el.animate([{opacity:.55,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:150,easing:'cubic-bezier(.2,.8,.2,1)'});}for(const el of app.querySelectorAll('.settings-tab'))el.setAttribute('aria-selected',String(el.dataset.tab===settingsTab));}
+function ensureDialog(id){let d=document.getElementById(id);if(!d){d=document.createElement('dialog');d.id=id;document.body.append(d);}return d;}
+async function pinDigest(value,salt){const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(value),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:Uint8Array.from(salt),iterations:210000,hash:'SHA-256'},key,256);return Array.from(new Uint8Array(bits)).map(x=>x.toString(16).padStart(2,'0')).join('');}
+function pinPrompt(mode){
+ if(!globalThis.crypto?.subtle){toast(t('PIN protection requires a secure local or HTTPS context.'));return;}
+ const d=ensureDialog('pinDialog');if(d.open)return;
+ const setup=mode==='set',changing=setup&&!!pinRecord,existing=mode!=='set'||changing;
+ d.innerHTML='<form id="pinForm"><h2>'+e(t(setup?'Set PIN':mode==='disable'?'Disable PIN':'Unlock settings'))+'</h2><p>'+e(t('Enter six digits.'))+'</p>'+(existing?'<label>'+e(t('Current PIN'))+'<input id="pinOld" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>':'')+(setup?'<label>'+e(t('New PIN'))+'<input id="pinNew" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label><label>'+e(t('Confirm PIN'))+'<input id="pinConfirm" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>':'')+'<div class="pin-keys">'+['1','2','3','4','5','6','7','8','9','0','⌫'].map(n=>'<button type="button" data-digit="'+n+'">'+n+'</button>').join('')+'<button type="button" id="pinNext">'+e(t('Next field'))+'</button></div><p id="pinMessage" role="status"></p><div class="actions"><button type="submit" class="primary">'+e(t('Confirm'))+'</button><button id="pinCancel" type="button" class="secondary">'+e(t('Cancel'))+'</button></div></form>';
+ let active=d.querySelector('input');const inputs=[...d.querySelectorAll('input')];inputs.forEach(i=>i.onfocus=()=>active=i);d.querySelectorAll('[data-digit]').forEach(b=>b.onclick=()=>{if(b.dataset.digit==='⌫')active.value=active.value.slice(0,-1);else if(active.value.length<6)active.value+=b.dataset.digit;});d.querySelector('#pinNext').onclick=()=>{active=inputs[(inputs.indexOf(active)+1)%inputs.length];if(tvMode){inputs.forEach(i=>i.classList.toggle('pin-active',i===active));}else active.focus();};d.querySelector('#pinCancel').onclick=()=>d.close();
+ d.querySelector('form').onsubmit=async ev=>{ev.preventDefault();const submit=d.querySelector('[type=submit]');if(submit.disabled)return;submit.disabled=true;const msg=d.querySelector('#pinMessage');try{if(existing){if(Date.now()<pinRetryAt)throw Error(t('Too many attempts. Try again later.'));const old=d.querySelector('#pinOld').value;if(!/^\d{6}$/.test(old)||await pinDigest(old,pinRecord.salt)!==pinRecord.hash){if(++pinFailures>=3){pinRetryAt=Date.now()+60000;localStorage.setItem('zapnoria-pin-retry',String(pinRetryAt));pinFailures=0;}throw Error(t('Incorrect PIN'));}pinFailures=0;pinRetryAt=0;localStorage.removeItem('zapnoria-pin-retry');}
+ if(setup){const value=d.querySelector('#pinNew').value;if(!/^\d{6}$/.test(value)||value!==d.querySelector('#pinConfirm').value)throw Error(t('PINs must match and contain six digits.'));const salt=Array.from(crypto.getRandomValues(new Uint8Array(16)));const next={salt,hash:await pinDigest(value,salt)};localStorage.setItem('zapnoria-settings-pin',JSON.stringify(next));pinRecord=next;pinUnlocked=true;d.close();render();}
+ else if(mode==='disable'){localStorage.removeItem('zapnoria-settings-pin');pinRecord=null;pinUnlocked=false;d.close();render();}
+ else{pinUnlocked=true;d.close();nav('settings');}
+ }catch(err){msg.textContent=err.message;}finally{submit.disabled=false;}};
+ d.showModal();if(tvMode){active.classList.add('pin-active');d.querySelector('[data-digit]').focus();}else active.focus();
+}
+function openTvPicker(select){if(!select||select.disabled)return;const d=ensureDialog('tvPicker');if(d.open)return;d.innerHTML='<h2>'+e(select.labels?.[0]?.textContent||t('Select an option'))+'</h2><div class="tv-picker-list">'+[...select.options].map((o,i)=>'<button type="button" class="picker-choice" data-index="'+i+'" '+(o.disabled?'disabled':'')+' aria-selected="'+(select.selectedIndex===i)+'">'+e(o.textContent)+'</button>').join('')+'</div><button type="button" class="secondary picker-close">'+e(t('Close'))+'</button>';d.querySelectorAll('[data-index]').forEach(b=>b.onclick=()=>{select.selectedIndex=Number(b.dataset.index);select.dispatchEvent(new Event('change',{bubbles:true}));d.close();select.focus();});d.querySelector('.picker-close').onclick=()=>{d.close();select.focus();};d.showModal();const focused=d.querySelector('[aria-selected=true]:not([disabled])')||d.querySelector('button:not([disabled])');focused?.focus();focused?.scrollIntoView({block:'nearest'});}
+if(tvMode){document.addEventListener('mousedown',ev=>{if(ev.target.tagName==='SELECT'){ev.preventDefault();openTvPicker(ev.target);}},true);document.addEventListener('click',ev=>{if(ev.target.tagName==='SELECT'){ev.preventDefault();openTvPicker(ev.target);}},true);}
+window.zapTVFocus=()=>{if(tvMode&&!$('#pinDialog')?.open&&!$('#tvPicker')?.open){const last=[...document.querySelectorAll('.main .tile')].find(x=>x.dataset.id===cfg.recent[0]);(last||$('.main .tile,.main .primary')||$('.navbtn.active'))?.focus();}};
+window.zapNativeTuned=id=>{const c=channel(id);if(c&&!demoMode)saveRecent(c);};window.addEventListener('pagehide',()=>{if(recentSaveTimer){clearTimeout(recentSaveTimer);persist();}});
+
+function openMoreNavigation(){const d=ensureDialog('moreNavigation');if(d.open)return;d.innerHTML='<header class="drawer-heading"><h2>'+e(t('More'))+'</h2><button class="iconbtn" id="moreClose" aria-label="'+e(t('Close'))+'">×</button></header><div class="more-links">'+navs.filter(([p])=>!mobilePrimary.includes(p)).map(([p,label,icon])=>'<button class="secondary" data-more-page="'+p+'">'+I(icon)+e(label)+'</button>').join('')+'</div>';d.querySelector('#moreClose').onclick=()=>d.close();d.querySelectorAll('[data-more-page]').forEach(b=>b.onclick=()=>{d.close();nav(b.dataset.morePage);});d.showModal();d.querySelector('[data-more-page]')?.focus();}
+function openWebChannels(){
+ if(!playing.length)return;const d=ensureDialog('webChannelsDialog');if(d.open)return;
+ let start=0,search='',groupFilter='';const groupNames=[...new Set(playing.map(c=>c.group||''))].filter(Boolean).sort();
+ d.innerHTML='<header class="drawer-heading"><h2>'+e(t('Channels'))+'</h2><button type="button" class="iconbtn" id="webDrawerClose" aria-label="'+e(t('Close'))+'">×</button></header><input type="search" id="drawerSearch" aria-label="'+e(t('Search channels'))+'" placeholder="'+e(t('Search channels…'))+'"><label for="drawerGroup">'+e(t('Categories'))+'</label><select id="drawerGroup"><option value="">'+e(t('All'))+'</option>'+groupNames.map(g=>'<option value="'+e(g)+'">'+e(g)+'</option>').join('')+'</select><div id="webDrawerRows"></div><div class="pagination"><button type="button" id="drawerPrev" class="secondary">‹</button><span id="drawerCount"></span><button type="button" id="drawerNext" class="secondary">›</button></div>';
+ function rows(){const found=playing.map((c,i)=>({c,i})).filter(({c})=>(!groupFilter||c.group===groupFilter)&&(!search||(c.name+' '+c.group).toLowerCase().includes(search)));start=Math.min(start,Math.max(0,Math.floor((found.length-1)/40)*40));d.querySelector('#webDrawerRows').innerHTML=found.slice(start,start+40).map(({c,i})=>'<button type="button" class="drawer-channel" data-pick="'+i+'" aria-current="'+(i===pi?'true':'false')+'"><span>'+String(i+1).padStart(3,'0')+'</span><strong>'+e(c.name)+'</strong><small>'+e(c.group)+'</small></button>').join('');d.querySelector('#drawerCount').textContent=found.length?(start+1)+'–'+Math.min(start+40,found.length)+' / '+found.length:'0';d.querySelector('#drawerPrev').disabled=start===0;d.querySelector('#drawerNext').disabled=start+40>=found.length;d.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{d.close();changeWebChannel(Number(b.dataset.pick));});}
+ d.querySelector('#drawerSearch').oninput=ev=>{search=ev.target.value.toLowerCase();start=0;rows();};d.querySelector('#drawerGroup').onchange=ev=>{groupFilter=ev.target.value;start=0;rows();};d.querySelector('#drawerPrev').onclick=()=>{start=Math.max(0,start-40);rows();};d.querySelector('#drawerNext').onclick=()=>{start+=40;rows();};d.querySelector('#webDrawerClose').onclick=()=>d.close();start=Math.floor(pi/40)*40;rows();d.showModal();(d.querySelector('[aria-current=true]')||d.querySelector('#webDrawerClose')).focus();
+}

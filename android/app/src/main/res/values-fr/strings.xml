@@ -21,4 +21,27 @@
   <string name="about_title">À propos de Zapnoria · 0.1.0</string>
   <string name="about_close">Fermer</string>
   <string name="about_credits">Conçu et développé en Suisse par AIO — ingénierie logicielle assistée par IA.\n\nTechnologies : Android Media3, HTML, CSS, JavaScript, Electron, NSIS, HLS.js, XMLTV et Web Crypto.\n\nRessources : IPTV-CH / WebTV, catalogue XMLTV et test HLS Mux. Merci à GitHub pour l’hébergement du code, des compilations et du site.\n\nSources externes facultatives : droits, abonnements et restrictions réseau applicables. Aucune affiliation à un fournisseur revendiquée.</string>
+  <string name="channels">Chaînes</string>
+  <string name="categories">Catégories</string>
+  <string name="all_channels">Toutes les chaînes</string>
+  <string name="local_media">Média local</string>
+  <string name="media_picker_error">Aucun sélecteur de fichiers compatible.</string>
+  <string name="multiview_error">Décodeur ou flux indisponible</string>
+  <string name="controls">Commandes</string>
+  <string name="export_done">Fichier enregistré</string>
+  <string name="player_options">Options</string>
+  <string name="find_channel">Rechercher</string>
+  <string name="last_channel">Chaîne précédente</string>
+  <string name="audio_tracks">Pistes audio</string>
+  <string name="subtitle_tracks">Sous-titres</string>
+  <string name="picture_mode">Format d’image</string>
+  <string name="playback_speed">Vitesse de lecture</string>
+  <string name="stream_info">Informations du flux</string>
+  <string name="automatic">Automatique</string>
+  <string name="off">Désactivé</string>
+  <string name="track">Piste</string>
+  <string name="fit">Ajuster</string>
+  <string name="fill">Remplir</string>
+  <string name="zoom">Zoom</string>
+  <string name="speed_unavailable">Vitesse disponible uniquement pour les médias navigables.</string>
 </resources>

@@ -8,7 +8,7 @@ const fsSync = require('node:fs');
 const { fetchText } = require('./transport.cjs');
 const HOME = 'zapnoria://app/index.html';
 const WEB = path.join(__dirname, 'web');
-const FILES = new Set(['index.html','app.js','core.js','i18n.js','style.css','icon.svg','aio-logo.svg','locales/fr.js','locales/global.js','guide-loader.js','sources.js','demo/aurora.webm','demo/horizon.webm','vendor/hls.min.js','vendor/HLS-LICENSE']);
+const FILES = new Set(['index.html','app.js','core.js','i18n.js','style.css','icon.svg','aio-logo.svg','locales/fr.js','locales/global.js','locales/de.js','locales/es.js','locales/pt.js','locales/it.js','locales/ar.js','locales/zh.js','locales/hi.js','locales/ja.js','locales/ru.js','guide-loader.js','sources.js','demo/aurora.webm','demo/horizon.webm','vendor/hls.min.js','vendor/HLS-LICENSE']);
 const smoke = process.argv.includes('--smoke-test');
 protocol.registerSchemesAsPrivileged([{ scheme: 'zapnoria', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
 if (smoke) app.setPath('userData', fsSync.mkdtempSync(path.join(os.tmpdir(), 'zapnoria-smoke-')));
@@ -45,7 +45,7 @@ async function createWindow() {
     await win.loadURL(HOME);
     if (smoke) {
         // A fixed, non-network packaged smoke scenario, never executed on remote content.
-        const result = await win.webContents.executeJavaScript(`(async()=>{await new Promise(r=>setTimeout(r,250));const checks={ui:document.querySelector('.version')?.textContent==='0.1.0',hls:typeof Hls==='function',bridge:!!window.ZapnoriaDesktop,isolation:typeof require==='undefined',english:document.documentElement.lang==='en'};document.querySelector('[data-action=language][data-lang=fr]')?.click();checks.french=document.documentElement.lang==='fr';document.querySelector('[data-action=language][data-lang=en]')?.click();return Object.values(checks).every(Boolean)})()`);
+        const result = await win.webContents.executeJavaScript(`(async()=>{await new Promise(r=>setTimeout(r,250));const checks={ui:document.querySelector('.version')?.textContent==='0.1.0',hls:typeof Hls==='function',bridge:!!window.ZapnoriaDesktop,isolation:typeof require==='undefined',english:document.documentElement.lang==='en'};document.querySelector('.navbtn[data-action=settings]')?.click();document.querySelector('[data-tab=appearance]')?.click();document.querySelector('[data-action=language][data-lang=fr]')?.click();checks.french=document.documentElement.lang==='fr';document.querySelector('[data-action=language][data-lang=en]')?.click();return Object.values(checks).every(Boolean)})()`);
         if (process.env.ZAP_SMOKE_RESULT) await fs.writeFile(process.env.ZAP_SMOKE_RESULT, JSON.stringify({ passed: result, version: app.getVersion() }));
         app.exit(result ? 0 : 2);
     }
