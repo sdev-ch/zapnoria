@@ -51,4 +51,8 @@
   <string name="quad_view">Four screens</string>
   <string name="pause_action">Pause</string>
   <string name="play_action">Play</string>
+  <string name="volume_level">Volume</string>
+  <string name="brightness_level">Brightness</string>
+  <string name="hint_tv">↑ ↓ Channels   ·   ← List   ·   → Controls   ·   OK Select</string>
+  <string name="hint_phone">Swipe left side for brightness · right side for volume · tap for controls</string>
 </resources>

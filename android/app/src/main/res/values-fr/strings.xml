@@ -51,4 +51,8 @@
   <string name="quad_view">Quatre écrans</string>
   <string name="pause_action">Pause</string>
   <string name="play_action">Lire</string>
+  <string name="volume_level">Volume</string>
+  <string name="brightness_level">Luminosité</string>
+  <string name="hint_tv">↑ ↓ Chaînes   ·   ← Liste   ·   → Commandes   ·   OK Sélection</string>
+  <string name="hint_phone">Glissez à gauche pour la luminosité · à droite pour le volume · touchez pour les commandes</string>
 </resources>
