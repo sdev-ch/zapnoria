@@ -26,3 +26,7 @@ NOVA builds the public landing and player into `public-site/`. Run `node scripts
 ## Public preview distribution
 
 A main-branch commit explicitly marked `[publish-preview]` triggers the preview publishing job after Web, Windows and Android validation. It publishes tag `v0.1.0-preview.2` with the app version still `0.1.0`, the Windows installer and portable executable, debug-signed Android APK, SHA-256 manifests and Windows signature report. No credentials or production signing keys are generated or committed. This is a public **prerelease**, not the stable signed release; Android preview updates may require uninstalling a build signed with a different debug key. Stable tag `v0.1.0` remains gated by the original signing procedure.
+
+## PULSE preview continuity
+
+Keep versionName 0.1.0; Android versionCode is incremented. For reproducible preview upgrades configure repository Actions secrets ZAP_PREVIEW_KEYSTORE_BASE64, ZAP_PREVIEW_STORE_PASSWORD, ZAP_PREVIEW_KEY_ALIAS and ZAP_PREVIEW_KEY_PASSWORD with a dedicated persistent test signing key. Never commit the key or use a production key for debug previews. If the secrets are absent, debug APKs may be signed with ephemeral keys; export an encrypted vault before uninstalling an incompatible earlier APK. Preview 3 must use a new immutable tag and pass Web, Android, Windows and Pages checks. Store publication remains separate; see docs/PULSE.md.

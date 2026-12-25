@@ -21,4 +21,12 @@
   <string name="about_title">À propos de Zapnoria · 0.1.0</string>
   <string name="about_close">Fermer</string>
   <string name="about_credits">Conçu et développé en Suisse par AIO — ingénierie logicielle assistée par IA.\n\nTechnologies : Android Media3, HTML, CSS, JavaScript, Electron, NSIS, HLS.js, XMLTV et Web Crypto.\n\nRessources : IPTV-CH / WebTV, catalogue XMLTV et test HLS Mux. Merci à GitHub pour l’hébergement du code, des compilations et du site.\n\nSources externes facultatives : droits, abonnements et restrictions réseau applicables. Aucune affiliation à un fournisseur revendiquée.</string>
+  <string name="channels">Chaînes</string>
+  <string name="categories">Catégories</string>
+  <string name="all_channels">Toutes les chaînes</string>
+  <string name="local_media">Média local</string>
+  <string name="media_picker_error">Aucun sélecteur de fichiers compatible.</string>
+  <string name="multiview_error">Décodeur ou flux indisponible</string>
+  <string name="controls">Commandes</string>
+  <string name="export_done">Fichier enregistré</string>
 </resources>
