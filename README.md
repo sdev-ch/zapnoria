@@ -1,7 +1,5 @@
 # ZAPNORIA · 0.1.0 — Aurora
 
-[![Official AIO logo](docs/aio-logo.svg)](https://aio.sdev.ch)
-
 **AIO — [aio.sdev.ch](https://aio.sdev.ch)** · [GitHub](https://github.com/sdev-ch/zapnoria) · [Actions](https://github.com/sdev-ch/zapnoria/actions) · [Releases](https://github.com/sdev-ch/zapnoria/releases) · [Web portal (after deployment)](https://sdev-ch.github.io/zapnoria/)
 
 
@@ -13,7 +11,7 @@ Zapnoria provides an original, remote-friendly interface for your authorized IPT
 
 ## Windows — for everyone
 
-The planned Windows 10/11 64-bit distribution includes a guided, self-contained NSIS installer and a portable executable. **End users do not install Node.js or run commands.** Download the Setup executable from GitHub Releases once published; choose English/French, install, launch from the Start menu or desktop. The application uses the same Aurora UI and stores preferences locally. See [Windows guide](docs/WINDOWS.md). Windows CI has successfully produced and smoke-tested Setup and Portable packages. The public preview will be available at [v0.1.0-preview.1](https://github.com/sdev-ch/zapnoria/releases/tag/v0.1.0-preview.1); final signing and physical-device acceptance remain separate.
+The planned Windows 10/11 64-bit distribution includes a guided, self-contained NSIS installer and a portable executable. **End users do not install Node.js or run commands.** Download the Setup executable from GitHub Releases once published; choose English/French, install, launch from the Start menu or desktop. The application uses the same Aurora UI and stores preferences locally. See [Windows guide](docs/WINDOWS.md). Windows CI has successfully produced and smoke-tested Setup and Portable packages. The public preview will be available at [v0.1.0-preview.2](https://github.com/sdev-ch/zapnoria/releases/tag/v0.1.0-preview.2); final signing and physical-device acceptance remain separate.
 
 For a quick offline UI preview on Windows, double-click `Start-Preview.cmd` or `Zapnoria-Preview.html`. This is a browser demo, not the desktop app and not a full streaming test.
 
@@ -96,3 +94,5 @@ Technical references: [Android TV](https://developer.android.com/training/tv/sta
 - XMLTV .xml/.xml.gz: on-demand, 24 MiB input / 64 MiB expanded maximum, filter to the configured library and 48-hour program horizon. Remote gzip requires HTTPS/CORS. Download and import a local file if direct fetching fails.
 
 See [NOVA implementation and validation](docs/NOVA.md). Designed & developed by [AIO](https://aio.sdev.ch). No IPTV provider affiliation is claimed.
+
+**Credits:** [AIO](https://aio.sdev.ch), [IPTV-CH WebTV](https://github.com/iptv-ch/iptv-ch.github.io), [XMLTV directory](https://ge.m3uiptv.com/epg-tv-xml/), [Mux HLS](https://test-streams.mux.dev/). Thanks to GitHub for source hosting, builds and Pages. External sources are optional and subject to rights and network restrictions.

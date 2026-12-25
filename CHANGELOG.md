@@ -29,3 +29,9 @@
 
 - Integrated the official AIO vector logo across the landing page, player, documentation and download portal; added reduced-motion-aware animation.
 - Added opt-in CI publication of a public preview release with platform binaries and checksum manifests; kept stable release signing gates.
+
+### NOVA — quiet credits and Swiss WebTV
+- Original AIO vector paths embedded in theme-aware About controls, with no prominent brand placement.
+- Credits for technologies, resource catalogs and GitHub hosting.
+- Optional Swiss-provider WebTV preset, filtered to HTTPS/non-DASH entries in the browser; actual playback remains provider-dependent.
+- Immutable second public preview tag, app version unchanged.

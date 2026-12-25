@@ -1,7 +1,5 @@
 # ZAPNORIA · 0.1.0 — Aurora
 
-[![Official AIO logo](aio-logo.svg)](https://aio.sdev.ch)
-
 **AIO — [aio.sdev.ch](https://aio.sdev.ch)** · [GitHub](https://github.com/sdev-ch/zapnoria) · [Actions](https://github.com/sdev-ch/zapnoria/actions) · [Releases](https://github.com/sdev-ch/zapnoria/releases) · [Web portal (after deployment)](https://sdev-ch.github.io/zapnoria/)
 
 
@@ -55,3 +53,5 @@ La distribution Windows 10/11 64 bits visée comprend un installateur graphique 
 ## NOVA — 0.1.0
 
 La [vitrine](https://sdev-ch.github.io/zapnoria/) précède désormais le [lecteur Web](https://sdev-ch.github.io/zapnoria/player.html). Le bouton de démonstration ouvre deux vidéos originales WebM intégrées, pas des chaînes tierces. Les listes suisses et les 61 pays EPG sont des choix facultatifs, jamais téléchargés automatiquement. Les listes opérateurs ne sont pas des abonnements gratuits et certains formats/réseaux ne sont pas compatibles avec ce lecteur. Anglais/français principaux, neuf langues supplémentaires partiellement traduites. Les fichiers XMLTV gzip sont limités et filtrés. Pour une source gzip sans CORS, importer le fichier localement. Les vidéos locales dépendent des codecs de l'appareil. [Détails techniques](NOVA.md).
+
+**Crédits :** [AIO](https://aio.sdev.ch), [IPTV-CH WebTV](https://github.com/iptv-ch/iptv-ch.github.io), [catalogue XMLTV](https://ge.m3uiptv.com/epg-tv-xml/), [Mux HLS](https://test-streams.mux.dev/). Merci à GitHub pour l’hébergement, les compilations et Pages. Les sources restent facultatives et soumises aux droits et restrictions.

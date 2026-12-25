@@ -36,7 +36,7 @@ function setupMenu(lang) {
 async function createWindow() {
     win = new BrowserWindow({ width: 1440, height: 900, minWidth: 640, minHeight: 480, show: false, backgroundColor: '#080d18', title: 'Zapnoria', icon: path.join(__dirname, 'assets/icon.png'), autoHideMenuBar: true,
         webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, webviewTag: false, devTools: !app.isPackaged } });
-    win.webContents.setWindowOpenHandler(({url}) => { if (['https://aio.sdev.ch/','https://github.com/sdev-ch/zapnoria','https://github.com/iptv-ch/iptv-ch.github.io','https://ge.m3uiptv.com/epg-tv-xml/'].includes(url)) void shell.openExternal(url); return { action: 'deny' }; });
+    win.webContents.setWindowOpenHandler(({url}) => { if (['https://aio.sdev.ch/','https://github.com/sdev-ch/zapnoria','https://github.com/iptv-ch/iptv-ch.github.io','https://ge.m3uiptv.com/epg-tv-xml/','https://test-streams.mux.dev/'].includes(url)) void shell.openExternal(url); return { action: 'deny' }; });
     win.webContents.on('will-navigate', event => event.preventDefault());
     win.webContents.on('will-frame-navigate', event => event.preventDefault());
     win.webContents.on('will-attach-webview', event => event.preventDefault());
