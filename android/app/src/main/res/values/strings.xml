@@ -55,4 +55,11 @@
   <string name="brightness_level">Brightness</string>
   <string name="hint_tv">↑ ↓ Channels   ·   ← List   ·   → Controls   ·   OK Select</string>
   <string name="hint_phone">Swipe left side for brightness · right side for volume · tap for controls</string>
+  <string name="remote_title">Zapnoria Remote</string>
+  <string name="remote_consent">Enable a temporary authenticated remote on your private Wi-Fi or Ethernet network? Only Zapnoria commands are supported.</string>
+  <string name="remote_enable">Enable remote</string>
+  <string name="remote_disable">Disable remote</string>
+  <string name="remote_network">Connect the TV to a private IPv4 network first.</string>
+  <string name="remote_pair">Enter the IP address and pairing code in Zapnoria Remote on your phone.</string>
+  <string name="remote_revoke">Keep this code private. Session ends when Zapnoria leaves the foreground.</string>
 </resources>

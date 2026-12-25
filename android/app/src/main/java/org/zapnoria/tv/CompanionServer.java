@@ -1,0 +1,32 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+package org.zapnoria.tv;
+import org.zapnoria.remote.RemoteProtocol;
+import java.io.*;
+import java.net.*;
+
+/** Explicitly enabled session, bound to private LAN address, bounded one-command frames. */
+final class CompanionServer implements AutoCloseable {
+ interface Receiver {void command(String command);}
+ static final int PORT=38741;
+ final String code=RemoteProtocol.randomHex();
+ final String address;
+ private final ServerSocket listener;
+ private final Receiver receiver;
+ private volatile boolean closed;
+ private volatile Socket active;
+ private final Thread thread;
+ CompanionServer(InetAddress ip,Receiver r)throws IOException{
+  if(!ip.isSiteLocalAddress()||ip.isLoopbackAddress()||!(ip instanceof Inet4Address))throw new IOException("private IPv4 required");
+  address=ip.getHostAddress();receiver=r;listener=new ServerSocket();listener.bind(new InetSocketAddress(ip,PORT),4);
+  thread=new Thread(this::serve,"zapnoria-remote");thread.setDaemon(true);thread.start();
+ }
+ private void serve(){long window=0;int accepted=0;while(!closed){try(Socket s=listener.accept()){
+   active=s;if(closed)return;if(!s.getInetAddress().isSiteLocalAddress())continue;s.setSoTimeout(1800);
+   long now=android.os.SystemClock.elapsedRealtime();if(now-window>=1000){window=now;accepted=0;}if(++accepted>15)continue;
+   String nonce=RemoteProtocol.randomHex();RemoteProtocol.writeLine(s.getOutputStream(),nonce);
+   String[] frame=RemoteProtocol.readLine(s.getInputStream()).split(" ",-1);
+   if(frame.length!=2||!RemoteProtocol.verify(code,nonce,frame[0],"cmd",frame[1]))continue;
+   if(!closed){if(!"PING".equals(frame[0]))receiver.command(frame[0]);RemoteProtocol.writeLine(s.getOutputStream(),RemoteProtocol.sign(code,nonce,frame[0],"ack"));}
+  }catch(Exception ignored){}finally{active=null;}}}
+ @Override public void close(){closed=true;try{listener.close();}catch(IOException ignored){}Socket s=active;if(s!=null)try{s.close();}catch(IOException ignored){}}
+}

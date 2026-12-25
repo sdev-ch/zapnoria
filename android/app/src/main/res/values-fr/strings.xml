@@ -55,4 +55,11 @@
   <string name="brightness_level">Luminosité</string>
   <string name="hint_tv">↑ ↓ Chaînes   ·   ← Liste   ·   → Commandes   ·   OK Sélection</string>
   <string name="hint_phone">Glissez à gauche pour la luminosité · à droite pour le volume · touchez pour les commandes</string>
+  <string name="remote_title">Zapnoria Remote</string>
+  <string name="remote_consent">Activer une télécommande temporaire authentifiée sur votre réseau Wi-Fi ou Ethernet privé ? Seules les commandes Zapnoria sont disponibles.</string>
+  <string name="remote_enable">Activer la télécommande</string>
+  <string name="remote_disable">Désactiver la télécommande</string>
+  <string name="remote_network">Connectez d’abord la TV à un réseau IPv4 privé.</string>
+  <string name="remote_pair">Saisissez l’adresse IP et le code d’appairage dans Zapnoria Remote sur votre téléphone.</string>
+  <string name="remote_revoke">Gardez ce code privé. La session se termine lorsque Zapnoria quitte le premier plan.</string>
 </resources>
