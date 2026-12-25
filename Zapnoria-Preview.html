@@ -1,0 +1,1011 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-qOY/+6MtLRODMxdibmec9qi8I/BpceLfmGC8zx94xcs=' 'sha256-W9jXa/8bxBgNaLGPVftUEtE2FpK+7bmS5wRmg5MATpA=' 'sha256-Ashlj/8Ezh0V3oVSurZ8RLd4P/uKbEM22tW51sHdY9A=' 'sha256-nsCDWubR7GENozF6qnyOLScBy2oAhCFeFlZBq69lY4Y='; style-src 'self' 'unsafe-inline'; img-src 'self' https: http: data: blob:; connect-src 'self' https: http:; media-src 'self' https: http: blob:; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#080d18"><meta name="description" content="Zapnoria, your personal open-source television."><title>Zapnoria — Your TV. Your rules.</title><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImEiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+PHN0b3Agc3RvcC1jb2xvcj0iIzZmZjdlMSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzcxODNmZiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4IiByeD0iMzAiIGZpbGw9IiMxMDFhMmUiLz48cGF0aCBkPSJNMzAgMzFoNjhMMzIgOTdoNjciIHN0cm9rZT0idXJsKCNhKSIgc3Ryb2tlLXdpZHRoPSIxNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIi8+PC9zdmc+Cg=="><style>/* SPDX-License-Identifier: Apache-2.0 */
+:root{color-scheme:dark;--bg:#080d18;--panel:#121b2c;--line:#ffffff13;--muted:#99a7bf;--text:#f5f8ff;--accent:#72f5d9;--violet:#827aff;--nav:86px;--r:20px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}html{background:var(--bg);scrollbar-color:#33465f transparent}body{margin:0;color:var(--text);min-height:100vh;background:radial-gradient(ellipse at 73% -20%,#1b2c4e 0,transparent 53%),var(--bg)}button,input,textarea,select{font:inherit}button{color:inherit;border:0;cursor:pointer;transition:background .18s,transform .18s,box-shadow .18s,border-color .18s}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:4px;box-shadow:0 0 28px #72f5d93b}button:not(:disabled):active{transform:scale(.97)}button:hover{filter:brightness(1.12)}svg{width:22px;height:22px;flex-shrink:0}small,.eyebrow{font-size:11px;letter-spacing:.15em;font-weight:750;color:var(--muted);text-transform:uppercase}h1,h2,h3,p{margin:0}h2{font-size:21px;letter-spacing:-.025em}p{color:var(--muted);line-height:1.6}a{color:var(--accent)}.shell{display:grid;grid-template-columns:var(--nav) minmax(0,1fr);min-height:100vh}.rail{position:sticky;top:0;height:100dvh;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:25px 10px;gap:10px;z-index:10;background:#0b1220ed;backdrop-filter:blur(22px)}.brand{width:46px;height:46px;margin-bottom:25px;filter:drop-shadow(0 0 20px #72f5d929)}.navbtn{width:64px;min-height:66px;border-radius:17px;background:transparent;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;color:#9caac2;font-size:10px;font-weight:650;position:relative}.navbtn.active{background:#72f5d915;color:var(--accent)}.navbtn.active:before{content:'';position:absolute;left:-10px;width:3px;height:32px;background:var(--accent);border-radius:0 5px 5px 0;box-shadow:0 0 14px var(--accent)}.railbottom{margin-top:auto}.main{min-width:0;padding:0 clamp(18px,3.5vw,56px) 44px}.topbar{height:86px;display:flex;align-items:center;gap:14px}.wordmark{font-weight:900;letter-spacing:.17em;font-size:16px}.wordmark span{color:var(--accent)}.version{color:#92a4bf;font-size:10px;letter-spacing:.15em;border:1px solid var(--line);padding:5px 8px;border-radius:6px}.spacer{flex:1}.status{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}.dot{width:7px;height:7px;background:var(--accent);border-radius:50%;box-shadow:0 0 12px #72f5d9aa}.clock{font-size:19px;font-weight:750;letter-spacing:.02em;font-variant-numeric:tabular-nums}.iconbtn{display:grid;place-items:center;background:#ffffff0b;border:1px solid var(--line);border-radius:13px;width:42px;height:42px;font-size:23px}.hero{min-height:350px;position:relative;overflow:hidden;border-radius:28px;border:1px solid #8ea7ff24;display:flex;align-items:center;isolation:isolate;background:linear-gradient(105deg,#101a30 0%,#12243d 48%,#1c1643 100%);box-shadow:0 22px 70px #0004}.hero:before,.hero:after{content:'';position:absolute;z-index:-1;pointer-events:none}.hero:before{width:56%;height:150%;right:-8%;top:-25%;background:radial-gradient(ellipse,#52ffe62f 0%,transparent 56%);animation:glow 12s ease-in-out infinite alternate}.hero:after{inset:0;background:linear-gradient(90deg,#0b132be6 0%,#0b132b55 55%,transparent 100%)}.heroart{position:absolute;right:-5%;top:0;width:62%;height:100%;z-index:-1;opacity:.85;display:grid;place-items:center;overflow:hidden}.orbit{position:absolute;border-radius:50%;width:310px;height:310px;border:1px solid #91baff45;transform:rotate(-22deg) scaleX(1.5);box-shadow:0 0 35px #72f5d91e,inset 0 0 35px #827aff22;animation:orbit 18s ease-in-out infinite alternate}.orbit.two{width:245px;height:245px;border-color:#72f5d966;animation-delay:-6s}.orbit.three{width:390px;height:390px;border-color:#827aff44;animation-delay:-11s}.heroart .bigz{font-weight:950;font-size:clamp(130px,24vw,360px);font-style:italic;line-height:1;color:transparent;-webkit-text-stroke:1px #a9fce5c0;filter:drop-shadow(0 0 30px #72f5d96b);transform:rotate(-8deg);opacity:.85}.herocontent{padding:clamp(24px,4vw,58px);max-width:690px;z-index:1}.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid #72f5d94a;background:#72f5d914;border-radius:30px;padding:7px 12px;color:var(--accent);font-size:10px;letter-spacing:.12em;font-weight:800}.hero h1{font-size:clamp(33px,5.2vw,68px);letter-spacing:-.065em;line-height:1.02;margin:17px 0 13px;font-weight:850}.hero h1 em{font-style:normal;color:var(--accent)}.hero p{max-width:480px;font-size:15px;color:#becce0}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:25px}.primary,.secondary,.danger{display:inline-flex;justify-content:center;align-items:center;gap:10px;border-radius:13px;min-height:45px;padding:12px 19px;font-size:14px;font-weight:750}.primary{background:linear-gradient(120deg,#91ffe4,#60dfd4);color:#09211f;box-shadow:0 8px 25px #72f5d91a}.secondary{background:#ffffff0d;border:1px solid #ffffff1d}.danger{color:#ffb3b6;background:#ff5f7021;border:1px solid #ff5f7038}.section{margin-top:30px;animation:arrive .3s ease both}.sectionhead{display:flex;align-items:end;gap:12px;justify-content:space-between;margin-bottom:15px}.sectionhead small{display:block;margin-bottom:5px}.linkbtn{background:transparent;color:var(--accent);font-size:13px;font-weight:650;padding:10px;border-radius:8px}.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:14px}.tile{position:relative;min-width:0;min-height:126px;border-radius:18px;background:linear-gradient(150deg,var(--tilecolor,#22344d),#111a2a 88%);border:1px solid #ffffff18;overflow:hidden;text-align:left;padding:15px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}.tile:hover,.tile:focus-within{transform:translateY(-3px);border-color:#72f5d96b;box-shadow:0 12px 32px #0006}.tile:after{content:'';position:absolute;right:-30px;top:-50px;width:130px;height:130px;border:1px solid #ffffff17;border-radius:50%;pointer-events:none}.tilelogo{height:42px;width:54px;display:grid;place-items:center;color:#f4f7ff;font-weight:900;font-size:25px;letter-spacing:-.07em}.tilelogo img{max-width:100%;max-height:100%;object-fit:contain}.tiletitle{font-weight:750;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.tilemeta{font-size:11px;color:#c1ccdf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}.tilewrap{position:relative;min-width:0}.tilewrap .tile{width:100%}.favbtn{position:absolute;top:10px;right:10px;border-radius:10px;width:34px;height:34px;display:grid;place-items:center;background:#0b1220b0;border:1px solid #ffffff18;z-index:2;color:#cbd5e8}.favbtn.on{color:#ffe49a}.favbtn.on svg{fill:currentColor}.category{min-height:102px;align-items:flex-start;justify-content:space-between}.category svg{color:var(--accent);width:26px;height:26px}.category strong{font-size:16px}.category span{font-size:12px;color:var(--muted)}.empty{border:1px dashed #465675;border-radius:18px;padding:25px;color:var(--muted);background:#111b2b70;line-height:1.7}.empty button{margin-top:10px}.pagehead{margin:17px 0 24px}.pagehead h1{font-size:clamp(30px,4vw,48px);letter-spacing:-.05em;margin:7px 0}.filters{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0}.chip{background:#ffffff09;border:1px solid var(--line);border-radius:30px;padding:9px 16px;font-size:13px;color:var(--muted)}.chip.on{border-color:#72f5d96a;color:var(--accent);background:#72f5d913}.searchbox{display:flex;align-items:center;gap:10px;background:#111c2e;border:1px solid #ffffff20;padding:0 14px;border-radius:14px;max-width:650px}.searchbox input{border:0;background:transparent;width:100%;padding:14px 2px;outline:none}.searchbox:focus-within{border-color:var(--accent)}.searchbox input:focus-visible{box-shadow:none;outline:none}.panel{background:linear-gradient(150deg,#152238,#101827);border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:16px}.panel h2{margin-bottom:10px}.panel p{font-size:13px;margin:7px 0 14px}.settingsgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.settingsgrid .panel{margin:0}label{display:block;font-size:12px;font-weight:700;color:#b8c6dd;margin:12px 0 6px}input,textarea,select{background:#080f1c;border:1px solid #ffffff24;border-radius:11px;padding:12px;color:var(--text);width:100%;min-width:0}textarea{min-height:100px;resize:vertical}.source-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:13px 0}.source-row strong{display:block;overflow-wrap:anywhere}.source-row small{font-size:10px}.source-row .actions{margin:0;flex-shrink:0}.source-row button{padding:8px 12px;font-size:12px}.guide{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:17px}.guide-row{display:grid;grid-template-columns:170px minmax(180px,1fr) minmax(180px,1fr);min-width:560px;gap:2px;background:#0a1120;padding:2px}.guide-row>div,.guide-row>button{padding:13px;background:#152136;text-align:left;border-radius:7px;min-width:0}.guide-row>button{font-weight:750}.guide-row.header{position:sticky;top:0;z-index:1;color:var(--accent);font-size:12px}.guide-row .current{background:linear-gradient(120deg,#1c4949,#1c344c)}.guide-row strong{display:block;font-size:13px;margin:3px 0 8px;overflow-wrap:anywhere}.guide-row small{font-size:10px}.progress{height:3px;background:#ffffff18;border-radius:4px;overflow:hidden;margin-top:9px}.progress i{display:block;height:100%;background:var(--accent)}.footnote{font-size:11px;color:#7b8ba6;margin-top:28px}.tag{display:inline-block;color:var(--muted);border:1px solid var(--line);padding:5px 8px;border-radius:8px;font-size:10px}.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{min-width:115px;padding:15px;border:1px solid var(--line);background:#101a2a;border-radius:16px;flex:1}.stat b{font-size:24px;display:block;color:var(--accent)}.stat small{font-size:10px}.demo{opacity:.72}.pagination{display:flex;justify-content:center;align-items:center;gap:15px;margin:20px 0;color:var(--muted);font-size:13px}#toast{position:fixed;bottom:24px;right:25px;max-width:min(480px,90vw);background:#22324a;border:1px solid #7fefd857;border-radius:14px;padding:14px 20px;box-shadow:0 16px 50px #0009;opacity:0;transform:translateY(15px);pointer-events:none;transition:.2s;z-index:100}#toast.show{opacity:1;transform:none}dialog{color:var(--text);background:#111c2e;border:1px solid #ffffff25;border-radius:22px;padding:22px;max-width:min(600px,94vw);max-height:92vh;overflow:auto}dialog::backdrop{background:#03060be0;backdrop-filter:blur(12px)}#player{width:min(1100px,96vw);max-width:none;padding:0;overflow:hidden;background:#080d18}.playerbar,.playerfoot{display:flex;align-items:center;gap:12px;padding:14px 20px}.playerbar>div{flex:1}.playerfoot{justify-content:space-between}.playerfoot button{background:#162439;padding:10px;border-radius:10px;font-size:12px}#playerStatus{font-size:12px;color:var(--muted);text-align:center}video{width:100%;max-height:70vh;aspect-ratio:16/9;display:block;background:black}#app[aria-busy=true]{cursor:progress}@keyframes arrive{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}@keyframes glow{to{transform:translate(-15%,10%) scale(1.25)}}@keyframes orbit{to{transform:rotate(22deg) scaleX(1.6)}}@media(min-width:1500px){.shelf{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.hero{min-height:410px}}@media(max-width:760px){:root{--nav:0px}.shell{display:block}.rail{position:fixed;top:auto;bottom:0;height:auto;width:100%;flex-direction:row;justify-content:space-around;padding:7px 4px max(7px,env(safe-area-inset-bottom));gap:0;border-right:0;border-top:1px solid var(--line)}.brand,.railbottom{display:none}.navbtn{width:auto;flex:1;min-height:53px;border-radius:12px;gap:3px}.navbtn.active:before{left:auto;top:-7px;width:25px;height:2px}.navbtn svg{width:20px;height:20px}.main{padding:0 14px 95px}.topbar{height:67px}.version,.status{display:none}.hero{min-height:310px;border-radius:20px}.heroart{width:90%;opacity:.5}.hero:after{background:linear-gradient(90deg,#0b132be6,#0b132b44)}.herocontent{padding:23px}.hero h1{font-size:40px}.hero p{font-size:13px}.shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.settingsgrid{grid-template-columns:1fr}.tile{min-height:115px}.source-row{align-items:flex-start;flex-direction:column}.playerfoot{padding:10px;gap:6px}.playerbar{padding:12px}.clock{font-size:16px}#toast{bottom:83px;right:12px}.pagehead{margin-top:8px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* Aurora 0.1.1 — original visual system */
+:root{--accent:#72f5d9;--glow:#72f5d93b;--nav:92px;--bg:#070b14;--panel:#111a2c;--hero1:#111c34;--hero2:#27204d;--muted:#a6b3cc}
+:root[data-theme=violet]{--accent:#c9a6ff;--glow:#c9a6ff40;--hero1:#1b1733;--hero2:#3e225a;--bg:#0d0a16}:root[data-theme=oled]{--accent:#e0e8ff;--glow:#e0e8ff35;--hero1:#101010;--hero2:#1d2027;--bg:#000}:root[data-theme=amber]{--accent:#ffd08c;--glow:#ffd08c40;--hero1:#241c25;--hero2:#57351f;--bg:#120e0c}
+body{background:radial-gradient(ellipse at 83% -15%,var(--hero2),transparent 45%),var(--bg)}.rail{background:var(--bg);padding-top:24px;gap:5px}.navbtn{min-height:62px}.navbtn.active{background:var(--glow)}.brand{margin-bottom:16px}.topbar{height:82px}.wordmark{font-size:18px;letter-spacing:.19em}.version{border:1px solid var(--line);padding:5px 8px;border-radius:8px}.main{padding-inline:clamp(20px,3.5vw,58px)}.hero{min-height:375px;border-radius:32px;background:linear-gradient(115deg,var(--hero1),var(--hero2));border-color:#ffffff25}.hero:before{background:radial-gradient(ellipse,var(--glow),transparent 68%)}.hero:after{background:linear-gradient(90deg,#080d1bf5 0%,#0b132b9c 42%,transparent 100%)}.heroart{width:65%;right:-2%;opacity:1;perspective:1000px}.orbit{width:350px;height:350px;border-color:#9fe8ff55;box-shadow:0 0 32px var(--glow)}.orbit.two{width:280px;height:280px;border-color:#ffffff46}.orbit.three{width:420px;height:420px;border-color:#ffffff1c}.prism{position:relative;width:230px;height:230px;border-radius:54px;transform:rotate(-19deg) skewY(8deg);border:1px solid #d9fffb99;background:linear-gradient(145deg,#e1fffc78,#74c7ee26 30%,#5b4d9877 66%,#c8fff19e);box-shadow:0 0 90px var(--glow),inset 0 0 40px #c9fff64a,17px 22px 0 -8px #9efff02b,24px 35px 80px #0009;animation:floatPrism 8s ease-in-out infinite;display:grid;place-items:center}.prism-inner{position:absolute;inset:19px;border-radius:38px;border:1px solid #d1ffff67;background:linear-gradient(145deg,#0b172e44,#b3fff41f);box-shadow:inset 0 0 28px #0a1836}.prism-mark{font-size:152px;font-weight:950;font-style:italic;letter-spacing:-.12em;padding-right:13px;line-height:1;color:#edfffd;text-shadow:0 0 30px var(--accent),4px 7px 0 #437eaa;z-index:1;transform:skewY(-8deg)}.art-caption{position:absolute;right:9%;bottom:9%;font-size:9px;letter-spacing:.22em;color:#b7cce3;font-weight:750;text-align:right}.art-caption span{display:block;color:#7c92b4;font-size:8px;margin-top:5px}.hero-spec{position:absolute;bottom:18px;left:clamp(24px,4vw,58px);display:flex;gap:16px;font-size:9px;color:#9aaac3;letter-spacing:.15em}.herocontent{padding-bottom:65px;max-width:660px}.hero h1{font-weight:850;font-size:clamp(38px,5.4vw,74px);letter-spacing:-.074em}.pill{color:var(--accent);border-color:var(--glow);background:var(--glow)}.primary{background:var(--accent);color:#071b1c;box-shadow:0 7px 30px var(--glow)}.soundbtn{display:flex;align-items:center;gap:8px;background:#ffffff0b;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:11px;color:var(--muted)}.soundbtn svg{width:17px;height:17px}.tile{min-height:153px;isolation:isolate;padding:16px 15px 13px;gap:9px;border:1px solid #ffffff20;background:radial-gradient(ellipse at 24% 0%,var(--tilecolor),transparent 85%),linear-gradient(145deg,#1b263d,#0d1423);box-shadow:inset 0 1px #ffffff0a}.tile:before{content:'';position:absolute;width:145px;height:145px;border-radius:38%;border:1px solid #ffffff13;right:-48px;top:-65px;transform:rotate(35deg);z-index:-1;box-shadow:0 0 0 14px #ffffff07,0 0 0 28px #ffffff04}.tile:after{display:none}.tilelogo{width:auto;min-width:54px;height:53px;font-size:31px;font-weight:900;text-shadow:0 4px 17px #0007;align-self:flex-start;justify-content:start;letter-spacing:-.09em}.tile-index{font-size:9px;font-weight:700;letter-spacing:.17em;color:#a4b4cd}.tiletitle{font-size:15px;letter-spacing:.015em}.tilemeta{font-size:11px;color:#aebdd3}.tileprogress{height:3px;width:100%;background:#ffffff20;overflow:hidden;border-radius:10px;margin-top:auto}.tileprogress i{display:block;height:100%;background:var(--accent);box-shadow:0 0 6px var(--accent)}.category{min-height:104px}.category strong{font-size:14px}.category svg{width:28px;height:28px}.sectionhead h2{font-size:23px;letter-spacing:-.04em}.sectionhead small{font-size:10px;letter-spacing:.2em}.section{margin-top:26px}.shelf{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.favbtn{border-radius:50%;background:#09101ec7}.viewtools{display:flex;gap:10px;justify-content:flex-end;margin:0 0 14px}.listview{grid-template-columns:1fr}.listview .tile{min-height:60px;display:grid;grid-template-columns:35px 65px minmax(0,1fr) minmax(0,1fr);align-items:center;padding-right:58px}.listview .tilelogo{height:35px;font-size:22px}.listview .tileprogress{grid-column:3/5}.listview .favbtn{top:50%;transform:translateY(-50%)}.panel{background:linear-gradient(145deg,var(--hero1),#101624);border-color:#ffffff19}.panel h2{display:flex;gap:10px;align-items:center}.panel h2 svg{color:var(--accent)}.panel>small{display:block;margin-bottom:10px}.authpanel{border-color:var(--glow);box-shadow:0 0 24px #0002}.checkline{display:flex;align-items:center;gap:10px;font-weight:500;line-height:1.5}.checkline input{width:18px;height:18px;accent-color:var(--accent);flex-shrink:0}.privacyline{font-size:11px!important;border-left:2px solid var(--accent);padding-left:10px}.themegrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.themechoice{min-height:100px;display:grid;place-content:center;gap:10px;background:#0b1324;border:1px solid #ffffff1a;border-radius:15px;font-size:13px}.themechoice span{display:block;border-radius:30px;width:42px;height:24px;background:var(--swatch);box-shadow:0 0 20px var(--swatch);margin:auto}.themechoice.selected{border-color:var(--accent)}.playerdetail{display:flex;gap:12px;padding:14px 20px;background:#101a2b;align-items:center}.playerdetail>div{flex:1;min-width:0}.playerdetail h3{font-size:17px;margin-top:6px}.playerdetail .secondary{min-height:36px;font-size:11px;padding:8px 12px}#demoScreen{aspect-ratio:16/9;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#334780,#090f20 60%);display:grid;place-items:center}#demoScreen[hidden],video[hidden]{display:none}.demo-orb{position:absolute;width:40%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 25%,#b6ffec,#31b1b7 12%,#33518f 35%,#0a133b 68%);box-shadow:0 0 110px #5ce9d866,inset -20px -20px 60px #02051a;animation:floatOrb 8s ease-in-out infinite alternate;z-index:-1}.demo-screen-text{text-align:center;text-shadow:0 4px 25px #000}.demo-screen-text h1{font-size:clamp(32px,6vw,78px);letter-spacing:-.07em}.demo-screen-text small{color:white}.demo-screen-text p{color:#d2e3ff}.tile:focus-visible,.navbtn:focus-visible{outline:3px solid var(--accent);outline-offset:4px;box-shadow:0 0 28px var(--glow);transform:translateY(-2px)}@keyframes floatPrism{50%{transform:translateY(-10px) rotate(-15deg) skewY(5deg)}}@keyframes floatOrb{to{transform:translate(18%,-5%) scale(1.12)}}
+@media(min-width:1200px){.shelf{grid-template-columns:repeat(6,minmax(0,1fr))}.shelf.listview{grid-template-columns:1fr}.hero{min-height:390px}}@media(max-width:760px){.main{padding-inline:14px;padding-bottom:100px}.rail{gap:0;padding:7px 3px max(7px,env(safe-area-inset-bottom));overflow-x:auto}.navbtn{min-width:46px;min-height:54px;font-size:9px}.navbtn svg{width:19px;height:19px}.topbar{height:68px;gap:8px}.wordmark{font-size:14px;letter-spacing:.13em}.soundbtn{font-size:0;padding:9px;min-height:36px}.topbar .secondary{font-size:10px;padding:6px 8px;min-height:36px}.hero{min-height:340px;border-radius:24px}.heroart{width:100%;right:-25%;opacity:.56}.prism{width:150px;height:150px;border-radius:34px}.prism-inner{inset:12px;border-radius:24px}.prism-mark{font-size:96px}.art-caption{display:none}.hero h1{font-size:41px}.herocontent{padding:23px 23px 52px}.hero-spec{left:23px;bottom:15px;font-size:8px}.shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.shelf.listview{grid-template-columns:1fr}.tile{min-height:138px}.tilelogo{height:42px;font-size:26px}.category{min-height:100px}.themegrid{grid-template-columns:repeat(2,minmax(0,1fr))}.playerdetail{padding:10px;gap:6px}.playerdetail h3{font-size:13px}.playerdetail .secondary{padding:5px 7px}.listview .tile{grid-template-columns:22px 40px minmax(0,1fr);gap:6px}.listview .tilemeta{grid-column:3}.listview .tileprogress{grid-column:2/4}.viewtools .secondary{font-size:11px;padding:9px 12px}.sectionhead h2{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(min-width:761px){.herocontent{padding-top:40px;padding-bottom:52px}.hero h1{font-size:clamp(36px,4.7vw,66px)}.hero{min-height:355px}.hero .actions{margin-top:19px}.hero-spec{bottom:13px}}.vaultpanel{border-color:#ffffff2a}.vaultpanel h2 svg{color:var(--accent)}
+
+/* Theme-aware identity. */
+.brand{color:var(--accent);filter:drop-shadow(0 0 16px var(--glow));transition:color .25s ease,filter .25s ease}
+@media(prefers-reduced-motion:reduce){.brand{transition:none}}
+</style></head><body><div id="app"></div><div id="toast" role="status" aria-live="polite"></div><dialog id="player"><div class="playerbar"><button id="closePlayer" class="iconbtn" aria-label="Close player" data-i18n-aria="Close player">‹</button><div><small data-i18n="ZAPNORIA PLAYER">ZAPNORIA PLAYER</small><h2 id="playingName"></h2></div><button id="full" class="iconbtn" aria-label="Full screen" data-i18n-aria="Full screen">⛶</button></div><div id="demoScreen" hidden><div class="demo-orb"></div><div class="demo-screen-text"><small data-i18n="DEMONSTRATION MODE · NO STREAM">DEMONSTRATION MODE · NO STREAM</small><h1 id="demoName"></h1><p data-i18n="Presentation visual signal">Presentation visual signal</p></div></div><video id="video" controls playsinline></video><div class="playerdetail"><div><small id="playerInfo"></small><h3 id="playerProgram"></h3></div><button id="retry" class="secondary" data-i18n="Retry">Retry</button><button id="mute" class="secondary" data-i18n="Mute">Mute</button></div><div class="playerfoot"><button id="prev" data-i18n="‹ Previous channel">‹ Previous channel</button><span id="playerStatus" role="status"></span><button id="next" data-i18n="Next channel ›">Next channel ›</button></div></dialog><dialog id="editDialog"></dialog><script>/* SPDX-License-Identifier: Apache-2.0 */
+// French translation. Do not place user data here.
+window.ZFrench = {
+  "Invalid authentication": "Authentification invalide",
+  "Basic authentication requires HTTPS": "L’authentification Basic exige HTTPS",
+  "Unsafe redirect blocked": "Redirection non sécurisée bloquée",
+  "Too many redirects": "Trop de redirections",
+  "Request rejected": "Requête refusée",
+  "Home": "Accueil",
+  "Live TV": "Direct",
+  "Movies": "Films",
+  "Favorites": "Favoris",
+  "Search": "Recherche",
+  "Settings": "Réglages",
+  "Local storage is full or unavailable. Export your configuration.": "Stockage local plein ou inaccessible. Exportez votre configuration.",
+  "Configure my sources": "Configurer mes sources",
+  "\" aria-label=\"Watch ": "\" aria-label=\"Regarder ",
+  "Remove from": "Retirer des",
+  "Add to": "Ajouter aux",
+  " favorites: ": " favoris : ",
+  "No channels available.": "Aucune chaîne disponible.",
+  "INTERACTIVE PREVIEW · FICTIONAL": "APERÇU INTERACTIF · FICTIF",
+  "YOUR TV UNIVERSE": "VOTRE UNIVERS TV",
+  "YOUR TV, YOUR RULES": "VOTRE TV, VOS RÈGLES",
+  "The world is<br><em>live.</em>": "Le monde est<br>en <em>direct.</em>",
+  "Television.<br><em>Reimagined.</em>": "La télévision.<br><em>Réinventée.</em>",
+  " channels in your universe. Find your favorites, explore the guide and keep watching.": " chaînes dans votre univers. Retrouvez vos favoris, explorez les programmes et reprenez votre zapping.",
+  "Your channels, movies and programs. An immersive, free and ad-free experience.": "Vos chaînes, vos films, vos programmes. Une expérience immersive, libre et sans publicité.",
+  "Watch now": "Regarder maintenant",
+  "Add my playlist": "Ajouter ma playlist",
+  "Launch demo": "Lancer la démo",
+  "</div></div><div class=\"hero-spec\"><span>01 / AURORA</span><span>TV · CINEMA · LIVE</span></div></div>": "</div></div><div class=\"hero-spec\"><span>01 / AURORA</span><span>TV · CINÉMA · LIVE</span></div></div>",
+  "YOUR PICKS": "VOTRE SÉLECTION",
+  "Resume live TV": "Reprendre le direct",
+  "Your selection": "Votre sélection",
+  "Ready to watch": "À regarder",
+  "Your library is waiting for its first channels. Import an authorized M3U playlist.": "Votre bibliothèque attend ses premières chaînes. Importez une liste M3U autorisée.",
+  "View all": "Tout voir",
+  "TV worlds": "Univers TV",
+  " channels</span></button>": " chaînes</span></button>",
+  "Sports": "Sport",
+  "Cinema": "Cinéma",
+  "News": "Information",
+  "Music": "Musique",
+  "</strong><span>Example category</span></button>": "</strong><span>Catégorie illustrative</span></button>",
+  "<p class=\"footnote\">ZAPNORIA · OPEN SOURCE · No streams provided · No account required</p>": "<p class=\"footnote\">ZAPNORIA · OPEN SOURCE · Aucun flux fourni · Aucun compte obligatoire</p>",
+  "LIVE NOW": "EN DIRECT",
+  "All channels": "Toutes les chaînes",
+  "Explore your library by category.": "Explorez votre bibliothèque, par catégorie.",
+  "YOUR CINEMA": "VOTRE CINÉMATHÈQUE",
+  "Movies available in your subscription.": "Les films disponibles dans votre abonnement.",
+  "YOUR COLLECTION": "VOTRE COLLECTION",
+  "Your favorite channels, just a remote click away.": "Vos chaînes préférées, à portée de télécommande.",
+  "DISCOVER": "TROUVER",
+  "Search for a channel or category.": "Recherchez une chaîne ou une catégorie.",
+  "<input id=\"searchInput\" aria-label=\"Search channels\" placeholder=\"Search channels…\" value=\"": "<input id=\"searchInput\" aria-label=\"Rechercher une chaîne\" placeholder=\"Rechercher une chaîne…\" value=\"",
+  "\" data-action=\"filter\" data-group=\"\">All</button>": "\" data-action=\"filter\" data-group=\"\">Toutes</button>",
+  "List view": "Vue liste",
+  "Grid view": "Vue grille",
+  "Provider order": "Ordre fournisseur",
+  "Sort A–Z": "Tri A–Z",
+  "PROGRAMS": "PROGRAMMES",
+  "Current and upcoming programs from your XMLTV source.": "Le programme actuel et le prochain, grâce à votre source XMLTV.",
+  "No XMLTV guide loaded. Configure a program source.": "Aucun guide XMLTV chargé. Configurez une source de programmes.",
+  "Refresh guide": "Actualiser le guide",
+  "<div class=\"section guide\"><div class=\"guide-row header\"><div>CHANNEL</div><div>NOW</div><div>UP NEXT</div></div>": "<div class=\"section guide\"><div class=\"guide-row header\"><div>CHAÎNE</div><div>MAINTENANT</div><div>À SUIVRE</div></div>",
+  "<small>Not available</small>": "<small>Non renseigné</small>",
+  "CONTROL CENTER": "CONSOLE DE CONTRÔLE",
+  "Your TV universe": "Votre univers TV",
+  "Import, customize and transfer configurations without an account.": "Importez, personnalisez et transférez vos configurations sans compte.",
+  "</b><small>Channels</small></div><div class=\"stat\"><b>": "</b><small>Chaînes</small></div><div class=\"stat\"><b>",
+  "</b><small>Worlds</small></div><div class=\"stat\"><b>": "</b><small>Univers</small></div><div class=\"stat\"><b>",
+  "</b><small>Favorites</small></div></div><section class=\"section settingsgrid\">": "</b><small>Favoris</small></div></div><section class=\"section settingsgrid\">",
+  " New source</h2><p>Your provider’s HTTP(S) URL or a local M3U file. Links stay on this device.</p><form id=\"sourceForm\"><label for=\"sourceName\">Name</label><input id=\"sourceName\" placeholder=\"My television\" maxlength=\"80\"><label for=\"sourceUrl\">URL M3U / M3U8</label><input id=\"sourceUrl\" type=\"password\" autocomplete=\"off\" placeholder=\"https://…\" required><label class=\"checkline\"><input type=\"checkbox\" id=\"sourceRemember\"> Remember URLs on this device (unencrypted)</label><div class=\"actions\"><button class=\"primary\" type=\"submit\">Import playlist</button></div></form><label for=\"m3uFile\">Or M3U / M3U8 file</label><input type=\"file\" id=\"m3uFile\" accept=\".m3u,.m3u8,.txt\"><label for=\"m3uText\">Or paste M3U content</label><textarea id=\"m3uText\" placeholder=\"#EXTM3U\"></textarea>": " Nouvelle source</h2><p>URL HTTP(S) de votre fournisseur ou fichier M3U local. Les liens restent sur cet appareil.</p><form id=\"sourceForm\"><label for=\"sourceName\">Nom</label><input id=\"sourceName\" placeholder=\"Ma télévision\" maxlength=\"80\"><label for=\"sourceUrl\">URL M3U / M3U8</label><input id=\"sourceUrl\" type=\"password\" autocomplete=\"off\" placeholder=\"https://…\" required><label class=\"checkline\"><input type=\"checkbox\" id=\"sourceRemember\"> Mémoriser les URL sur cet appareil (non chiffré)</label><div class=\"actions\"><button class=\"primary\" type=\"submit\">Importer la playlist</button></div></form><label for=\"m3uFile\">Ou fichier M3U / M3U8</label><input type=\"file\" id=\"m3uFile\" accept=\".m3u,.m3u8,.txt\"><label for=\"m3uText\">Ou coller le contenu M3U</label><textarea id=\"m3uText\" placeholder=\"#EXTM3U\"></textarea>",
+  "Import text": "Importer le texte",
+  " XMLTV programs</h2><p>Match by tvg-id, with channel name fallback. No program data is invented.</p><form id=\"epgForm\"><label for=\"epgUrl\">XMLTV URL (uncompressed XML)</label><input id=\"epgUrl\" type=\"url\" value=\"": " Programmes XMLTV</h2><p>Association via tvg-id, avec repli sur le nom de chaîne. Aucun programme n’est inventé.</p><form id=\"epgForm\"><label for=\"epgUrl\">URL XMLTV (XML non compressé)</label><input id=\"epgUrl\" type=\"url\" value=\"",
+  "\" placeholder=\"https://…\" required><div class=\"actions\"><button class=\"primary\" type=\"submit\">Load guide</button></div></form><label for=\"epgFile\">Or XML file</label><input type=\"file\" id=\"epgFile\" accept=\".xml\"><p>": "\" placeholder=\"https://…\" required><div class=\"actions\"><button class=\"primary\" type=\"submit\">Charger le guide</button></div></form><label for=\"epgFile\">Ou fichier XML</label><input type=\"file\" id=\"epgFile\" accept=\".xml\"><p>",
+  " program identifiers loaded": " identifiants de programmes chargés",
+  "No guide loaded in memory": "Guide non chargé en mémoire",
+  "</p><hr style=\"border:0;border-top:1px solid var(--line);margin:22px 0\"><h2>Transfer to TV</h2><p>Export JSON, then import it on Android. This file may contain IPTV credentials: never publish it on GitHub.</p><div class=\"actions\">": "</p><hr style=\"border:0;border-top:1px solid var(--line);margin:22px 0\"><h2>Transférer vers la TV</h2><p>Exportez le JSON, puis importez-le sur votre appareil Android. Ce fichier peut contenir des identifiants IPTV : ne le publiez pas sur GitHub.</p><div class=\"actions\">",
+  "Export JSON": "Exporter JSON",
+  "Copy JSON": "Copier JSON",
+  "</div><label for=\"configFile\">Import JSON configuration</label><input type=\"file\" id=\"configFile\" accept=\".json\"><label for=\"configText\">Or paste JSON configuration</label><textarea id=\"configText\" placeholder=\"{…}\"></textarea>": "</div><label for=\"configFile\">Importer une configuration JSON</label><input type=\"file\" id=\"configFile\" accept=\".json\"><label for=\"configText\">Ou coller la configuration JSON</label><textarea id=\"configText\" placeholder=\"{…}\"></textarea>",
+  "Restore": "Restaurer",
+  "<form id=\"configUrlForm\"><label for=\"configUrl\">Or trusted JSON URL (optional)</label><input id=\"configUrl\" type=\"url\" placeholder=\"https://…\" required><div class=\"actions\"><button class=\"secondary\" type=\"submit\">Import from URL</button></div></form></div></section>": "<form id=\"configUrlForm\"><label for=\"configUrl\">Ou URL JSON de confiance (facultatif)</label><input id=\"configUrl\" type=\"url\" placeholder=\"https://…\" required><div class=\"actions\"><button class=\"secondary\" type=\"submit\">Importer depuis URL</button></div></form></div></section>",
+  "LIBRARY": "BIBLIOTHÈQUE",
+  "My sources": "Mes sources",
+  " channels · ": " chaînes · ",
+  "Private session": "Session privée",
+  "Remote URL": "URL distante",
+  "Local import": "Import local",
+  "Refresh": "Actualiser",
+  "Delete": "Supprimer",
+  "<p>No sources configured.</p>": "<p>Aucune source configurée.</p>",
+  "CUSTOMIZATION": "PERSONNALISATION",
+  "Manage channels": "Gérer les chaînes",
+  "<div class=\"panel\"><label for=\"manageSearch\">Filter by name</label><input id=\"manageSearch\" placeholder=\"Search…\"><div id=\"manageResults\">": "<div class=\"panel\"><label for=\"manageSearch\">Filtrer par nom</label><input id=\"manageSearch\" placeholder=\"Rechercher…\"><div id=\"manageResults\">",
+  "<p class=\"footnote\">Private sources remain in memory for the session and are excluded from plain exports. Remembered sources are not encrypted. Web: HTTPS and CORS depend on the provider. Android: native network playback, formats depend on device codecs.</p>": "<p class=\"footnote\">Les sources privées restent en mémoire pour la session et sont exclues des exports. Les sources mémorisées et configurations importées ne sont pas chiffrées. Web : HTTPS et CORS nécessaires selon le fournisseur. Android : lecture réseau native, formats selon les codecs du matériel.</p>",
+  " · HIDDEN": " · MASQUÉE",
+  "Edit": "Modifier",
+  "Show": "Afficher",
+  "Hide": "Masquer",
+  "<p>No channels.</p>": "<p>Aucune chaîne.</p>",
+  "<div class=\"shell\"><nav class=\"rail\" aria-label=\"Main navigation\"><svg class=\"brand\" viewBox=\"0 0 128 128\" role=\"img\" aria-label=\"Zapnoria\"><rect width=\"128\" height=\"128\" rx=\"30\" fill=\"#101a2e\"/><path d=\"M30 31h68L32 97h67\" stroke=\"currentColor\" stroke-width=\"16\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>": "<div class=\"shell\"><nav class=\"rail\" aria-label=\"Navigation principale\"><svg class=\"brand\" viewBox=\"0 0 128 128\" role=\"img\" aria-label=\"Zapnoria\"><rect width=\"128\" height=\"128\" rx=\"30\" fill=\"#101a2e\"/><path d=\"M30 31h68L32 97h67\" stroke=\"currentColor\" stroke-width=\"16\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>",
+  "WEB MODE": "MODE WEB",
+  "Sound on": "Son actif",
+  "Sound off": "Son coupé",
+  "Exit demo": "Quitter la démo",
+  "<button class=\"iconbtn\" aria-label=\"Settings\" data-action=\"settings\">": "<button class=\"iconbtn\" aria-label=\"Réglages\" data-action=\"settings\">",
+  "Invalid HTTP(S) URL": "URL HTTP(S) invalide",
+  "Network timeout": "Délai réseau dépassé",
+  "Android version does not support Basic authentication": "Version Android incompatible avec Basic",
+  "HTTP blocked on HTTPS. Use Android or an HTTPS source.": "HTTP bloqué par HTTPS. Utilisez Android ou une source HTTPS.",
+  "File exceeds 15 MB": "Fichier supérieur à 15 Mo",
+  "An operation is already in progress": "Une opération est déjà en cours",
+  "Connection failed": "Connexion impossible",
+  "Error": "Erreur",
+  " — Check CORS and HTTPS.": " — Vérifiez CORS et HTTPS.",
+  "No valid channel URL found": "Aucune URL de chaîne reconnue",
+  "My playlist": "Ma playlist",
+  " channels imported": " chaînes importées",
+  "Invalid XMLTV": "XMLTV invalide",
+  "Untitled": "Sans titre",
+  "TV guide loaded": "Guide TV chargé",
+  "Replace the local configuration?": "Remplacer la configuration locale ?",
+  "Configuration restored": "Configuration restaurée",
+  "Exit the demo before exporting.": "Quittez la démo pour exporter.",
+  "Export remembered sources? URLs may contain passwords. Private sources are excluded.": "Exporter les sources mémorisées ? Les URL peuvent contenir des mots de passe. Les sources privées sont exclues.",
+  "No program information": "Aucun programme renseigné",
+  "Fictional preview · no stream": "Aperçu fictif · aucun flux",
+  "Connecting to stream…": "Connexion au flux…",
+  "This format requires the Android player.": "Ce format nécessite le lecteur Android.",
+  "HTTP blocked on this HTTPS portal. Use Android.": "HTTP bloqué sur ce portail HTTPS. Utilisez Android.",
+  "HLS unavailable: install hls.js (npm run vendor) or use Android.": "HLS non disponible : installez hls.js (npm run vendor) ou utilisez Android.",
+  "Press Play.": "Appuyez sur Lecture.",
+  "HLS stream unavailable: network, CORS or format.": "Flux HLS indisponible : réseau, CORS ou format.",
+  "Press Play or check the stream format.": "Appuyez sur Lecture, ou vérifiez le format du flux.",
+  "Playing": "En lecture",
+  "Stream unavailable or format incompatible with this browser.": "Flux indisponible ou format incompatible avec ce navigateur.",
+  "Buffering…": "Mise en mémoire tampon…",
+  "Unmute": "Activer le son",
+  "Mute": "Muet",
+  "<h2>Edit channel</h2><form id=\"editForm\"><label for=\"editName\">Name</label><input id=\"editName\" required maxlength=\"250\" value=\"": "<h2>Modifier la chaîne</h2><form id=\"editForm\"><label for=\"editName\">Nom</label><input id=\"editName\" required maxlength=\"250\" value=\"",
+  "\"><label for=\"editGroup\">Category</label><input id=\"editGroup\" required maxlength=\"250\" value=\"": "\"><label for=\"editGroup\">Catégorie</label><input id=\"editGroup\" required maxlength=\"250\" value=\"",
+  "\"><div class=\"actions\"><button class=\"primary\" type=\"submit\">Save</button><button type=\"button\" class=\"secondary\" id=\"cancelEdit\">Cancel</button></div></form>": "\"><div class=\"actions\"><button class=\"primary\" type=\"submit\">Enregistrer</button><button type=\"button\" class=\"secondary\" id=\"cancelEdit\">Annuler</button></div></form>",
+  "Channel updated": "Chaîne modifiée",
+  "Delete the encrypted vault stored on this device?": "Supprimer le coffre chiffré enregistré sur cet appareil ?",
+  "Vault deleted": "Coffre supprimé",
+  "Pasted playlist": "Liste collée",
+  "Reconnect this Basic source.": "Reconnectez cette source Basic.",
+  "Exit the demo to manage sources": "Quittez la démo pour gérer vos sources",
+  "Delete this source and its channels?": "Supprimer cette source et ses chaînes ?",
+  "Fictional demonstration programs": "Programmes fictifs de démonstration",
+  "Copy remembered sources, potentially including credentials?": "Copier les sources mémorisées, éventuellement avec identifiants ?",
+  "Configuration copied": "Configuration copiée",
+  "Copy denied. Use Export JSON.": "Copie refusée. Utilisez Exporter JSON.",
+  "Clipboard unavailable. Use Export JSON.": "Copie indisponible. Utilisez Exporter JSON.",
+  "IPTV subscription": "Abonnement IPTV",
+  "Invalid Basic username": "Identifiant Basic invalide",
+  "HTTP Basic source": "Source HTTP Basic",
+  "This server uses unencrypted HTTP. Your credentials may be exposed on the network. Continue?": "Ce serveur utilise HTTP non chiffré. Vos identifiants peuvent être exposés sur le réseau. Continuer ?",
+  "Connection canceled": "Connexion annulée",
+  " IPTV subscription</h2><p>Credentials from your provider (Xtream compatible). No Zapnoria registration.</p><form id=\"xtreamForm\" autocomplete=\"off\"><label for=\"xcName\">Connection name</label><input id=\"xcName\" placeholder=\"My subscription\"><label for=\"xcServer\">Server and port</label><input id=\"xcServer\" type=\"url\" required placeholder=\"https://server.example:443\"><label for=\"xcUser\">Username</label><input id=\"xcUser\" required autocomplete=\"off\" placeholder=\"Your username\"><label for=\"xcPass\">Password</label><input id=\"xcPass\" type=\"password\" autocomplete=\"off\" required placeholder=\"••••••••\"><label for=\"xcOutput\">Live format</label><select id=\"xcOutput\"><option value=\"m3u8\">HLS · M3U8</option><option value=\"ts\">MPEG-TS · Android</option></select><label class=\"checkline\"><input type=\"checkbox\" id=\"xcMovies\" checked> Also import movies if available</label><p class=\"privacyline\">Private session: credentials and channels are not exported in plain text and are cleared on restart.</p><button class=\"primary\" type=\"submit\">": " Abonnement IPTV</h2><p>Identifiants fournis par votre fournisseur (Xtream compatible). Aucune inscription Zapnoria.</p><form id=\"xtreamForm\" autocomplete=\"off\"><label for=\"xcName\">Nom de la connexion</label><input id=\"xcName\" placeholder=\"Mon abonnement\"><label for=\"xcServer\">Serveur et port</label><input id=\"xcServer\" type=\"url\" required placeholder=\"https://serveur.example:443\"><label for=\"xcUser\">Identifiant</label><input id=\"xcUser\" required autocomplete=\"off\" placeholder=\"Votre identifiant\"><label for=\"xcPass\">Mot de passe</label><input id=\"xcPass\" type=\"password\" autocomplete=\"off\" required placeholder=\"••••••••\"><label for=\"xcOutput\">Format direct</label><select id=\"xcOutput\"><option value=\"m3u8\">HLS · M3U8</option><option value=\"ts\">MPEG-TS · Android</option></select><label class=\"checkline\"><input type=\"checkbox\" id=\"xcMovies\" checked> Importer aussi les films si disponibles</label><p class=\"privacyline\">Session privée : identifiants et chaînes non exportés, effacés au redémarrage.</p><button class=\"primary\" type=\"submit\">",
+  " Connect my subscription</button></form></div><div class=\"panel\"><small>CONNECT / 02</small><h2>": " Connecter mon abonnement</button></form></div><div class=\"panel\"><small>CONNECT / 02</small><h2>",
+  " Playlist HTTP Basic</h2><p>For a playlist protected by an Authorization header. Playback of streams that also require this header is not supported yet.</p><form id=\"basicForm\" autocomplete=\"off\"><label for=\"basicUrl\">Playlist URL</label><input id=\"basicUrl\" type=\"password\" autocomplete=\"off\" required placeholder=\"https://…\"><label for=\"basicUser\">Username</label><input id=\"basicUser\" required autocomplete=\"off\"><label for=\"basicPass\">Password</label><input id=\"basicPass\" type=\"password\" required autocomplete=\"off\"><button class=\"primary\" type=\"submit\">Import in private session</button></form></div>": " Playlist HTTP Basic</h2><p>Pour une playlist protégée par un en-tête Authorization. La lecture des flux nécessitant eux-mêmes cet en-tête n'est pas encore prise en charge.</p><form id=\"basicForm\" autocomplete=\"off\"><label for=\"basicUrl\">URL de la playlist</label><input id=\"basicUrl\" type=\"password\" autocomplete=\"off\" required placeholder=\"https://…\"><label for=\"basicUser\">Identifiant</label><input id=\"basicUser\" required autocomplete=\"off\"><label for=\"basicPass\">Mot de passe</label><input id=\"basicPass\" type=\"password\" required autocomplete=\"off\"><button class=\"primary\" type=\"submit\">Importer en session privée</button></form></div>",
+  "Personalize your experience": "Personnaliser votre expérience",
+  "Disable sound": "Désactiver le son",
+  "Enable sound": "Activer le son",
+  "Interactive preview": "Aperçu interactif",
+  "</div><p>Animations respect system reduced-motion preferences. Local synthesized sounds, disabled by default.</p></div>": "</div><p>Animations adaptées à la préférence système de mouvement réduit. Sons synthétiques locaux, désactivés par défaut.</p></div>",
+  "Invalid server address, username or password": "Adresse, identifiant ou mot de passe invalide",
+  "Credentials rejected": "Identifiants refusés",
+  "Xtream playlist imported · catalog API unavailable": "Playlist Xtream importée · API catalogue indisponible",
+  "Credentials rejected by provider": "Identifiants refusés par le fournisseur",
+  "Subscription is not active": "Abonnement non actif",
+  "Xtream playlist imported · API catalog unavailable": "Playlist Xtream importée · catalogue API indisponible",
+  "No content available for this subscription": "Aucun contenu disponible pour cet abonnement",
+  " items imported": " contenus importés",
+  " · movie catalog unavailable": " · catalogue films indisponible",
+  "General": "Généraliste",
+  "The evening show": "Le grand rendez-vous",
+  "World champions": "Champions du monde",
+  "Beyond the stars": "Au-delà des étoiles",
+  "The world in perspective": "Le monde en perspective",
+  "Documentaries": "Documentaires",
+  "Ocean planet": "Planète océan",
+  "Design of tomorrow": "Design de demain",
+  "Entertainment": "Divertissement",
+  "Night of ideas": "La nuit des idées",
+  "Kids": "Jeunesse",
+  "Little explorers": "Les petits explorateurs",
+  "Unknown lands": "Terres inconnues",
+  "Next program (demo)": "Programme suivant (démo)",
+  "Interactive preview: fictional channels and programs": "Aperçu interactif : chaînes et programmes fictifs",
+  "Private vault": "Coffre privé",
+  " Your credentials, under lock</h2><p>Save private subscriptions and transfer them to another installation using an AES-GCM encrypted vault. The passphrase is never stored. Backups are manual.</p><label for=\"vaultPass\">Passphrase (at least 12 characters)</label><input id=\"vaultPass\" type=\"password\" autocomplete=\"off\" placeholder=\"Your passphrase\"><div class=\"actions\">": " Vos accès, sous clé</h2><p>Conservez vos abonnements privés et transférez-les vers une autre installation à l’aide d’un coffre chiffré AES-GCM. La phrase secrète n’est jamais enregistrée. Les sauvegardes sont manuelles.</p><label for=\"vaultPass\">Phrase secrète (12 caractères minimum)</label><input id=\"vaultPass\" type=\"password\" autocomplete=\"off\" placeholder=\"Votre phrase secrète\"><div class=\"actions\">",
+  "Save vault": "Enregistrer le coffre",
+  "Export encrypted": "Exporter chiffré",
+  "Unlock": "Déverrouiller",
+  "Delete vault": "Supprimer le coffre",
+  "</div><label for=\"vaultFile\">Restore an encrypted vault (JSON file)</label><input id=\"vaultFile\" type=\"file\" accept=\".json\"><p>Warning: losing the passphrase means losing access to the vault. Do not reuse your IPTV password.</p></div>": "</div><label for=\"vaultFile\">Restaurer un coffre chiffré (fichier JSON)</label><input id=\"vaultFile\" type=\"file\" accept=\".json\"><p>Attention : perdre la phrase secrète signifie perdre l’accès au coffre. N’utilisez pas la même phrase que le mot de passe IPTV.</p></div>",
+  "Exit demo before saving": "Quittez la démo avant de sauvegarder",
+  "Encrypted vault share requested": "Partage du coffre chiffré demandé",
+  "Vault too large for this device: use Export encrypted": "Coffre trop volumineux pour cet appareil : utilisez Exporter chiffré",
+  "Encrypted vault exported": "Coffre chiffré exporté",
+  "Encrypted vault saved": "Coffre chiffré enregistré",
+  "No local vault": "Aucun coffre local",
+  "Incomplete vault": "Coffre incomplet",
+  "Restore this vault and replace the active configuration?": "Restaurer ce coffre et remplacer la configuration active ?",
+  "Vault unlocked": "Coffre déverrouillé",
+  "Close player": "Fermer le lecteur",
+  "Full screen": "Plein écran",
+  "ZAPNORIA PLAYER": "LECTEUR ZAPNORIA",
+  "DEMONSTRATION MODE · NO STREAM": "MODE DÉMONSTRATION · AUCUN FLUX",
+  "Presentation visual signal": "Signal visuel de présentation",
+  "Retry": "Réessayer",
+  "‹ Previous channel": "‹ Chaîne précédente",
+  "Next channel ›": "Chaîne suivante ›",
+  "LANGUAGE": "LANGUE",
+  "Interface language": "Langue de l’interface",
+  "Invalid playlist": "Liste invalide",
+  "HLS manifest: import its URL, not its text.": "Manifeste HLS : importer son URL, pas son texte.",
+  "Invalid HTTP(S) server address": "Adresse du serveur HTTP(S) invalide",
+  "Username and password required": "Identifiant et mot de passe requis",
+  "Invalid IPTV catalog": "Catalogue IPTV invalide",
+  "Invalid Zapnoria configuration": "Configuration Zapnoria invalide",
+  "Vault unavailable: open the portal over HTTPS or localhost.": "Coffre indisponible : ouvrez le portail en HTTPS ou localhost.",
+  "Choose a passphrase of at least 12 characters.": "Choisissez une phrase secrète de 12 caractères minimum.",
+  "Vault too large": "Coffre trop volumineux",
+  "Invalid Zapnoria vault": "Coffre Zapnoria invalide",
+  "Incorrect passphrase, damaged vault or incompatible browser": "Phrase secrète incorrecte, coffre endommagé ou navigateur incompatible",
+  "Replace the local configuration? Imported sources remain private until saved in the encrypted vault.": "Remplacer la configuration locale ? Les sources importées restent privées jusqu’à leur sauvegarde dans le coffre chiffré.",
+  "EXPLORE": "EXPLORER",
+  "Channel": "Chaîne",
+  "Other": "Autres"
+};
+</script><script>/* SPDX-License-Identifier: Apache-2.0 */
+'use strict';
+window.ZI18n = (() => {
+    let lang = 'en';
+    try { lang = localStorage.getItem('zapnoria-language') === 'fr' ? 'fr' : 'en'; } catch {}
+    const t = key => lang === 'fr' ? (window.ZFrench[key] ?? key) : key;
+    function setLanguage(value) {
+        lang = value === 'fr' ? 'fr' : 'en';
+        try { localStorage.setItem('zapnoria-language', lang); } catch {}
+    }
+    function applyStatic() {
+        document.documentElement.lang = lang;
+        for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+        for (const el of document.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', t(el.dataset.i18nAria));
+    }
+    return { t, setLanguage, language: () => lang, applyStatic };
+})();
+</script><script>/* SPDX-License-Identifier: Apache-2.0 */
+(function (root, factory) { const core = factory(); if (typeof module === 'object')
+    module.exports = core;
+else
+    root.ZCore = core; })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+    'use strict';
+    const msg = key => globalThis.ZI18n?.t(key) ?? key;
+    function hasCredentials(value) { try {
+        const u = new URL(value);
+        return !!(u.username || u.password || [...u.searchParams.keys()].some(k => /^(user(name)?|pass(word)?|token|access_token|auth|key|api[_-]?key|signature|sig)$/i.test(k)) || /\/(?:live|movie|series)\/[^/]+\/[^/]+\//i.test(u.pathname));
+    }
+    catch {
+        return false;
+    } }
+    const allowed = (u, base, schemes = ['http:', 'https:', 'rtsp:']) => { try {
+        const v = base ? new URL(u, base) : new URL(u);
+        return schemes.includes(v.protocol) && v.hostname ? v.href : '';
+    }
+    catch {
+        return '';
+    } };
+    const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    } return (h >>> 0).toString(36); };
+    function attr(s) { const out = {}; for (const m of s.matchAll(/([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s,]+))/g))
+        out[m[1].toLowerCase()] = m[2] ?? m[3] ?? m[4]; return out; }
+    function splitInfo(line) { let quote = '', i = 0; for (; i < line.length; i++) {
+        const c = line[i];
+        if (c === quote)
+            quote = '';
+        else if (!quote && (c === '"' || c === "'"))
+            quote = c;
+        else if (!quote && c === ',')
+            break;
+    } return [line.slice(0, i), line.slice(i + 1).trim()]; }
+    function parseM3U(text, base = '', source = 'local') {
+        if (typeof text !== 'string')
+            throw Error(msg("Invalid playlist"));
+        const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
+        if (lines.some(l => /^\s*#EXT-X-(TARGETDURATION|STREAM-INF|MEDIA-SEQUENCE|PART-INF)/i.test(l))) {
+            const url = allowed(base);
+            if (!url)
+                throw Error(msg("HLS manifest: import its URL, not its text."));
+            return [{ id: hash(source + '|' + url), name: 'HLS stream', group: 'Live TV', url, logo: '', tvgId: '', source, kind: 'hls' }];
+        }
+        let meta = {}, name = '', group = '', channels = [], seen = new Set();
+        for (const raw of lines) {
+            let l = raw.trim();
+            if (!l)
+                continue;
+            if (l.startsWith('#EXTINF:')) {
+                const [a, b] = splitInfo(l.slice(8));
+                meta = attr(a);
+                name = b || meta['tvg-name'] || '';
+                group = meta['group-title'] || '';
+                continue;
+            }
+            if (l.startsWith('#EXTGRP:')) {
+                group = l.slice(8).trim();
+                continue;
+            }
+            if (l[0] === '#')
+                continue;
+            const url = allowed(l, base);
+            if (url && !seen.has(url)) {
+                seen.add(url);
+                channels.push({ id: hash(source + '|' + url), name: name || 'Channel ' + (channels.length + 1), group: group || 'Other', url, logo: allowed(meta['tvg-logo'], base, ['http:', 'https:']), tvgId: meta['tvg-id'] || '', source, kind: /\.m3u8(?:$|[?#])/i.test(url) ? 'hls' : /\.mpd(?:$|[?#])/i.test(url) ? 'dash' : 'auto' });
+            }
+            meta = {};
+            name = '';
+            group = '';
+            if (channels.length >= 20000)
+                break;
+        }
+        return channels;
+    }
+    function xmlTime(s) { const m = String(s || '').match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?\s*([+-]\d{4}|Z)?/); if (!m)
+        return NaN; let t = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)); if (m[7] && m[7] !== 'Z') {
+        const z = m[7], sign = z[0] === '+' ? 1 : -1;
+        t -= sign * (+z.slice(1, 3) * 60 + +z.slice(3, 5)) * 60000;
+    } return t; }
+    function current(programs, now = Date.now()) { return (programs || []).find(p => p.start <= now && p.stop > now) || null; }
+    function xtreamUrls(server, user, password, output = 'm3u8') {
+        const u = new URL(server);
+        if (!['https:', 'http:'].includes(u.protocol) || u.username || u.password || u.search || u.hash || !u.hostname)
+            throw Error(msg("Invalid HTTP(S) server address"));
+        if (!user || !password)
+            throw Error(msg("Username and password required"));
+        const base = u.href.replace(/\/(?:get|player_api|xmltv)\.php$/i, '').replace(/\/+$/, '');
+        const endpoint = (file, extra = {}) => { const v = new URL(base + '/' + file); v.search = new URLSearchParams({ username: user, password, ...extra }).toString(); return v.href; };
+        return { base, api: endpoint('player_api.php'), m3u: endpoint('get.php', { type: 'm3u_plus', output: output === 'ts' ? 'ts' : 'm3u8' }), epg: endpoint('xmltv.php'), action: (a, extra = {}) => endpoint('player_api.php', { action: a, ...extra }), stream: (kind, id, ext) => base + '/' + kind + '/' + encodeURIComponent(user) + '/' + encodeURIComponent(password) + '/' + encodeURIComponent(String(id)) + '.' + ext };
+    }
+    function xtreamChannels(rows, categories, urls, source, kind = 'live', output = 'm3u8') {
+        if (!Array.isArray(rows))
+            throw Error(msg("Invalid IPTV catalog"));
+        const groups = new Map((Array.isArray(categories) ? categories : []).map(x => [String(x.category_id), String(x.category_name || 'Other')]));
+        return rows.slice(0, 20000).filter(x => x && /^\d+$/.test(String(x.stream_id))).map(x => { const ext = kind === 'live' ? (output === 'ts' ? 'ts' : 'm3u8') : (/^[a-z0-9]{1,8}$/i.test(x.container_extension || '') ? x.container_extension : 'mp4'); const url = urls.stream(kind === 'live' ? 'live' : 'movie', x.stream_id, ext); return { id: hash(source + '|' + url), source, url, name: String(x.name || 'Channel'), group: groups.get(String(x.category_id)) || (kind === 'live' ? 'Live TV' : 'Movies'), logo: allowed(x.stream_icon, urls.base + '/', ['https:', 'http:']), tvgId: String(x.epg_channel_id || ''), kind: ext === 'm3u8' ? 'hls' : 'auto', media: kind === 'live' ? 'live' : 'movie' }; });
+    }
+    function cleanConfig(o) { if (!o || typeof o !== 'object' || !Array.isArray(o.channels))
+        throw Error(msg("Invalid Zapnoria configuration")); const str = (v, n = 250) => typeof v === 'string' ? v.slice(0, n) : ''; const channels = o.channels.slice(0, 20000).map(c => { if (!c || typeof c !== 'object')
+        return null; const url = allowed(c.url); if (!url)
+        return null; const source = str(c.source) || 'import'; return { id: hash(source + '|' + url), name: str(c.name) || 'Channel', group: str(c.group) || 'Other', url, logo: allowed(c.logo, undefined, ['http:', 'https:']), tvgId: str(c.tvgId), source, kind: ['hls', 'dash', 'auto'].includes(c.kind) ? c.kind : 'auto', media: ['movie', 'series'].includes(c.media) ? c.media : 'live' }; }).filter(Boolean); const ids = new Set(channels.map(c => c.id)); return { version: 1, channels: [...new Map(channels.map(c => [c.id, c])).values()], sources: Array.isArray(o.sources) ? o.sources.slice(0, 100).filter(s => s && typeof s.id === 'string').map(s => ({ id: str(s.id), name: str(s.name), url: allowed(s.url, undefined, ['http:', 'https:']), type: s.type === 'xtream' ? 'xtream' : s.type === 'basic' ? 'basic' : 'm3u' })) : [], favorites: Array.isArray(o.favorites) ? o.favorites.filter(id => ids.has(id)) : [], recent: Array.isArray(o.recent) ? o.recent.filter(id => ids.has(id)).slice(0, 24) : [], hidden: Array.isArray(o.hidden) ? o.hidden.filter(id => ids.has(id)) : [], epgUrl: allowed(o.epgUrl, undefined, ['http:', 'https:']) }; }
+    async function vaultKey(pass, salt) { if (!globalThis.crypto?.subtle)
+        throw Error(msg("Vault unavailable: open the portal over HTTPS or localhost.")); const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 310000, hash: 'SHA-256' }, material, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
+    const b64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 8192)
+        s += String.fromCharCode(...bytes.subarray(i, i + 8192)); return btoa(s); };
+    const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+    async function sealVault(payload, pass) { if (typeof pass !== 'string' || pass.length < 12)
+        throw Error(msg("Choose a passphrase of at least 12 characters.")); if (!globalThis.crypto?.subtle)
+        throw Error(msg("Vault unavailable: open the portal over HTTPS or localhost.")); const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), key = await vaultKey(pass, salt), plain = new TextEncoder().encode(JSON.stringify(payload)); if (plain.length > 15 * 1024 * 1024)
+        throw Error(msg("Vault too large")); const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain); return { format: 'zapnoria-vault-1', salt: b64(salt), iv: b64(iv), data: b64(new Uint8Array(cipher)) }; }
+    async function openVault(v, pass) { if (v?.format !== 'zapnoria-vault-1' || typeof v.data !== 'string' || v.data.length > 22 * 1024 * 1024 || typeof v.iv !== 'string' || v.iv.length !== 16 || typeof v.salt !== 'string' || v.salt.length !== 24)
+        throw Error(msg("Invalid Zapnoria vault")); try {
+        const salt = bytes(v.salt), iv = bytes(v.iv);
+        if (salt.length !== 16 || iv.length !== 12)
+            throw Error();
+        const key = await vaultKey(pass, salt), plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, bytes(v.data));
+        return JSON.parse(new TextDecoder().decode(plain));
+    }
+    catch {
+        throw Error(msg("Incorrect passphrase, damaged vault or incompatible browser"));
+    } }
+    return { hasCredentials, allowed, hash, parseM3U, xmlTime, current, cleanConfig, xtreamUrls, xtreamChannels, sealVault, openVault };
+});
+</script><script>/* SPDX-License-Identifier: Apache-2.0 */
+'use strict';
+const t = window.ZI18n.t;
+const C = window.ZCore, $ = s => document.querySelector(s), app = $('#app'), native = window.ZapnoriaNative, desktop = window.ZapnoriaDesktop;
+const icons = { home: '<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/>', tv: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m8 2 4 3 4-3M8 22h8"/>', guide: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M10 10v10M3 15h18"/>', star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/>', search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>', settings: '<circle cx="12" cy="12" r="3"/><path d="m10 2-1 3-3 1-3-1-2 4 2 2v2l-2 2 2 4 3-1 3 1 1 3h4l1-3 3-1 3 1 2-4-2-2v-2l2-2-2-4-3 1-3-1-1-3z"/>', plus: '<path d="M12 5v14M5 12h14"/>', play: '<path d="m8 5 12 7-12 7z" fill="currentColor"/>', layers: '<path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/>', sport: '<circle cx="12" cy="12" r="9"/><path d="m12 7 5 4-2 6H9l-2-6zM12 3v4m9 2-4 2m1 8-3-2m-9 2 3-2M3 9l4 2"/>', film: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4m-4 6h4m10-6h4m-4 6h4"/>', music: '<path d="M9 18V5l12-2v13M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="16" rx="3" ry="2"/>', news: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>', globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>', arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>', download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>' };
+const I = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[n] || icons.tv}</svg>`;
+const e = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const blank = () => ({ version: 1, channels: [], sources: [], favorites: [], recent: [], hidden: [], epgUrl: '' });
+let cfg = blank();
+try {
+    const raw = localStorage.getItem('zapnoria-v1');
+    if (raw)
+        cfg = C.cleanConfig(JSON.parse(raw));
+}
+catch { }
+;
+let privateSources = new Set([...cfg.sources.filter(s => s.type !== 'm3u' || C.hasCredentials(s.url)).map(s => s.id), ...cfg.channels.filter(c => C.hasCredentials(c.url) || C.hasCredentials(c.logo)).map(c => c.source)]), basicAuth = new Map(), xtreamSessions = new Map(), privateEpg = C.hasCredentials(cfg.epgUrl), demoMode = false, realConfig = null, realEpg = null;
+let prefs = { theme: 'aurora', sound: false, layout: 'grid', sort: 'provider' };
+try {
+    prefs = { ...prefs, ...JSON.parse(localStorage.getItem('zapnoria-prefs') || '{}') };
+}
+catch { }
+;
+let audioCtx;
+let page = 'home', query = '', group = '', offset = 0, epg = new Map(), busy = false, playing = [], pi = -1, hls = null, activeBefore = null, toastTimer;
+const makeNavs = () => [['home', t("Home"), 'home'], ['live', t("Live TV"), 'tv'], ['guide', 'Guide TV', 'guide'], ['movies', t("Movies"), 'film'], ['favorites', t("Favorites"), 'star'], ['search', t("Search"), 'search'], ['settings', t("Settings"), 'settings']];
+let navs = makeNavs();
+const palettes = ['#274765', '#493669', '#1e5353', '#5a394a', '#4a4a75', '#325d4a', '#5c4b32'];
+const visible = () => cfg.channels.filter(c => !cfg.hidden.includes(c.id));
+const channel = id => cfg.channels.find(c => c.id === id);
+const groups = () => [...new Set(visible().map(c => c.group))].sort((a, b) => a.localeCompare(b, ZI18n.language()));
+function publicConfig() { const keep = cfg.channels.filter(c => !privateSources.has(c.source)); return C.cleanConfig({ ...cfg, channels: keep, sources: cfg.sources.filter(s => !privateSources.has(s.id)), epgUrl: privateEpg ? '' : cfg.epgUrl }); }
+function persist() { if (demoMode)
+    return true; try {
+    localStorage.setItem('zapnoria-v1', JSON.stringify(publicConfig()));
+    return true;
+}
+catch {
+    toast(t("Local storage is full or unavailable. Export your configuration."));
+    return false;
+} }
+function toast(s) { const t = $('#toast'); t.textContent = s; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 4200); }
+function nav(p, g = '') { chime('nav'); page = p; group = g; query = ''; offset = 0; render(); window.scrollTo(0, 0); requestAnimationFrame(() => { if (p === 'search')
+    $('#searchInput')?.focus();
+else
+    $('.main [data-autofocus]')?.focus({ preventScroll: true }); }); }
+const btn = (txt, action, icon = '', cls = 'secondary', extra = '') => `<button class="${cls}" data-action="${action}" ${extra}>${icon ? I(icon) : ''}${e(txt)}</button>`;
+function head(k, title, subtitle) { return `<header class="pagehead"><small>${e(k)}</small><h1>${e(title)}</h1><p>${e(subtitle)}</p></header>`; }
+function section(k, t, body, link = '') { return `<section class="section"><div class="sectionhead"><div><small>${e(k)}</small><h2>${e(t)}</h2></div>${link}</div>${body}</section>`; }
+function empty(msg, cta = true) { return `<div class="empty">${e(msg)}${cta ? '<br>' + btn(t("Configure my sources"), 'settings', 'plus', 'primary') : ''}</div>`; }
+function time(n) { return Number.isFinite(n) ? new Date(n).toLocaleTimeString(ZI18n.language() === 'fr' ? 'fr-CH' : 'en-GB', { hour: '2-digit', minute: '2-digit' }) : '—'; }
+function program(c) { return C.current(epg.get(c.tvgId) || epg.get(c.name)); }
+function tile(c, i) { const p = program(c), initials = c.name.split(/\s+/).slice(0, 2).map(x => x[0] || '').join('').toUpperCase(); return `<div class="tilewrap"><button class="tile" data-action="play" data-id="${e(c.id)}" style="--tilecolor:${palettes[i % palettes.length]}${t("\" aria-label=\"Watch ")}${e(c.name)}"><span class="tile-index">${String(i + 1).padStart(2, '0')}</span><span class="tilelogo">${c.logo ? `<img src="${e(c.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : e(initials)}</span><span class="tiletitle">${e(c.name)}</span><span class="tilemeta">${e(p ? p.title : c.group)}</span>${p ? `<span class="tileprogress"><i style="width:${Math.max(0, Math.min(100, (Date.now() - p.start) / (p.stop - p.start) * 100))}%"></i></span>` : ''}</button><button class="favbtn ${cfg.favorites.includes(c.id) ? 'on' : ''}" data-action="favorite" data-id="${e(c.id)}" aria-label="${cfg.favorites.includes(c.id) ? t("Remove from") : t("Add to")}${t(" favorites: ")}${e(c.name)}" aria-pressed="${cfg.favorites.includes(c.id)}">${I('star')}</button></div>`; }
+function shelf(cs) { return cs.length ? `<div class="shelf ${prefs.layout === 'list' ? 'listview' : ''}">${cs.map(tile).join('')}</div>` : empty(t("No channels available."), false); }
+function catIcon(g) { return /sport/i.test(g) ? 'sport' : /film|cin[eé]|movie/i.test(g) ? 'film' : /music/i.test(g) ? 'music' : /info|news/i.test(g) ? 'news' : 'layers'; }
+function home() { const cs = visible(), recent = cfg.recent.map(channel).filter(c => c && !cfg.hidden.includes(c.id)), fav = cs.filter(c => cfg.favorites.includes(c.id)), gs = groups(); return `<div class="hero"><div class="heroart" aria-hidden="true"><div class="orbit"></div><div class="orbit two"></div><div class="orbit three"></div><div class="prism"><div class="prism-inner"></div><div class="prism-mark">Z</div></div><div class="art-caption">ZAPNORIA / AURORA ENGINE<span>01 — INFINITE VISION</span></div></div><div class="herocontent"><span class="pill"><span class="dot"></span> ${demoMode ? t("INTERACTIVE PREVIEW · FICTIONAL") : cs.length ? t("YOUR TV UNIVERSE") : t("YOUR TV, YOUR RULES")}</span><h1>${cs.length ? t("The world is<br><em>live.</em>") : t("Television.<br><em>Reimagined.</em>")}</h1><p>${cs.length ? `${cs.length}${t(" channels in your universe. Find your favorites, explore the guide and keep watching.")}` : t("Your channels, movies and programs. An immersive, free and ad-free experience.")}</p><div class="actions">${cs.length ? btn(t("Watch now"), 'play', 'play', 'primary', `data-id="${e((recent[0] || cs[0]).id)}" data-autofocus`) : btn(t("Add my playlist"), 'settings', 'plus', 'primary', 'data-autofocus')}${btn(cs.length ? 'Guide TV' : t("Launch demo"), cs.length ? 'guide' : 'demo', 'guide')}${t("</div></div><div class=\"hero-spec\"><span>01 / AURORA</span><span>TV · CINEMA · LIVE</span></div></div>")}${section(t("YOUR PICKS"), recent.length ? t("Resume live TV") : fav.length ? t("Your selection") : t("Ready to watch"), cs.length ? shelf([...new Map([...recent, ...fav, ...cs].map(c => [c.id, c])).values()].slice(0, 6)) : empty(t("Your library is waiting for its first channels. Import an authorized M3U playlist.")), cs.length ? btn(t("View all"), 'live', 'arrow', 'linkbtn') : '')}${section(t('EXPLORE'), t("TV worlds"), gs.length ? `<div class="shelf">${gs.slice(0, 12).map((g, i) => `<button class="tile category" data-action="group" data-group="${e(g)}" style="--tilecolor:${palettes[i % 7]}">${I(catIcon(g))}<strong>${e(g)}</strong><span>${cs.filter(c => c.group === g).length}${t(" channels</span></button>")}`).join('')}</div>` : `<div class="shelf demo">${[[t("Sports"), 'sport'], [t("Cinema"), 'film'], [t("News"), 'news'], [t("Music"), 'music']].map(([g, i]) => `<button class="tile category" data-action="settings">${I(i)}<strong>${g}${t("</strong><span>Example category</span></button>")}`).join('')}</div>`)}${t("<p class=\"footnote\">ZAPNORIA · OPEN SOURCE · No streams provided · No account required</p>")}`; }
+function filtered() { let cs = visible(); if (page === 'movies')
+    cs = cs.filter(c => c.media === 'movie'); if (page === 'live')
+    cs = cs.filter(c => c.media !== 'movie'); if (page === 'favorites')
+    cs = cs.filter(c => cfg.favorites.includes(c.id)); if (group)
+    cs = cs.filter(c => c.group === group); if (query) {
+    const q = query.toLocaleLowerCase();
+    cs = cs.filter(c => (c.name + ' ' + c.group).toLocaleLowerCase().includes(q));
+} if (prefs.sort === 'az')
+    cs = [...cs].sort((a, b) => a.name.localeCompare(b.name, ZI18n.language())); return cs; }
+function results() { const cs = filtered(), n = 48; offset = Math.min(offset, Math.max(0, Math.floor((cs.length - 1) / n) * n)); return `<div id="results">${shelf(cs.slice(offset, offset + n))}${cs.length > n ? `<div class="pagination"><button class="secondary" data-action="pagePrev" ${offset === 0 ? 'disabled' : ''}>‹</button>${offset + 1}–${Math.min(offset + n, cs.length)} / ${cs.length}<button class="secondary" data-action="pageNext" ${offset + n >= cs.length ? 'disabled' : ''}>›</button></div>` : ''}</div>`; }
+function library() { const names = { live: [t("LIVE NOW"), t("All channels"), t("Explore your library by category.")], movies: [t("YOUR CINEMA"), t("Movies"), t("Movies available in your subscription.")], favorites: [t("YOUR COLLECTION"), t("Favorites"), t("Your favorite channels, just a remote click away.")], search: [t("DISCOVER"), t("Search"), t("Search for a channel or category.")] }; return head(...names[page]) + `<div class="searchbox">${I('search')}${t("<input id=\"searchInput\" aria-label=\"Search channels\" placeholder=\"Search channels…\" value=\"")}${e(query)}" autocomplete="off"></div>` + `<div class="filters"><button class="chip ${!group ? 'on' : ''}${t("\" data-action=\"filter\" data-group=\"\">All</button>")}${groups().map(g => `<button class="chip ${group === g ? 'on' : ''}" data-action="filter" data-group="${e(g)}">${e(g)}</button>`).join('')}</div>` + `<div class="viewtools">${btn(prefs.layout === 'grid' ? t("List view") : t("Grid view"), 'layout', 'layers')}${btn(prefs.sort === 'az' ? t("Provider order") : t("Sort A–Z"), 'sort', 'arrow')}</div>` + results(); }
+function guide() { const cs = visible().filter(c => c.media !== 'movie'); return head(t("PROGRAMS"), 'Guide TV', t("Current and upcoming programs from your XMLTV source.")) + (!epg.size ? empty(t("No XMLTV guide loaded. Configure a program source.")) : btn(t("Refresh guide"), 'epgRefresh', 'guide')) + (cs.length ? `${t("<div class=\"section guide\"><div class=\"guide-row header\"><div>CHANNEL</div><div>NOW</div><div>UP NEXT</div></div>")}${cs.slice(offset, offset + 80).map(c => { const ps = epg.get(c.tvgId) || epg.get(c.name) || [], now = Date.now(), p = C.current(ps, now), next = ps.find(x => x.start > now); const cell = (x, cls) => `<div class="${cls}">${x ? `<small>${time(x.start)} — ${time(x.stop)}</small><strong>${e(x.title)}</strong>${cls === 'current' ? `<div class="progress"><i style="width:${Math.max(0, Math.min(100, (now - x.start) / (x.stop - x.start) * 100))}%"></i></div>` : ''}` : t("<small>Not available</small>")}</div>`; return `<div class="guide-row"><button data-action="play" data-id="${e(c.id)}">${e(c.name)}</button>${cell(p, 'current')}${cell(next, '')}</div>`; }).join('')}</div>${cs.length > 80 ? `<div class="pagination"><button class="secondary" data-action="guidePrev" ${offset === 0 ? 'disabled' : ''}>‹</button>${offset + 1}–${Math.min(offset + 80, cs.length)} / ${cs.length}<button class="secondary" data-action="guideNext" ${offset + 80 >= cs.length ? 'disabled' : ''}>›</button></div>` : ''}` : ''); }
+function settings() { return head(t("CONTROL CENTER"), t("Your TV universe"), t("Import, customize and transfer configurations without an account.")) + `<div class="stats"><div class="stat"><b>${cfg.channels.length}${t("</b><small>Channels</small></div><div class=\"stat\"><b>")}${cfg.sources.length}</b><small>Sources</small></div><div class="stat"><b>${groups().length}${t("</b><small>Worlds</small></div><div class=\"stat\"><b>")}${cfg.favorites.length}${t("</b><small>Favorites</small></div></div><section class=\"section settingsgrid\">")}${authPanel()}<div class="panel"><h2>${I('plus')}${t(" New source</h2><p>Your provider’s HTTP(S) URL or a local M3U file. Links stay on this device.</p><form id=\"sourceForm\"><label for=\"sourceName\">Name</label><input id=\"sourceName\" placeholder=\"My television\" maxlength=\"80\"><label for=\"sourceUrl\">URL M3U / M3U8</label><input id=\"sourceUrl\" type=\"password\" autocomplete=\"off\" placeholder=\"https://…\" required><label class=\"checkline\"><input type=\"checkbox\" id=\"sourceRemember\"> Remember URLs on this device (unencrypted)</label><div class=\"actions\"><button class=\"primary\" type=\"submit\">Import playlist</button></div></form><label for=\"m3uFile\">Or M3U / M3U8 file</label><input type=\"file\" id=\"m3uFile\" accept=\".m3u,.m3u8,.txt\"><label for=\"m3uText\">Or paste M3U content</label><textarea id=\"m3uText\" placeholder=\"#EXTM3U\"></textarea>")}${btn(t("Import text"), 'pasteM3u')}</div><div class="panel"><h2>${I('guide')}${t(" XMLTV programs</h2><p>Match by tvg-id, with channel name fallback. No program data is invented.</p><form id=\"epgForm\"><label for=\"epgUrl\">XMLTV URL (uncompressed XML)</label><input id=\"epgUrl\" type=\"password\" autocomplete=\"off\" value=\"")}${e(cfg.epgUrl)}${t("\" placeholder=\"https://…\" required><div class=\"actions\"><button class=\"primary\" type=\"submit\">Load guide</button></div></form><label for=\"epgFile\">Or XML file</label><input type=\"file\" id=\"epgFile\" accept=\".xml\"><p>")}${epg.size ? epg.size + t(" program identifiers loaded") : t("No guide loaded in memory")}${t("</p><hr style=\"border:0;border-top:1px solid var(--line);margin:22px 0\"><h2>Transfer to TV</h2><p>Export JSON, then import it on Android. This file may contain IPTV credentials: never publish it on GitHub.</p><div class=\"actions\">")}${btn(t("Export JSON"), 'export', 'download')}${btn(t("Copy JSON"), 'copy')}${t("</div><label for=\"configFile\">Import JSON configuration</label><input type=\"file\" id=\"configFile\" accept=\".json\"><label for=\"configText\">Or paste JSON configuration</label><textarea id=\"configText\" placeholder=\"{…}\"></textarea>")}${btn(t("Restore"), 'restore')}${t("<form id=\"configUrlForm\"><label for=\"configUrl\">Or trusted JSON URL (optional)</label><input id=\"configUrl\" type=\"url\" placeholder=\"https://…\" required><div class=\"actions\"><button class=\"secondary\" type=\"submit\">Import from URL</button></div></form></div></section>")}${languagePanel()}${appearancePanel()}${vaultPanel()}${section(t("LIBRARY"), t("My sources"), `<div class="panel">${cfg.sources.length ? cfg.sources.map(s => `<div class="source-row"><div><strong>${e(s.name)}</strong><small>${cfg.channels.filter(c => c.source === s.id).length}${t(" channels · ")}${privateSources.has(s.id) ? t("Private session") : s.type === 'xtream' ? 'Xtream' : s.url ? t("Remote URL") : t("Local import")}</small></div><div class="actions">${(s.url || xtreamSessions.has(s.id) || basicAuth.has(s.id)) ? btn(t("Refresh"), 'refreshSource', '', 'secondary', `data-id="${e(s.id)}"`) : ''}${btn(t("Delete"), 'removeSource', '', 'danger', `data-id="${e(s.id)}"`)}</div></div>`).join('') : t("<p>No sources configured.</p>")}</div>`)}${section(t("CUSTOMIZATION"), t("Manage channels"), `${t("<div class=\"panel\"><label for=\"manageSearch\">Filter by name</label><input id=\"manageSearch\" placeholder=\"Search…\"><div id=\"manageResults\">")}${manageRows('')}</div></div>`)}${t("<p class=\"footnote\">Private sources remain in memory for the session and are excluded from plain exports. Remembered sources are not encrypted. Web: HTTPS and CORS depend on the provider. Android: native network playback, formats depend on device codecs.</p>")}`; }
+function manageRows(q) { const rows = cfg.channels.filter(c => c.name.toLowerCase().includes(q.toLowerCase())).slice(0, 60); return rows.length ? rows.map(c => `<div class="source-row"><div><strong>${e(c.name)}</strong><small>${e(c.group)}${cfg.hidden.includes(c.id) ? t(" · HIDDEN") : ''}</small></div><div class="actions">${btn(t("Edit"), 'edit', '', 'secondary', `data-id="${e(c.id)}"`)}${btn(cfg.hidden.includes(c.id) ? t("Show") : t("Hide"), 'hide', '', 'secondary', `data-id="${e(c.id)}"`)}</div></div>`).join('') : t("<p>No channels.</p>"); }
+function clock() { const el = $('#clock'); if (el)
+    el.textContent = time(Date.now()); }
+setInterval(clock, 10000);
+function render() { document.documentElement.lang = ZI18n.language(); ZI18n.applyStatic(); native?.setLanguage?.(ZI18n.language()); desktop?.setLanguage?.(ZI18n.language()); document.documentElement.dataset.theme = ['aurora', 'violet', 'oled', 'amber'].includes(prefs.theme) ? prefs.theme : 'aurora'; app.innerHTML = `${t("<div class=\"shell\"><nav class=\"rail\" aria-label=\"Main navigation\"><svg class=\"brand\" viewBox=\"0 0 128 128\" role=\"img\" aria-label=\"Zapnoria\"><rect width=\"128\" height=\"128\" rx=\"30\" fill=\"#101a2e\"/><path d=\"M30 31h68L32 97h67\" stroke=\"currentColor\" stroke-width=\"16\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>")}${navs.map(([p, t, i]) => `<button class="navbtn ${page === p ? 'active' : ''}" data-action="${p}" ${page === p ? 'aria-current="page"' : ''}>${I(i)}${t}</button>`).join('')}</nav><main class="main"><header class="topbar"><div class="wordmark">ZAP<span>NORIA</span></div><span class="version">0.1.0</span><div class="spacer"></div><span class="status"><span class="dot"></span>${native ? 'ANDROID' : desktop ? 'WINDOWS' : t("WEB MODE")}</span><span class="clock" id="clock"></span>${btn(ZI18n.language() === 'fr' ? 'EN' : 'FR', 'language', '', 'secondary', `data-lang="${ZI18n.language() === 'fr' ? 'en' : 'fr'}" aria-label="${ZI18n.language() === 'fr' ? 'English' : 'Français'}"`)}${btn(prefs.sound ? t("Sound on") : t("Sound off"), 'sound', 'music', 'soundbtn')}${demoMode ? btn(t("Exit demo"), 'exitDemo', '', 'secondary') : ''}${t("<button class=\"iconbtn\" aria-label=\"Settings\" data-action=\"settings\">")}${I('settings')}</button></header>${page === 'home' ? home() : page === 'settings' ? settings() : page === 'guide' ? guide() : library()}</main></div>`; clock(); }
+let req = 0;
+const pending = new Map();
+window.zapNativeResult = (id, ok, text) => { const p = pending.get(String(id)); if (p) {
+    pending.delete(String(id));
+    clearTimeout(p.timer);
+    ok ? p.resolve(text) : p.reject(Error(text));
+} };
+async function fetchText(url, authorization = '') { const u = C.allowed(url, undefined, ['http:', 'https:']); if (!u)
+    throw Error(t("Invalid HTTP(S) URL")); if (desktop?.fetchText) {
+        const result = await desktop.fetchText(u, authorization);
+        if (!result?.ok) throw Error(t(result?.error || "Connection failed"));
+        return result.text;
+    } if (native?.fetchText)
+    return new Promise((resolve, reject) => { const id = String(++req), timer = setTimeout(() => { pending.delete(id); reject(Error(t("Network timeout"))); }, 45000); pending.set(id, { resolve, reject, timer }); if (authorization) {
+        if (native.fetchTextAuth)
+            native.fetchTextAuth(id, u, authorization);
+        else {
+            pending.delete(id);
+            clearTimeout(timer);
+            reject(Error(t("Android version does not support Basic authentication")));
+        }
+    }
+    else
+        native.fetchText(id, u); }); if (location.protocol === 'https:' && u.startsWith('http:'))
+    throw Error(t("HTTP blocked on HTTPS. Use Android or an HTTPS source.")); const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 30000); try {
+    const r = await fetch(u, { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer', ...(authorization ? { headers: { Authorization: authorization }, redirect: 'error' } : {}) });
+    if (!r.ok)
+        throw Error('HTTP ' + r.status);
+    const reader = r.body?.getReader();
+    if (!reader)
+        return await r.text();
+    const dec = new TextDecoder();
+    let str = '', total = 0;
+    while (true) {
+        const { done, value } = await reader.read();
+        if (done)
+            break;
+        total += value.byteLength;
+        if (total > 15 * 1024 * 1024) {
+            await reader.cancel();
+            throw Error(t("File exceeds 15 MB"));
+        }
+        str += dec.decode(value, { stream: true });
+    }
+    return str + dec.decode();
+}
+finally {
+    clearTimeout(timeout);
+} }
+async function task(fn) { if (busy) {
+    toast(t("An operation is already in progress"));
+    return;
+} busy = true; app.setAttribute('aria-busy', 'true'); try {
+    await fn();
+}
+catch (err) {
+    toast((err instanceof TypeError ? t("Connection failed") : err?.name === 'AbortError' ? t("Network timeout") : err?.message || t("Error")) + (!native && !desktop && err instanceof TypeError ? t(" — Check CORS and HTTPS.") : ''));
+}
+finally {
+    busy = false;
+    app.removeAttribute('aria-busy');
+} }
+function addM3u(text, name, url = '', existing = '', remember = false, type = 'm3u') { if (demoMode)
+    exitDemo(false); const id = existing || C.hash((url || name) + '|' + (url ? 'remote' : Date.now())), cs = C.parseM3U(text, url, id); if (!cs.length)
+    throw Error(t("No valid channel URL found")); const old = new Map(cfg.channels.filter(c => c.source === id).map(c => [c.id, c])); if (existing) {
+    for (const c of cs) {
+        const previous = old.get(c.id);
+        if (previous) {
+            c.name = previous.name;
+            c.group = previous.group;
+        }
+    }
+} if (!remember || C.hasCredentials(url) || cs.some(c => C.hasCredentials(c.url) || C.hasCredentials(c.logo)))
+    privateSources.add(id);
+else
+    privateSources.delete(id); cfg.channels = [...cfg.channels.filter(c => c.source !== id), ...cs].slice(0, 20000); cfg.sources = [...cfg.sources.filter(s => s.id !== id), { id, name: name || t("My playlist"), url, type }]; cfg = C.cleanConfig(cfg); persist(); render(); toast(cs.length + t(" channels imported")); }
+function parseEpg(text) { const doc = new DOMParser().parseFromString(text, 'application/xml'); if (doc.querySelector('parsererror') || doc.documentElement.tagName !== 'tv')
+    throw Error(t("Invalid XMLTV")); const next = new Map(); for (const n of Array.from(doc.querySelectorAll('programme')).slice(0, 150000)) {
+    const id = n.getAttribute('channel'), start = C.xmlTime(n.getAttribute('start')), stop = C.xmlTime(n.getAttribute('stop'));
+    if (!id || !Number.isFinite(start) || !Number.isFinite(stop) || stop <= start)
+        continue;
+    const p = { start, stop, title: n.querySelector('title')?.textContent || t("Untitled") };
+    if (!next.has(id))
+        next.set(id, []);
+    next.get(id).push(p);
+} for (const v of next.values())
+    v.sort((a, b) => a.start - b.start); for (const n of doc.querySelectorAll('channel')) {
+    const arr = next.get(n.getAttribute('id'));
+    if (arr)
+        for (const display of n.querySelectorAll('display-name'))
+            if (!next.has(display.textContent))
+                next.set(display.textContent, arr);
+} epg = next; render(); toast(t("TV guide loaded")); }
+function restore(text) { if (demoMode)
+    exitDemo(false); const c = C.cleanConfig(JSON.parse(text)); if (cfg.channels.length && !confirm(t("Replace the local configuration? Imported sources remain private until saved in the encrypted vault.")))
+    return; cfg = c; privateSources = new Set([...c.sources.map(s => s.id), ...c.channels.map(c => c.source)]); xtreamSessions.clear(); basicAuth.clear(); privateEpg = !!c.epgUrl; epg = new Map(); persist(); nav('home'); toast(t("Configuration restored")); }
+function download() { if (demoMode) {
+    toast(t("Exit the demo before exporting."));
+    return;
+} if (!confirm(t("Export remembered sources? URLs may contain passwords. Private sources are excluded.")))
+    return; const txt = JSON.stringify(publicConfig(), null, 2); if (native?.shareText) {
+    native.shareText(txt);
+    return;
+} const u = URL.createObjectURL(new Blob([txt], { type: 'application/json' })), a = document.createElement('a'); a.href = u; a.download = 'zapnoria-config.json'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
+function saveRecent(c) { cfg.recent = [c.id, ...cfg.recent.filter(id => id !== c.id)].slice(0, 24); persist(); }
+const video = $('#video'), dialog = $('#player');
+function stop() { if (hls) {
+    hls.destroy();
+    hls = null;
+} video.pause(); video.removeAttribute('src'); video.load(); }
+function startPlayer(id) { const c = channel(id); if (!c)
+    return; chime('play'); const pool = ['live', 'movies', 'favorites', 'search'].includes(page) ? filtered() : visible(); playing = pool.some(x => x.id === id) ? pool : [c, ...pool]; pi = playing.findIndex(x => x.id === id); saveRecent(c); if (native?.play && !demoMode) {
+    native.play(JSON.stringify(playing.map(x => ({ name: x.name, url: x.url, kind: x.kind }))), pi);
+    return;
+} activeBefore = document.activeElement; if (!dialog.open)
+    dialog.showModal(); tune(); }
+function tune() { const c = playing[pi]; if (!c)
+    return; stop(); saveRecent(c); $('#playingName').textContent = c.name; const status = $('#playerStatus'); $('#demoScreen').hidden = !demoMode; video.hidden = demoMode; $('#playerInfo').textContent = c.group + ' · ' + (pi + 1) + ' / ' + playing.length; $('#playerProgram').textContent = program(c)?.title || t("No program information"); if (demoMode) {
+    $('#demoName').textContent = c.name;
+    status.textContent = t("Fictional preview · no stream");
+    return;
+} status.textContent = t("Connecting to stream…"); if (!/^https?:/.test(c.url) || c.kind === 'dash') {
+    status.textContent = t("This format requires the Android player.");
+    return;
+} if (location.protocol === 'https:' && c.url.startsWith('http:')) {
+    status.textContent = t("HTTP blocked on this HTTPS portal. Use Android.");
+    return;
+} const isHls = c.kind === 'hls' || /\.m3u8(?:$|[?#])/i.test(c.url); if (isHls && !video.canPlayType('application/vnd.apple.mpegurl') && !window.Hls?.isSupported()) {
+    status.textContent = t("HLS unavailable: install hls.js (npm run vendor) or use Android.");
+    return;
+} if (isHls && !video.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) {
+    hls = new Hls({ enableWorker: true, backBufferLength: 30 });
+    hls.loadSource(c.url);
+    hls.attachMedia(video);
+    hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => { status.textContent = t("Press Play."); }));
+    hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal)
+        status.textContent = t("HLS stream unavailable: network, CORS or format."); });
+}
+else {
+    video.src = c.url;
+    video.play().catch(() => { status.textContent = t("Press Play or check the stream format."); });
+} }
+function zap(step) { if (!playing.length)
+    return; chime('nav'); pi = (pi + step + playing.length) % playing.length; tune(); }
+video.addEventListener('playing', () => $('#playerStatus').textContent = t("Playing"));
+video.addEventListener('error', () => $('#playerStatus').textContent = t("Stream unavailable or format incompatible with this browser."));
+video.addEventListener('waiting', () => $('#playerStatus').textContent = t("Buffering…"));
+$('#retry').onclick = () => tune();
+$('#mute').onclick = () => { video.muted = !video.muted; $('#mute').textContent = video.muted ? t("Unmute") : t("Mute"); };
+$('#closePlayer').onclick = () => dialog.close();
+$('#next').onclick = () => zap(1);
+$('#prev').onclick = () => zap(-1);
+$('#full').onclick = () => { if (document.fullscreenElement)
+    document.exitFullscreen?.();
+else
+    dialog.requestFullscreen?.(); };
+dialog.addEventListener('close', () => { stop(); render(); if (activeBefore?.dataset.id)
+    Array.from(app.querySelectorAll('[data-action=play]')).find(x => x.dataset.id === activeBefore.dataset.id)?.focus(); });
+function edit(id) { const c = channel(id); if (!c)
+    return; const d = $('#editDialog'); d.innerHTML = `${t("<h2>Edit channel</h2><form id=\"editForm\"><label for=\"editName\">Name</label><input id=\"editName\" required maxlength=\"250\" value=\"")}${e(c.name)}${t("\"><label for=\"editGroup\">Category</label><input id=\"editGroup\" required maxlength=\"250\" value=\"")}${e(c.group)}${t("\"><div class=\"actions\"><button class=\"primary\" type=\"submit\">Save</button><button type=\"button\" class=\"secondary\" id=\"cancelEdit\">Cancel</button></div></form>")}`; d.showModal(); $('#cancelEdit').onclick = () => d.close(); $('#editForm').onsubmit = ev => { ev.preventDefault(); c.name = $('#editName').value.trim() || c.name; c.group = $('#editGroup').value.trim() || c.group; persist(); d.close(); render(); toast(t("Channel updated")); }; }
+app.addEventListener('click', ev => { const b = ev.target.closest('[data-action]'); if (!b)
+    return; const a = b.dataset.action, id = b.dataset.id, g = b.dataset.group; if (a !== 'sound')
+    chime('tap'); if (navs.some(x => x[0] === a))
+    return nav(a); switch (a) {
+    case 'language':
+        ZI18n.setLanguage(b.dataset.lang);
+        navs = makeNavs();
+        if (demoMode) {
+            const previousPage = page, previousFavorites = [...cfg.favorites], previousRecent = [...cfg.recent];
+            exitDemo(false);
+            startDemo();
+            cfg.favorites = previousFavorites;
+            cfg.recent = previousRecent;
+            nav(previousPage);
+        }
+        else
+            render();
+        $('#app [data-action=language][data-lang="' + ZI18n.language() + '"]')?.focus();
+        break;
+    case 'vaultSave':
+        task(() => saveVault(false));
+        break;
+    case 'vaultExport':
+        task(() => saveVault(true));
+        break;
+    case 'vaultUnlock':
+        task(() => unlockVault());
+        break;
+    case 'vaultDelete':
+        if (confirm(t("Delete the encrypted vault stored on this device?"))) {
+            try {
+                localStorage.removeItem('zapnoria-vault');
+            }
+            catch { }
+            render();
+            toast(t("Vault deleted"));
+        }
+        break;
+    case 'sound':
+        prefs.sound = !prefs.sound;
+        savePrefs();
+        if (prefs.sound)
+            chime('play');
+        render();
+        break;
+    case 'theme':
+        prefs.theme = b.dataset.theme;
+        savePrefs();
+        render();
+        break;
+    case 'layout':
+        prefs.layout = prefs.layout === 'grid' ? 'list' : 'grid';
+        savePrefs();
+        render();
+        break;
+    case 'sort':
+        prefs.sort = prefs.sort === 'az' ? 'provider' : 'az';
+        savePrefs();
+        render();
+        break;
+    case 'demo':
+        startDemo();
+        break;
+    case 'exitDemo':
+        exitDemo();
+        break;
+    case 'group': return nav('live', g);
+    case 'filter':
+        group = g;
+        offset = 0;
+        render();
+        Array.from(app.querySelectorAll('[data-action=filter]')).find(x => x.dataset.group === g)?.focus();
+        break;
+    case 'play':
+        startPlayer(id);
+        break;
+    case 'favorite':
+        cfg.favorites = cfg.favorites.includes(id) ? cfg.favorites.filter(x => x !== id) : [...cfg.favorites, id];
+        persist();
+        render();
+        Array.from(app.querySelectorAll('[data-action=favorite]')).find(x => x.dataset.id === id)?.focus();
+        break;
+    case 'pageNext':
+        offset += 48;
+        render();
+        break;
+    case 'pagePrev':
+        offset -= 48;
+        render();
+        break;
+    case 'guideNext':
+        offset += 80;
+        render();
+        break;
+    case 'guidePrev':
+        offset = Math.max(0, offset - 80);
+        render();
+        break;
+    case 'pasteM3u':
+        task(() => addM3u($('#m3uText').value, t("Pasted playlist"), '', '', $('#sourceRemember')?.checked || false));
+        break;
+    case 'refreshSource': {
+        if (demoMode)
+            break;
+        const s = cfg.sources.find(x => x.id === id);
+        if (s)
+            task(async () => { if (xtreamSessions.has(id))
+                return connectXtream(xtreamSessions.get(id), id); const auth = basicAuth.get(id); if (s.type === 'basic' && !auth)
+                throw Error(t("Reconnect this Basic source.")); return addM3u(await fetchText(s.url, auth || ''), s.name, s.url, id, !privateSources.has(id), s.type); });
+        break;
+    }
+    case 'removeSource':
+        if (demoMode) {
+            toast(t("Exit the demo to manage sources"));
+            break;
+        }
+        if (confirm(t("Delete this source and its channels?"))) {
+            privateSources.delete(id);
+            xtreamSessions.delete(id);
+            basicAuth.delete(id);
+            cfg.sources = cfg.sources.filter(s => s.id !== id);
+            cfg.channels = cfg.channels.filter(c => c.source !== id);
+            cfg = C.cleanConfig(cfg);
+            persist();
+            render();
+        }
+        break;
+    case 'epgRefresh':
+        if (demoMode) {
+            toast(t("Fictional demonstration programs"));
+            break;
+        }
+        if (cfg.epgUrl)
+            task(async () => parseEpg(await fetchText(cfg.epgUrl)));
+        else
+            nav('settings');
+        break;
+    case 'export':
+        download();
+        break;
+    case 'copy': {
+        if (demoMode || !confirm(t("Copy remembered sources, potentially including credentials?")))
+            break;
+        const txt = JSON.stringify(publicConfig());
+        if (native?.copyText) {
+            native.copyText(txt);
+            toast(t("Configuration copied"));
+        }
+        else if (navigator.clipboard)
+            navigator.clipboard.writeText(txt).then(() => toast(t("Configuration copied"))).catch(() => toast(t("Copy denied. Use Export JSON.")));
+        else
+            toast(t("Clipboard unavailable. Use Export JSON."));
+        break;
+    }
+    case 'restore':
+        task(() => restore($('#configText').value));
+        break;
+    case 'edit':
+        edit(id);
+        break;
+    case 'hide':
+        cfg.hidden = cfg.hidden.includes(id) ? cfg.hidden.filter(x => x !== id) : [...cfg.hidden, id];
+        persist();
+        render();
+        break;
+} });
+app.addEventListener('submit', ev => { ev.preventDefault(); if (ev.target.id === 'sourceForm') {
+    const name = $('#sourceName').value, url = $('#sourceUrl').value, remember = $('#sourceRemember').checked;
+    task(async () => { checkTransport(url); addM3u(await fetchText(url), name, url, '', remember); });
+} if (ev.target.id === 'xtreamForm') {
+    const info = { server: $('#xcServer').value.trim(), user: $('#xcUser').value, password: $('#xcPass').value, output: $('#xcOutput').value, name: $('#xcName').value.trim() || t("IPTV subscription"), movies: $('#xcMovies').checked };
+    task(() => connectXtream(info));
+} if (ev.target.id === 'basicForm') {
+    const url = $('#basicUrl').value, user = $('#basicUser').value, pw = $('#basicPass').value;
+    task(async () => { checkTransport(url); if (user.includes(':'))
+        throw Error(t("Invalid Basic username")); const auth = 'Basic ' + btoa(String.fromCharCode(...new TextEncoder().encode(user + ':' + pw))); const text = await fetchText(url, auth); const id = C.hash(url + '|basic|' + user); addM3u(text, t("HTTP Basic source"), url, id, false, 'basic'); basicAuth.set(id, auth); });
+} if (ev.target.id === 'epgForm') {
+    if (demoMode)
+        exitDemo(false);
+    const url = $('#epgUrl').value;
+    task(async () => { parseEpg(await fetchText(url)); cfg.epgUrl = C.allowed(url, undefined, ['http:', 'https:']); privateEpg = true; persist(); render(); });
+} if (ev.target.id === 'configUrlForm') {
+    const url = $('#configUrl').value;
+    task(async () => restore(await fetchText(url)));
+} });
+app.addEventListener('input', ev => { if (ev.target.id === 'searchInput') {
+    query = ev.target.value;
+    offset = 0;
+    $('#results').outerHTML = results();
+} if (ev.target.id === 'manageSearch')
+    $('#manageResults').innerHTML = manageRows(ev.target.value); });
+app.addEventListener('change', ev => { const f = ev.target.files?.[0]; if (!f)
+    return; task(async () => { if (f.size > (ev.target.id === 'vaultFile' ? 22 : 15) * 1024 * 1024)
+    throw Error(t("File exceeds 15 MB")); const txt = await f.text(); if (ev.target.id === 'm3uFile')
+    addM3u(txt, f.name, '', '', $('#sourceRemember')?.checked || false); if (ev.target.id === 'epgFile') {
+    if (demoMode)
+        exitDemo(false);
+    parseEpg(txt);
+} ; if (ev.target.id === 'configFile')
+    restore(txt); if (ev.target.id === 'vaultFile') {
+    const pass = $('#vaultPass').value;
+    await restoreVault(await C.openVault(JSON.parse(txt), pass));
+} }); });
+// Spatial focus for TV remotes, gamepads exposed as keyboard, and keyboards.
+function moveFocus(key) { const root = dialog.open ? dialog : $('#editDialog').open ? $('#editDialog') : app; const els = Array.from(root.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea,select,a[href]')).filter(x => x.getClientRects().length); const cur = document.activeElement; if (!els.includes(cur)) {
+    els[0]?.focus();
+    return;
+} const r = cur.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let best, score = Infinity; for (const x of els) {
+    if (x === cur)
+        continue;
+    const b = x.getBoundingClientRect(), dx = b.left + b.width / 2 - cx, dy = b.top + b.height / 2 - cy;
+    const main = key === 'ArrowLeft' ? -dx : key === 'ArrowRight' ? dx : key === 'ArrowUp' ? -dy : dy, side = Math.abs(key === 'ArrowLeft' || key === 'ArrowRight' ? dy : dx);
+    if (main <= 5)
+        continue;
+    const s = main + side * 3 + side * side / (main + 1);
+    if (s < score) {
+        score = s;
+        best = x;
+    }
+} if (best) {
+    best.focus({ preventScroll: true });
+    best.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+} }
+window.zapBack = () => { if (dialog.open)
+    dialog.close();
+else if ($('#editDialog').open)
+    $('#editDialog').close();
+else if (page !== 'home')
+    nav('home');
+else
+    return false; return true; };
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' || ev.key === 'BrowserBack' || ev.key === 'GoBack') {
+    if (window.zapBack())
+        ev.preventDefault();
+    return;
+} if (dialog.open && ['PageUp', 'PageDown', 'ChannelUp', 'ChannelDown'].includes(ev.key)) {
+    ev.preventDefault();
+    zap(['PageUp', 'ChannelUp'].includes(ev.key) ? -1 : 1);
+    return;
+} if (!ev.key.startsWith('Arrow') || /INPUT|TEXTAREA|SELECT|VIDEO/.test(document.activeElement?.tagName))
+    return; ev.preventDefault(); moveFocus(ev.key); });
+app.addEventListener('error', ev => { if (ev.target.tagName === 'IMG' && ev.target.closest('.tilelogo')) {
+    ev.target.parentElement.textContent = 'TV';
+} }, true);
+desktop?.onCommand?.(command => { if (['home', 'settings', 'search'].includes(command)) { if (dialog.open) dialog.close(); nav(command); } });
+persist();
+render();
+if (new URLSearchParams(location.search).get('demo') === '1')
+    startDemo();
+if (cfg.epgUrl && !demoMode)
+    task(async () => parseEpg(await fetchText(cfg.epgUrl)));
+function savePrefs() { try {
+    localStorage.setItem('zapnoria-prefs', JSON.stringify(prefs));
+}
+catch { } }
+function chime(kind) { if (!prefs.sound)
+    return; try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC)
+        return;
+    audioCtx ||= new AC();
+    if (audioCtx.state === 'suspended')
+        audioCtx.resume().catch(() => { });
+    const now = audioCtx.currentTime;
+    const notes = kind === 'play' ? [392, 587, 784] : kind === 'nav' ? [440] : [330];
+    notes.forEach((f, i) => { const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = now + i * .045; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.035, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + .12); o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + .13); });
+}
+catch { } }
+function checkTransport(url) { if (!C.allowed(url, undefined, ['http:', 'https:']))
+    throw Error(t("Invalid HTTP(S) URL")); if (/^http:/i.test(url) && !confirm(t("This server uses unencrypted HTTP. Your credentials may be exposed on the network. Continue?")))
+    throw Error(t("Connection canceled")); }
+function authPanel() { return `<div class="panel authpanel"><small class="eyebrow">CONNECT / 01</small><h2>${I('globe')}${t(" IPTV subscription</h2><p>Credentials from your provider (Xtream compatible). No Zapnoria registration.</p><form id=\"xtreamForm\" autocomplete=\"off\"><label for=\"xcName\">Connection name</label><input id=\"xcName\" placeholder=\"My subscription\"><label for=\"xcServer\">Server and port</label><input id=\"xcServer\" type=\"url\" required placeholder=\"https://server.example:443\"><label for=\"xcUser\">Username</label><input id=\"xcUser\" required autocomplete=\"off\" placeholder=\"Your username\"><label for=\"xcPass\">Password</label><input id=\"xcPass\" type=\"password\" autocomplete=\"off\" required placeholder=\"••••••••\"><label for=\"xcOutput\">Live format</label><select id=\"xcOutput\"><option value=\"m3u8\">HLS · M3U8</option><option value=\"ts\">MPEG-TS · Android</option></select><label class=\"checkline\"><input type=\"checkbox\" id=\"xcMovies\" checked> Also import movies if available</label><p class=\"privacyline\">Private session: credentials and channels are not exported in plain text and are cleared on restart.</p><button class=\"primary\" type=\"submit\">")}${I('arrow')}${t(" Connect my subscription</button></form></div><div class=\"panel\"><small>CONNECT / 02</small><h2>")}${I('globe')}${t(" Playlist HTTP Basic</h2><p>For a playlist protected by an Authorization header. Playback of streams that also require this header is not supported yet.</p><form id=\"basicForm\" autocomplete=\"off\"><label for=\"basicUrl\">Playlist URL</label><input id=\"basicUrl\" type=\"password\" autocomplete=\"off\" required placeholder=\"https://…\"><label for=\"basicUser\">Username</label><input id=\"basicUser\" required autocomplete=\"off\"><label for=\"basicPass\">Password</label><input id=\"basicPass\" type=\"password\" required autocomplete=\"off\"><button class=\"primary\" type=\"submit\">Import in private session</button></form></div>")}`; }
+function languagePanel() { return section(t('LANGUAGE'), t('Interface language'), `<div class="panel"><div class="actions">${btn('English', 'language', '', 'secondary', 'data-lang="en" aria-pressed="' + (ZI18n.language() === 'en') + '"')}${btn('Français', 'language', '', 'secondary', 'data-lang="fr" aria-pressed="' + (ZI18n.language() === 'fr') + '"')}</div></div>`); }
+function appearancePanel() { return section('DESIGN LAB', t("Personalize your experience"), `<div class="panel"><div class="themegrid">${[['aurora', 'Aurora', '#72f5d9'], ['violet', 'Nebula', '#c9a6ff'], ['oled', 'Pure OLED', '#e0e8ff'], ['amber', 'Solar', '#ffd08c']].map(([id, n, col]) => `<button class="themechoice ${prefs.theme === id ? 'selected' : ''}" data-action="theme" data-theme="${id}" style="--swatch:${col}"><span></span>${n}</button>`).join('')}</div><div class="actions">${btn(prefs.sound ? t("Disable sound") : t("Enable sound"), 'sound', 'music')}${btn(prefs.layout === 'grid' ? t("List view") : t("Grid view"), 'layout', 'layers')}${btn(demoMode ? t("Exit demo") : t("Interactive preview"), demoMode ? 'exitDemo' : 'demo', 'play')}${t("</div><p>Animations respect system reduced-motion preferences. Local synthesized sounds, disabled by default.</p></div>")}`); }
+async function connectXtream(info, existing = '') {
+    if (demoMode)
+        exitDemo(false);
+    let u;
+    try {
+        u = C.xtreamUrls(info.server, info.user, info.password, info.output);
+    }
+    catch {
+        throw Error(t("Invalid server address, username or password"));
+    }
+    ;
+    checkTransport(u.base);
+    const id = existing || C.hash(u.base + '|' + info.user + '|xtream');
+    let channels = [], moviesUnavailable = false, account;
+    try {
+        account = JSON.parse(await fetchText(u.api));
+    }
+    catch (err) {
+        if (/^HTTP (401|403)$/.test(err.message))
+            throw Error(t("Credentials rejected"));
+        const text = await fetchText(u.m3u);
+        addM3u(text, info.name, u.m3u, id, false, 'xtream');
+        xtreamSessions.set(id, info);
+        cfg.epgUrl = u.epg;
+        privateEpg = true;
+        render();
+        toast(t("Xtream playlist imported · catalog API unavailable"));
+        return;
+    }
+    if (String(account?.user_info?.auth) !== '1')
+        throw Error(t("Credentials rejected by provider"));
+    if (account.user_info.status && String(account.user_info.status).toLowerCase() !== 'active')
+        throw Error(t("Subscription is not active"));
+    const get = async (a) => JSON.parse(await fetchText(u.action(a)));
+    try {
+        const [rows, groups] = await Promise.all([get('get_live_streams'), get('get_live_categories').catch(() => [])]);
+        channels = C.xtreamChannels(rows, groups, u, id, 'live', info.output);
+    }
+    catch {
+        const text = await fetchText(u.m3u);
+        addM3u(text, info.name, u.m3u, id, false, 'xtream');
+        xtreamSessions.set(id, info);
+        cfg.epgUrl = u.epg;
+        privateEpg = true;
+        render();
+        toast(t("Xtream playlist imported · API catalog unavailable"));
+        return;
+    }
+    if (info.movies) {
+        try {
+            const [rows, groups] = await Promise.all([get('get_vod_streams'), get('get_vod_categories').catch(() => [])]);
+            channels.push(...C.xtreamChannels(rows, groups, u, id, 'movie'));
+        }
+        catch {
+            moviesUnavailable = true;
+        }
+    }
+    if (!channels.length)
+        throw Error(t("No content available for this subscription"));
+    privateSources.add(id);
+    xtreamSessions.set(id, info);
+    cfg.channels = [...cfg.channels.filter(c => c.source !== id), ...channels].slice(0, 20000);
+    cfg.sources = [...cfg.sources.filter(s => s.id !== id), { id, name: info.name, url: u.m3u, type: 'xtream' }];
+    cfg.epgUrl = u.epg;
+    privateEpg = true;
+    cfg = C.cleanConfig(cfg);
+    epg = new Map();
+    persist();
+    render();
+    toast(channels.length + t(" items imported") + (moviesUnavailable ? t(" · movie catalog unavailable") : ''));
+}
+function startDemo() { if (demoMode)
+    return; realConfig = cfg; realEpg = epg; demoMode = true; cfg = blank(); epg = new Map(); const names = [['AURA ONE', t("General"), t("The evening show")], ['VELOCITY', t("Sports"), t("World champions")], ['NOVA CINÉ', t("Cinema"), t("Beyond the stars")], ['PULSE', t("Music"), 'Live Sessions'], ['WORLD 360', t("News"), t("The world in perspective")], ['TERRA', t("Documentaries"), t("Ocean planet")], ['STUDIO 8', 'Culture', t("Design of tomorrow")], ['LUMEN', t("Entertainment"), t("Night of ideas")], ['MOTION', t("Sports"), 'Arena Live'], ['KIDS ORBIT', t("Kids"), t("Little explorers")], ['SPECTRA', t("Cinema"), 'Horizons'], ['ATLAS', t("Documentaries"), t("Unknown lands")]]; const now = Date.now(); cfg.channels = names.map(([name, group, title], i) => { const id = 'demo' + i; epg.set(id, [{ start: now - 1200000, stop: now + 2400000 + i * 200000, title }, { start: now + 2400000 + i * 200000, stop: now + 6000000, title: t("Next program (demo)") }]); return { id, name, group, tvgId: id, logo: '', source: 'demo', url: 'https://example.invalid/demo/' + i, kind: 'auto', media: i === 10 ? 'movie' : 'live' }; }); cfg.favorites = ['demo0', 'demo2']; nav('home'); toast(t("Interactive preview: fictional channels and programs")); }
+function exitDemo(go = true) { if (!demoMode)
+    return; demoMode = false; cfg = realConfig; epg = realEpg; realConfig = null; realEpg = null; if (go)
+    nav('home'); }
+function vaultPanel() { let has = false; try {
+    has = !!localStorage.getItem('zapnoria-vault');
+}
+catch { } return section('PRIVACY / VAULT', t("Private vault"), `<div class="panel vaultpanel"><h2>${I('layers')}${t(" Your credentials, under lock</h2><p>Save private subscriptions and transfer them to another installation using an AES-GCM encrypted vault. The passphrase is never stored. Backups are manual.</p><label for=\"vaultPass\">Passphrase (at least 12 characters)</label><input id=\"vaultPass\" type=\"password\" autocomplete=\"off\" placeholder=\"Your passphrase\"><div class=\"actions\">")}${btn(t("Save vault"), 'vaultSave', 'star', 'primary')}${btn(t("Export encrypted"), 'vaultExport', 'download')}${has ? btn(t("Unlock"), 'vaultUnlock', 'play') : ''}${has ? btn(t("Delete vault"), 'vaultDelete', '', 'danger') : ''}${t("</div><label for=\"vaultFile\">Restore an encrypted vault (JSON file)</label><input id=\"vaultFile\" type=\"file\" accept=\".json\"><p>Warning: losing the passphrase means losing access to the vault. Do not reuse your IPTV password.</p></div>")}`); }
+async function saveVault(exportFile) { if (demoMode)
+    throw Error(t("Exit demo before saving")); const pass = $('#vaultPass').value; const vault = await C.sealVault({ cfg, privateSources: [...privateSources], privateEpg, xtream: [...xtreamSessions], basic: [...basicAuth] }, pass); const txt = JSON.stringify(vault); if (exportFile) {
+    if (native?.shareText) {
+        native.shareText(txt);
+        toast(t("Encrypted vault share requested"));
+        return;
+    }
+    const url = URL.createObjectURL(new Blob([txt], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'zapnoria-vault.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+else {
+    try {
+        localStorage.setItem('zapnoria-vault', txt);
+    }
+    catch {
+        throw Error(t("Vault too large for this device: use Export encrypted"));
+    }
+} render(); toast(exportFile ? t("Encrypted vault exported") : t("Encrypted vault saved")); }
+async function unlockVault() { let txt; try {
+    txt = localStorage.getItem('zapnoria-vault');
+}
+catch { } if (!txt)
+    throw Error(t("No local vault")); await restoreVault(await C.openVault(JSON.parse(txt), $('#vaultPass').value)); }
+async function restoreVault(payload) { if (!payload?.cfg)
+    throw Error(t("Incomplete vault")); const next = C.cleanConfig(payload.cfg), ids = new Set([...next.sources.map(s => s.id), ...next.channels.map(c => c.source)]); if (!confirm(t("Restore this vault and replace the active configuration?")))
+    return; if (demoMode)
+    exitDemo(false); cfg = next; privateSources = ids; privateEpg = !!next.epgUrl; const pairs = (x) => Array.isArray(x) ? x.filter(p => Array.isArray(p) && p.length === 2 && privateSources.has(p[0])) : []; xtreamSessions = new Map(pairs(payload.xtream).filter(p => p[1] && typeof p[1].server === 'string' && typeof p[1].user === 'string' && typeof p[1].password === 'string')); basicAuth = new Map(pairs(payload.basic).filter(p => typeof p[1] === 'string' && /^Basic [A-Za-z0-9+/=]+$/.test(p[1]))); epg = new Map(); persist(); nav('home'); toast(t("Vault unlocked")); }
+</script></body></html>

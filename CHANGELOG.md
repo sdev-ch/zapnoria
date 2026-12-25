@@ -1,0 +1,19 @@
+# Changelog
+
+## 0.1.0 — Aurora, consolidated pre-release candidate
+
+- Retains the previous local Aurora prototype: responsive web/TV/mobile UI, demo, themes, sounds, Xtream live and movies, HTTP Basic playlist import, M3U, XMLTV, private sessions, encrypted vault, favorites, history and channel management.
+- English default, French UI catalog and native Android string resources; runtime language switch.
+- Imported configurations and restored vault sources remain private; credential-like URLs are excluded from plain persistence/export. Native fetch blocks HTTPS downgrade and reports HTTP status; Basic redirects remain rejected.
+- Unified version 0.1.0, Android versionCode 3. Local preview labels 0.1.1 are not public releases.
+- Repository documentation, explicit local acceptance gates, GitHub Pages manual deployment and draft signed release.
+- No verified native APK or live stream validation in this environment. See docs/AUDIT.md.
+
+### Windows distribution consolidation (still 0.1.0, unpublished)
+
+- Dedicated Electron desktop shell using the shared web UI, English/French native menus and keyboard shortcuts.
+- Assisted NSIS offline installer and portable x64 packaging, icon, shortcuts and uninstaller configuration.
+- Bounded native desktop playlist/API import, Basic HTTPS only, same-origin redirects, restricted IPC.
+- Windows CI build and install/launch/uninstall smoke script; draft release assets, hashes and signature report.
+- Static download hub generator, double-click preview and Windows acceptance documentation.
+- No Windows binary or native test result claimed.

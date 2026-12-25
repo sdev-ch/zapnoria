@@ -1,0 +1,619 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+'use strict';
+const t = window.ZI18n.t;
+const C = window.ZCore, $ = s => document.querySelector(s), app = $('#app'), native = window.ZapnoriaNative, desktop = window.ZapnoriaDesktop;
+const icons = { home: '<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/>', tv: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m8 2 4 3 4-3M8 22h8"/>', guide: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M10 10v10M3 15h18"/>', star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/>', search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>', settings: '<circle cx="12" cy="12" r="3"/><path d="m10 2-1 3-3 1-3-1-2 4 2 2v2l-2 2 2 4 3-1 3 1 1 3h4l1-3 3-1 3 1 2-4-2-2v-2l2-2-2-4-3 1-3-1-1-3z"/>', plus: '<path d="M12 5v14M5 12h14"/>', play: '<path d="m8 5 12 7-12 7z" fill="currentColor"/>', layers: '<path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/>', sport: '<circle cx="12" cy="12" r="9"/><path d="m12 7 5 4-2 6H9l-2-6zM12 3v4m9 2-4 2m1 8-3-2m-9 2 3-2M3 9l4 2"/>', film: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4m-4 6h4m10-6h4m-4 6h4"/>', music: '<path d="M9 18V5l12-2v13M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="16" rx="3" ry="2"/>', news: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>', globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>', arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>', download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>' };
+const I = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[n] || icons.tv}</svg>`;
+const e = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const blank = () => ({ version: 1, channels: [], sources: [], favorites: [], recent: [], hidden: [], epgUrl: '' });
+let cfg = blank();
+try {
+    const raw = localStorage.getItem('zapnoria-v1');
+    if (raw)
+        cfg = C.cleanConfig(JSON.parse(raw));
+}
+catch { }
+;
+let privateSources = new Set([...cfg.sources.filter(s => s.type !== 'm3u' || C.hasCredentials(s.url)).map(s => s.id), ...cfg.channels.filter(c => C.hasCredentials(c.url) || C.hasCredentials(c.logo)).map(c => c.source)]), basicAuth = new Map(), xtreamSessions = new Map(), privateEpg = C.hasCredentials(cfg.epgUrl), demoMode = false, realConfig = null, realEpg = null;
+let prefs = { theme: 'aurora', sound: false, layout: 'grid', sort: 'provider' };
+try {
+    prefs = { ...prefs, ...JSON.parse(localStorage.getItem('zapnoria-prefs') || '{}') };
+}
+catch { }
+;
+let audioCtx;
+let page = 'home', query = '', group = '', offset = 0, epg = new Map(), busy = false, playing = [], pi = -1, hls = null, activeBefore = null, toastTimer;
+const makeNavs = () => [['home', t("Home"), 'home'], ['live', t("Live TV"), 'tv'], ['guide', 'Guide TV', 'guide'], ['movies', t("Movies"), 'film'], ['favorites', t("Favorites"), 'star'], ['search', t("Search"), 'search'], ['settings', t("Settings"), 'settings']];
+let navs = makeNavs();
+const palettes = ['#274765', '#493669', '#1e5353', '#5a394a', '#4a4a75', '#325d4a', '#5c4b32'];
+const visible = () => cfg.channels.filter(c => !cfg.hidden.includes(c.id));
+const channel = id => cfg.channels.find(c => c.id === id);
+const groups = () => [...new Set(visible().map(c => c.group))].sort((a, b) => a.localeCompare(b, ZI18n.language()));
+function publicConfig() { const keep = cfg.channels.filter(c => !privateSources.has(c.source)); return C.cleanConfig({ ...cfg, channels: keep, sources: cfg.sources.filter(s => !privateSources.has(s.id)), epgUrl: privateEpg ? '' : cfg.epgUrl }); }
+function persist() { if (demoMode)
+    return true; try {
+    localStorage.setItem('zapnoria-v1', JSON.stringify(publicConfig()));
+    return true;
+}
+catch {
+    toast(t("Local storage is full or unavailable. Export your configuration."));
+    return false;
+} }
+function toast(s) { const t = $('#toast'); t.textContent = s; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 4200); }
+function nav(p, g = '') { chime('nav'); page = p; group = g; query = ''; offset = 0; render(); window.scrollTo(0, 0); requestAnimationFrame(() => { if (p === 'search')
+    $('#searchInput')?.focus();
+else
+    $('.main [data-autofocus]')?.focus({ preventScroll: true }); }); }
+const btn = (txt, action, icon = '', cls = 'secondary', extra = '') => `<button class="${cls}" data-action="${action}" ${extra}>${icon ? I(icon) : ''}${e(txt)}</button>`;
+function head(k, title, subtitle) { return `<header class="pagehead"><small>${e(k)}</small><h1>${e(title)}</h1><p>${e(subtitle)}</p></header>`; }
+function section(k, t, body, link = '') { return `<section class="section"><div class="sectionhead"><div><small>${e(k)}</small><h2>${e(t)}</h2></div>${link}</div>${body}</section>`; }
+function empty(msg, cta = true) { return `<div class="empty">${e(msg)}${cta ? '<br>' + btn(t("Configure my sources"), 'settings', 'plus', 'primary') : ''}</div>`; }
+function time(n) { return Number.isFinite(n) ? new Date(n).toLocaleTimeString(ZI18n.language() === 'fr' ? 'fr-CH' : 'en-GB', { hour: '2-digit', minute: '2-digit' }) : '—'; }
+function program(c) { return C.current(epg.get(c.tvgId) || epg.get(c.name)); }
+function tile(c, i) { const p = program(c), initials = c.name.split(/\s+/).slice(0, 2).map(x => x[0] || '').join('').toUpperCase(); return `<div class="tilewrap"><button class="tile" data-action="play" data-id="${e(c.id)}" style="--tilecolor:${palettes[i % palettes.length]}${t("\" aria-label=\"Watch ")}${e(c.name)}"><span class="tile-index">${String(i + 1).padStart(2, '0')}</span><span class="tilelogo">${c.logo ? `<img src="${e(c.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : e(initials)}</span><span class="tiletitle">${e(c.name)}</span><span class="tilemeta">${e(p ? p.title : c.group)}</span>${p ? `<span class="tileprogress"><i style="width:${Math.max(0, Math.min(100, (Date.now() - p.start) / (p.stop - p.start) * 100))}%"></i></span>` : ''}</button><button class="favbtn ${cfg.favorites.includes(c.id) ? 'on' : ''}" data-action="favorite" data-id="${e(c.id)}" aria-label="${cfg.favorites.includes(c.id) ? t("Remove from") : t("Add to")}${t(" favorites: ")}${e(c.name)}" aria-pressed="${cfg.favorites.includes(c.id)}">${I('star')}</button></div>`; }
+function shelf(cs) { return cs.length ? `<div class="shelf ${prefs.layout === 'list' ? 'listview' : ''}">${cs.map(tile).join('')}</div>` : empty(t("No channels available."), false); }
+function catIcon(g) { return /sport/i.test(g) ? 'sport' : /film|cin[eé]|movie/i.test(g) ? 'film' : /music/i.test(g) ? 'music' : /info|news/i.test(g) ? 'news' : 'layers'; }
+function home() { const cs = visible(), recent = cfg.recent.map(channel).filter(c => c && !cfg.hidden.includes(c.id)), fav = cs.filter(c => cfg.favorites.includes(c.id)), gs = groups(); return `<div class="hero"><div class="heroart" aria-hidden="true"><div class="orbit"></div><div class="orbit two"></div><div class="orbit three"></div><div class="prism"><div class="prism-inner"></div><div class="prism-mark">Z</div></div><div class="art-caption">ZAPNORIA / AURORA ENGINE<span>01 — INFINITE VISION</span></div></div><div class="herocontent"><span class="pill"><span class="dot"></span> ${demoMode ? t("INTERACTIVE PREVIEW · FICTIONAL") : cs.length ? t("YOUR TV UNIVERSE") : t("YOUR TV, YOUR RULES")}</span><h1>${cs.length ? t("The world is<br><em>live.</em>") : t("Television.<br><em>Reimagined.</em>")}</h1><p>${cs.length ? `${cs.length}${t(" channels in your universe. Find your favorites, explore the guide and keep watching.")}` : t("Your channels, movies and programs. An immersive, free and ad-free experience.")}</p><div class="actions">${cs.length ? btn(t("Watch now"), 'play', 'play', 'primary', `data-id="${e((recent[0] || cs[0]).id)}" data-autofocus`) : btn(t("Add my playlist"), 'settings', 'plus', 'primary', 'data-autofocus')}${btn(cs.length ? 'Guide TV' : t("Launch demo"), cs.length ? 'guide' : 'demo', 'guide')}${t("</div></div><div class=\"hero-spec\"><span>01 / AURORA</span><span>TV · CINEMA · LIVE</span></div></div>")}${section(t("YOUR PICKS"), recent.length ? t("Resume live TV") : fav.length ? t("Your selection") : t("Ready to watch"), cs.length ? shelf([...new Map([...recent, ...fav, ...cs].map(c => [c.id, c])).values()].slice(0, 6)) : empty(t("Your library is waiting for its first channels. Import an authorized M3U playlist.")), cs.length ? btn(t("View all"), 'live', 'arrow', 'linkbtn') : '')}${section(t('EXPLORE'), t("TV worlds"), gs.length ? `<div class="shelf">${gs.slice(0, 12).map((g, i) => `<button class="tile category" data-action="group" data-group="${e(g)}" style="--tilecolor:${palettes[i % 7]}">${I(catIcon(g))}<strong>${e(g)}</strong><span>${cs.filter(c => c.group === g).length}${t(" channels</span></button>")}`).join('')}</div>` : `<div class="shelf demo">${[[t("Sports"), 'sport'], [t("Cinema"), 'film'], [t("News"), 'news'], [t("Music"), 'music']].map(([g, i]) => `<button class="tile category" data-action="settings">${I(i)}<strong>${g}${t("</strong><span>Example category</span></button>")}`).join('')}</div>`)}${t("<p class=\"footnote\">ZAPNORIA · OPEN SOURCE · No streams provided · No account required</p>")}`; }
+function filtered() { let cs = visible(); if (page === 'movies')
+    cs = cs.filter(c => c.media === 'movie'); if (page === 'live')
+    cs = cs.filter(c => c.media !== 'movie'); if (page === 'favorites')
+    cs = cs.filter(c => cfg.favorites.includes(c.id)); if (group)
+    cs = cs.filter(c => c.group === group); if (query) {
+    const q = query.toLocaleLowerCase();
+    cs = cs.filter(c => (c.name + ' ' + c.group).toLocaleLowerCase().includes(q));
+} if (prefs.sort === 'az')
+    cs = [...cs].sort((a, b) => a.name.localeCompare(b.name, ZI18n.language())); return cs; }
+function results() { const cs = filtered(), n = 48; offset = Math.min(offset, Math.max(0, Math.floor((cs.length - 1) / n) * n)); return `<div id="results">${shelf(cs.slice(offset, offset + n))}${cs.length > n ? `<div class="pagination"><button class="secondary" data-action="pagePrev" ${offset === 0 ? 'disabled' : ''}>‹</button>${offset + 1}–${Math.min(offset + n, cs.length)} / ${cs.length}<button class="secondary" data-action="pageNext" ${offset + n >= cs.length ? 'disabled' : ''}>›</button></div>` : ''}</div>`; }
+function library() { const names = { live: [t("LIVE NOW"), t("All channels"), t("Explore your library by category.")], movies: [t("YOUR CINEMA"), t("Movies"), t("Movies available in your subscription.")], favorites: [t("YOUR COLLECTION"), t("Favorites"), t("Your favorite channels, just a remote click away.")], search: [t("DISCOVER"), t("Search"), t("Search for a channel or category.")] }; return head(...names[page]) + `<div class="searchbox">${I('search')}${t("<input id=\"searchInput\" aria-label=\"Search channels\" placeholder=\"Search channels…\" value=\"")}${e(query)}" autocomplete="off"></div>` + `<div class="filters"><button class="chip ${!group ? 'on' : ''}${t("\" data-action=\"filter\" data-group=\"\">All</button>")}${groups().map(g => `<button class="chip ${group === g ? 'on' : ''}" data-action="filter" data-group="${e(g)}">${e(g)}</button>`).join('')}</div>` + `<div class="viewtools">${btn(prefs.layout === 'grid' ? t("List view") : t("Grid view"), 'layout', 'layers')}${btn(prefs.sort === 'az' ? t("Provider order") : t("Sort A–Z"), 'sort', 'arrow')}</div>` + results(); }
+function guide() { const cs = visible().filter(c => c.media !== 'movie'); return head(t("PROGRAMS"), 'Guide TV', t("Current and upcoming programs from your XMLTV source.")) + (!epg.size ? empty(t("No XMLTV guide loaded. Configure a program source.")) : btn(t("Refresh guide"), 'epgRefresh', 'guide')) + (cs.length ? `${t("<div class=\"section guide\"><div class=\"guide-row header\"><div>CHANNEL</div><div>NOW</div><div>UP NEXT</div></div>")}${cs.slice(offset, offset + 80).map(c => { const ps = epg.get(c.tvgId) || epg.get(c.name) || [], now = Date.now(), p = C.current(ps, now), next = ps.find(x => x.start > now); const cell = (x, cls) => `<div class="${cls}">${x ? `<small>${time(x.start)} — ${time(x.stop)}</small><strong>${e(x.title)}</strong>${cls === 'current' ? `<div class="progress"><i style="width:${Math.max(0, Math.min(100, (now - x.start) / (x.stop - x.start) * 100))}%"></i></div>` : ''}` : t("<small>Not available</small>")}</div>`; return `<div class="guide-row"><button data-action="play" data-id="${e(c.id)}">${e(c.name)}</button>${cell(p, 'current')}${cell(next, '')}</div>`; }).join('')}</div>${cs.length > 80 ? `<div class="pagination"><button class="secondary" data-action="guidePrev" ${offset === 0 ? 'disabled' : ''}>‹</button>${offset + 1}–${Math.min(offset + 80, cs.length)} / ${cs.length}<button class="secondary" data-action="guideNext" ${offset + 80 >= cs.length ? 'disabled' : ''}>›</button></div>` : ''}` : ''); }
+function settings() { return head(t("CONTROL CENTER"), t("Your TV universe"), t("Import, customize and transfer configurations without an account.")) + `<div class="stats"><div class="stat"><b>${cfg.channels.length}${t("</b><small>Channels</small></div><div class=\"stat\"><b>")}${cfg.sources.length}</b><small>Sources</small></div><div class="stat"><b>${groups().length}${t("</b><small>Worlds</small></div><div class=\"stat\"><b>")}${cfg.favorites.length}${t("</b><small>Favorites</small></div></div><section class=\"section settingsgrid\">")}${authPanel()}<div class="panel"><h2>${I('plus')}${t(" New source</h2><p>Your provider’s HTTP(S) URL or a local M3U file. Links stay on this device.</p><form id=\"sourceForm\"><label for=\"sourceName\">Name</label><input id=\"sourceName\" placeholder=\"My television\" maxlength=\"80\"><label for=\"sourceUrl\">URL M3U / M3U8</label><input id=\"sourceUrl\" type=\"password\" autocomplete=\"off\" placeholder=\"https://…\" required><label class=\"checkline\"><input type=\"checkbox\" id=\"sourceRemember\"> Remember URLs on this device (unencrypted)</label><div class=\"actions\"><button class=\"primary\" type=\"submit\">Import playlist</button></div></form><label for=\"m3uFile\">Or M3U / M3U8 file</label><input type=\"file\" id=\"m3uFile\" accept=\".m3u,.m3u8,.txt\"><label for=\"m3uText\">Or paste M3U content</label><textarea id=\"m3uText\" placeholder=\"#EXTM3U\"></textarea>")}${btn(t("Import text"), 'pasteM3u')}</div><div class="panel"><h2>${I('guide')}${t(" XMLTV programs</h2><p>Match by tvg-id, with channel name fallback. No program data is invented.</p><form id=\"epgForm\"><label for=\"epgUrl\">XMLTV URL (uncompressed XML)</label><input id=\"epgUrl\" type=\"password\" autocomplete=\"off\" value=\"")}${e(cfg.epgUrl)}${t("\" placeholder=\"https://…\" required><div class=\"actions\"><button class=\"primary\" type=\"submit\">Load guide</button></div></form><label for=\"epgFile\">Or XML file</label><input type=\"file\" id=\"epgFile\" accept=\".xml\"><p>")}${epg.size ? epg.size + t(" program identifiers loaded") : t("No guide loaded in memory")}${t("</p><hr style=\"border:0;border-top:1px solid var(--line);margin:22px 0\"><h2>Transfer to TV</h2><p>Export JSON, then import it on Android. This file may contain IPTV credentials: never publish it on GitHub.</p><div class=\"actions\">")}${btn(t("Export JSON"), 'export', 'download')}${btn(t("Copy JSON"), 'copy')}${t("</div><label for=\"configFile\">Import JSON configuration</label><input type=\"file\" id=\"configFile\" accept=\".json\"><label for=\"configText\">Or paste JSON configuration</label><textarea id=\"configText\" placeholder=\"{…}\"></textarea>")}${btn(t("Restore"), 'restore')}${t("<form id=\"configUrlForm\"><label for=\"configUrl\">Or trusted JSON URL (optional)</label><input id=\"configUrl\" type=\"url\" placeholder=\"https://…\" required><div class=\"actions\"><button class=\"secondary\" type=\"submit\">Import from URL</button></div></form></div></section>")}${languagePanel()}${appearancePanel()}${vaultPanel()}${section(t("LIBRARY"), t("My sources"), `<div class="panel">${cfg.sources.length ? cfg.sources.map(s => `<div class="source-row"><div><strong>${e(s.name)}</strong><small>${cfg.channels.filter(c => c.source === s.id).length}${t(" channels · ")}${privateSources.has(s.id) ? t("Private session") : s.type === 'xtream' ? 'Xtream' : s.url ? t("Remote URL") : t("Local import")}</small></div><div class="actions">${(s.url || xtreamSessions.has(s.id) || basicAuth.has(s.id)) ? btn(t("Refresh"), 'refreshSource', '', 'secondary', `data-id="${e(s.id)}"`) : ''}${btn(t("Delete"), 'removeSource', '', 'danger', `data-id="${e(s.id)}"`)}</div></div>`).join('') : t("<p>No sources configured.</p>")}</div>`)}${section(t("CUSTOMIZATION"), t("Manage channels"), `${t("<div class=\"panel\"><label for=\"manageSearch\">Filter by name</label><input id=\"manageSearch\" placeholder=\"Search…\"><div id=\"manageResults\">")}${manageRows('')}</div></div>`)}${t("<p class=\"footnote\">Private sources remain in memory for the session and are excluded from plain exports. Remembered sources are not encrypted. Web: HTTPS and CORS depend on the provider. Android: native network playback, formats depend on device codecs.</p>")}`; }
+function manageRows(q) { const rows = cfg.channels.filter(c => c.name.toLowerCase().includes(q.toLowerCase())).slice(0, 60); return rows.length ? rows.map(c => `<div class="source-row"><div><strong>${e(c.name)}</strong><small>${e(c.group)}${cfg.hidden.includes(c.id) ? t(" · HIDDEN") : ''}</small></div><div class="actions">${btn(t("Edit"), 'edit', '', 'secondary', `data-id="${e(c.id)}"`)}${btn(cfg.hidden.includes(c.id) ? t("Show") : t("Hide"), 'hide', '', 'secondary', `data-id="${e(c.id)}"`)}</div></div>`).join('') : t("<p>No channels.</p>"); }
+function clock() { const el = $('#clock'); if (el)
+    el.textContent = time(Date.now()); }
+setInterval(clock, 10000);
+function render() { document.documentElement.lang = ZI18n.language(); ZI18n.applyStatic(); native?.setLanguage?.(ZI18n.language()); desktop?.setLanguage?.(ZI18n.language()); document.documentElement.dataset.theme = ['aurora', 'violet', 'oled', 'amber'].includes(prefs.theme) ? prefs.theme : 'aurora'; app.innerHTML = `${t("<div class=\"shell\"><nav class=\"rail\" aria-label=\"Main navigation\"><svg class=\"brand\" viewBox=\"0 0 128 128\" role=\"img\" aria-label=\"Zapnoria\"><rect width=\"128\" height=\"128\" rx=\"30\" fill=\"#101a2e\"/><path d=\"M30 31h68L32 97h67\" stroke=\"currentColor\" stroke-width=\"16\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>")}${navs.map(([p, t, i]) => `<button class="navbtn ${page === p ? 'active' : ''}" data-action="${p}" ${page === p ? 'aria-current="page"' : ''}>${I(i)}${t}</button>`).join('')}</nav><main class="main"><header class="topbar"><div class="wordmark">ZAP<span>NORIA</span></div><span class="version">0.1.0</span><div class="spacer"></div><span class="status"><span class="dot"></span>${native ? 'ANDROID' : desktop ? 'WINDOWS' : t("WEB MODE")}</span><span class="clock" id="clock"></span>${btn(ZI18n.language() === 'fr' ? 'EN' : 'FR', 'language', '', 'secondary', `data-lang="${ZI18n.language() === 'fr' ? 'en' : 'fr'}" aria-label="${ZI18n.language() === 'fr' ? 'English' : 'Français'}"`)}${btn(prefs.sound ? t("Sound on") : t("Sound off"), 'sound', 'music', 'soundbtn')}${demoMode ? btn(t("Exit demo"), 'exitDemo', '', 'secondary') : ''}${t("<button class=\"iconbtn\" aria-label=\"Settings\" data-action=\"settings\">")}${I('settings')}</button></header>${page === 'home' ? home() : page === 'settings' ? settings() : page === 'guide' ? guide() : library()}</main></div>`; clock(); }
+let req = 0;
+const pending = new Map();
+window.zapNativeResult = (id, ok, text) => { const p = pending.get(String(id)); if (p) {
+    pending.delete(String(id));
+    clearTimeout(p.timer);
+    ok ? p.resolve(text) : p.reject(Error(text));
+} };
+async function fetchText(url, authorization = '') { const u = C.allowed(url, undefined, ['http:', 'https:']); if (!u)
+    throw Error(t("Invalid HTTP(S) URL")); if (desktop?.fetchText) {
+        const result = await desktop.fetchText(u, authorization);
+        if (!result?.ok) throw Error(t(result?.error || "Connection failed"));
+        return result.text;
+    } if (native?.fetchText)
+    return new Promise((resolve, reject) => { const id = String(++req), timer = setTimeout(() => { pending.delete(id); reject(Error(t("Network timeout"))); }, 45000); pending.set(id, { resolve, reject, timer }); if (authorization) {
+        if (native.fetchTextAuth)
+            native.fetchTextAuth(id, u, authorization);
+        else {
+            pending.delete(id);
+            clearTimeout(timer);
+            reject(Error(t("Android version does not support Basic authentication")));
+        }
+    }
+    else
+        native.fetchText(id, u); }); if (location.protocol === 'https:' && u.startsWith('http:'))
+    throw Error(t("HTTP blocked on HTTPS. Use Android or an HTTPS source.")); const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 30000); try {
+    const r = await fetch(u, { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer', ...(authorization ? { headers: { Authorization: authorization }, redirect: 'error' } : {}) });
+    if (!r.ok)
+        throw Error('HTTP ' + r.status);
+    const reader = r.body?.getReader();
+    if (!reader)
+        return await r.text();
+    const dec = new TextDecoder();
+    let str = '', total = 0;
+    while (true) {
+        const { done, value } = await reader.read();
+        if (done)
+            break;
+        total += value.byteLength;
+        if (total > 15 * 1024 * 1024) {
+            await reader.cancel();
+            throw Error(t("File exceeds 15 MB"));
+        }
+        str += dec.decode(value, { stream: true });
+    }
+    return str + dec.decode();
+}
+finally {
+    clearTimeout(timeout);
+} }
+async function task(fn) { if (busy) {
+    toast(t("An operation is already in progress"));
+    return;
+} busy = true; app.setAttribute('aria-busy', 'true'); try {
+    await fn();
+}
+catch (err) {
+    toast((err instanceof TypeError ? t("Connection failed") : err?.name === 'AbortError' ? t("Network timeout") : err?.message || t("Error")) + (!native && !desktop && err instanceof TypeError ? t(" — Check CORS and HTTPS.") : ''));
+}
+finally {
+    busy = false;
+    app.removeAttribute('aria-busy');
+} }
+function addM3u(text, name, url = '', existing = '', remember = false, type = 'm3u') { if (demoMode)
+    exitDemo(false); const id = existing || C.hash((url || name) + '|' + (url ? 'remote' : Date.now())), cs = C.parseM3U(text, url, id); if (!cs.length)
+    throw Error(t("No valid channel URL found")); const old = new Map(cfg.channels.filter(c => c.source === id).map(c => [c.id, c])); if (existing) {
+    for (const c of cs) {
+        const previous = old.get(c.id);
+        if (previous) {
+            c.name = previous.name;
+            c.group = previous.group;
+        }
+    }
+} if (!remember || C.hasCredentials(url) || cs.some(c => C.hasCredentials(c.url) || C.hasCredentials(c.logo)))
+    privateSources.add(id);
+else
+    privateSources.delete(id); cfg.channels = [...cfg.channels.filter(c => c.source !== id), ...cs].slice(0, 20000); cfg.sources = [...cfg.sources.filter(s => s.id !== id), { id, name: name || t("My playlist"), url, type }]; cfg = C.cleanConfig(cfg); persist(); render(); toast(cs.length + t(" channels imported")); }
+function parseEpg(text) { const doc = new DOMParser().parseFromString(text, 'application/xml'); if (doc.querySelector('parsererror') || doc.documentElement.tagName !== 'tv')
+    throw Error(t("Invalid XMLTV")); const next = new Map(); for (const n of Array.from(doc.querySelectorAll('programme')).slice(0, 150000)) {
+    const id = n.getAttribute('channel'), start = C.xmlTime(n.getAttribute('start')), stop = C.xmlTime(n.getAttribute('stop'));
+    if (!id || !Number.isFinite(start) || !Number.isFinite(stop) || stop <= start)
+        continue;
+    const p = { start, stop, title: n.querySelector('title')?.textContent || t("Untitled") };
+    if (!next.has(id))
+        next.set(id, []);
+    next.get(id).push(p);
+} for (const v of next.values())
+    v.sort((a, b) => a.start - b.start); for (const n of doc.querySelectorAll('channel')) {
+    const arr = next.get(n.getAttribute('id'));
+    if (arr)
+        for (const display of n.querySelectorAll('display-name'))
+            if (!next.has(display.textContent))
+                next.set(display.textContent, arr);
+} epg = next; render(); toast(t("TV guide loaded")); }
+function restore(text) { if (demoMode)
+    exitDemo(false); const c = C.cleanConfig(JSON.parse(text)); if (cfg.channels.length && !confirm(t("Replace the local configuration? Imported sources remain private until saved in the encrypted vault.")))
+    return; cfg = c; privateSources = new Set([...c.sources.map(s => s.id), ...c.channels.map(c => c.source)]); xtreamSessions.clear(); basicAuth.clear(); privateEpg = !!c.epgUrl; epg = new Map(); persist(); nav('home'); toast(t("Configuration restored")); }
+function download() { if (demoMode) {
+    toast(t("Exit the demo before exporting."));
+    return;
+} if (!confirm(t("Export remembered sources? URLs may contain passwords. Private sources are excluded.")))
+    return; const txt = JSON.stringify(publicConfig(), null, 2); if (native?.shareText) {
+    native.shareText(txt);
+    return;
+} const u = URL.createObjectURL(new Blob([txt], { type: 'application/json' })), a = document.createElement('a'); a.href = u; a.download = 'zapnoria-config.json'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
+function saveRecent(c) { cfg.recent = [c.id, ...cfg.recent.filter(id => id !== c.id)].slice(0, 24); persist(); }
+const video = $('#video'), dialog = $('#player');
+function stop() { if (hls) {
+    hls.destroy();
+    hls = null;
+} video.pause(); video.removeAttribute('src'); video.load(); }
+function startPlayer(id) { const c = channel(id); if (!c)
+    return; chime('play'); const pool = ['live', 'movies', 'favorites', 'search'].includes(page) ? filtered() : visible(); playing = pool.some(x => x.id === id) ? pool : [c, ...pool]; pi = playing.findIndex(x => x.id === id); saveRecent(c); if (native?.play && !demoMode) {
+    native.play(JSON.stringify(playing.map(x => ({ name: x.name, url: x.url, kind: x.kind }))), pi);
+    return;
+} activeBefore = document.activeElement; if (!dialog.open)
+    dialog.showModal(); tune(); }
+function tune() { const c = playing[pi]; if (!c)
+    return; stop(); saveRecent(c); $('#playingName').textContent = c.name; const status = $('#playerStatus'); $('#demoScreen').hidden = !demoMode; video.hidden = demoMode; $('#playerInfo').textContent = c.group + ' · ' + (pi + 1) + ' / ' + playing.length; $('#playerProgram').textContent = program(c)?.title || t("No program information"); if (demoMode) {
+    $('#demoName').textContent = c.name;
+    status.textContent = t("Fictional preview · no stream");
+    return;
+} status.textContent = t("Connecting to stream…"); if (!/^https?:/.test(c.url) || c.kind === 'dash') {
+    status.textContent = t("This format requires the Android player.");
+    return;
+} if (location.protocol === 'https:' && c.url.startsWith('http:')) {
+    status.textContent = t("HTTP blocked on this HTTPS portal. Use Android.");
+    return;
+} const isHls = c.kind === 'hls' || /\.m3u8(?:$|[?#])/i.test(c.url); if (isHls && !video.canPlayType('application/vnd.apple.mpegurl') && !window.Hls?.isSupported()) {
+    status.textContent = t("HLS unavailable: install hls.js (npm run vendor) or use Android.");
+    return;
+} if (isHls && !video.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) {
+    hls = new Hls({ enableWorker: true, backBufferLength: 30 });
+    hls.loadSource(c.url);
+    hls.attachMedia(video);
+    hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => { status.textContent = t("Press Play."); }));
+    hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal)
+        status.textContent = t("HLS stream unavailable: network, CORS or format."); });
+}
+else {
+    video.src = c.url;
+    video.play().catch(() => { status.textContent = t("Press Play or check the stream format."); });
+} }
+function zap(step) { if (!playing.length)
+    return; chime('nav'); pi = (pi + step + playing.length) % playing.length; tune(); }
+video.addEventListener('playing', () => $('#playerStatus').textContent = t("Playing"));
+video.addEventListener('error', () => $('#playerStatus').textContent = t("Stream unavailable or format incompatible with this browser."));
+video.addEventListener('waiting', () => $('#playerStatus').textContent = t("Buffering…"));
+$('#retry').onclick = () => tune();
+$('#mute').onclick = () => { video.muted = !video.muted; $('#mute').textContent = video.muted ? t("Unmute") : t("Mute"); };
+$('#closePlayer').onclick = () => dialog.close();
+$('#next').onclick = () => zap(1);
+$('#prev').onclick = () => zap(-1);
+$('#full').onclick = () => { if (document.fullscreenElement)
+    document.exitFullscreen?.();
+else
+    dialog.requestFullscreen?.(); };
+dialog.addEventListener('close', () => { stop(); render(); if (activeBefore?.dataset.id)
+    Array.from(app.querySelectorAll('[data-action=play]')).find(x => x.dataset.id === activeBefore.dataset.id)?.focus(); });
+function edit(id) { const c = channel(id); if (!c)
+    return; const d = $('#editDialog'); d.innerHTML = `${t("<h2>Edit channel</h2><form id=\"editForm\"><label for=\"editName\">Name</label><input id=\"editName\" required maxlength=\"250\" value=\"")}${e(c.name)}${t("\"><label for=\"editGroup\">Category</label><input id=\"editGroup\" required maxlength=\"250\" value=\"")}${e(c.group)}${t("\"><div class=\"actions\"><button class=\"primary\" type=\"submit\">Save</button><button type=\"button\" class=\"secondary\" id=\"cancelEdit\">Cancel</button></div></form>")}`; d.showModal(); $('#cancelEdit').onclick = () => d.close(); $('#editForm').onsubmit = ev => { ev.preventDefault(); c.name = $('#editName').value.trim() || c.name; c.group = $('#editGroup').value.trim() || c.group; persist(); d.close(); render(); toast(t("Channel updated")); }; }
+app.addEventListener('click', ev => { const b = ev.target.closest('[data-action]'); if (!b)
+    return; const a = b.dataset.action, id = b.dataset.id, g = b.dataset.group; if (a !== 'sound')
+    chime('tap'); if (navs.some(x => x[0] === a))
+    return nav(a); switch (a) {
+    case 'language':
+        ZI18n.setLanguage(b.dataset.lang);
+        navs = makeNavs();
+        if (demoMode) {
+            const previousPage = page, previousFavorites = [...cfg.favorites], previousRecent = [...cfg.recent];
+            exitDemo(false);
+            startDemo();
+            cfg.favorites = previousFavorites;
+            cfg.recent = previousRecent;
+            nav(previousPage);
+        }
+        else
+            render();
+        $('#app [data-action=language][data-lang="' + ZI18n.language() + '"]')?.focus();
+        break;
+    case 'vaultSave':
+        task(() => saveVault(false));
+        break;
+    case 'vaultExport':
+        task(() => saveVault(true));
+        break;
+    case 'vaultUnlock':
+        task(() => unlockVault());
+        break;
+    case 'vaultDelete':
+        if (confirm(t("Delete the encrypted vault stored on this device?"))) {
+            try {
+                localStorage.removeItem('zapnoria-vault');
+            }
+            catch { }
+            render();
+            toast(t("Vault deleted"));
+        }
+        break;
+    case 'sound':
+        prefs.sound = !prefs.sound;
+        savePrefs();
+        if (prefs.sound)
+            chime('play');
+        render();
+        break;
+    case 'theme':
+        prefs.theme = b.dataset.theme;
+        savePrefs();
+        render();
+        break;
+    case 'layout':
+        prefs.layout = prefs.layout === 'grid' ? 'list' : 'grid';
+        savePrefs();
+        render();
+        break;
+    case 'sort':
+        prefs.sort = prefs.sort === 'az' ? 'provider' : 'az';
+        savePrefs();
+        render();
+        break;
+    case 'demo':
+        startDemo();
+        break;
+    case 'exitDemo':
+        exitDemo();
+        break;
+    case 'group': return nav('live', g);
+    case 'filter':
+        group = g;
+        offset = 0;
+        render();
+        Array.from(app.querySelectorAll('[data-action=filter]')).find(x => x.dataset.group === g)?.focus();
+        break;
+    case 'play':
+        startPlayer(id);
+        break;
+    case 'favorite':
+        cfg.favorites = cfg.favorites.includes(id) ? cfg.favorites.filter(x => x !== id) : [...cfg.favorites, id];
+        persist();
+        render();
+        Array.from(app.querySelectorAll('[data-action=favorite]')).find(x => x.dataset.id === id)?.focus();
+        break;
+    case 'pageNext':
+        offset += 48;
+        render();
+        break;
+    case 'pagePrev':
+        offset -= 48;
+        render();
+        break;
+    case 'guideNext':
+        offset += 80;
+        render();
+        break;
+    case 'guidePrev':
+        offset = Math.max(0, offset - 80);
+        render();
+        break;
+    case 'pasteM3u':
+        task(() => addM3u($('#m3uText').value, t("Pasted playlist"), '', '', $('#sourceRemember')?.checked || false));
+        break;
+    case 'refreshSource': {
+        if (demoMode)
+            break;
+        const s = cfg.sources.find(x => x.id === id);
+        if (s)
+            task(async () => { if (xtreamSessions.has(id))
+                return connectXtream(xtreamSessions.get(id), id); const auth = basicAuth.get(id); if (s.type === 'basic' && !auth)
+                throw Error(t("Reconnect this Basic source.")); return addM3u(await fetchText(s.url, auth || ''), s.name, s.url, id, !privateSources.has(id), s.type); });
+        break;
+    }
+    case 'removeSource':
+        if (demoMode) {
+            toast(t("Exit the demo to manage sources"));
+            break;
+        }
+        if (confirm(t("Delete this source and its channels?"))) {
+            privateSources.delete(id);
+            xtreamSessions.delete(id);
+            basicAuth.delete(id);
+            cfg.sources = cfg.sources.filter(s => s.id !== id);
+            cfg.channels = cfg.channels.filter(c => c.source !== id);
+            cfg = C.cleanConfig(cfg);
+            persist();
+            render();
+        }
+        break;
+    case 'epgRefresh':
+        if (demoMode) {
+            toast(t("Fictional demonstration programs"));
+            break;
+        }
+        if (cfg.epgUrl)
+            task(async () => parseEpg(await fetchText(cfg.epgUrl)));
+        else
+            nav('settings');
+        break;
+    case 'export':
+        download();
+        break;
+    case 'copy': {
+        if (demoMode || !confirm(t("Copy remembered sources, potentially including credentials?")))
+            break;
+        const txt = JSON.stringify(publicConfig());
+        if (native?.copyText) {
+            native.copyText(txt);
+            toast(t("Configuration copied"));
+        }
+        else if (navigator.clipboard)
+            navigator.clipboard.writeText(txt).then(() => toast(t("Configuration copied"))).catch(() => toast(t("Copy denied. Use Export JSON.")));
+        else
+            toast(t("Clipboard unavailable. Use Export JSON."));
+        break;
+    }
+    case 'restore':
+        task(() => restore($('#configText').value));
+        break;
+    case 'edit':
+        edit(id);
+        break;
+    case 'hide':
+        cfg.hidden = cfg.hidden.includes(id) ? cfg.hidden.filter(x => x !== id) : [...cfg.hidden, id];
+        persist();
+        render();
+        break;
+} });
+app.addEventListener('submit', ev => { ev.preventDefault(); if (ev.target.id === 'sourceForm') {
+    const name = $('#sourceName').value, url = $('#sourceUrl').value, remember = $('#sourceRemember').checked;
+    task(async () => { checkTransport(url); addM3u(await fetchText(url), name, url, '', remember); });
+} if (ev.target.id === 'xtreamForm') {
+    const info = { server: $('#xcServer').value.trim(), user: $('#xcUser').value, password: $('#xcPass').value, output: $('#xcOutput').value, name: $('#xcName').value.trim() || t("IPTV subscription"), movies: $('#xcMovies').checked };
+    task(() => connectXtream(info));
+} if (ev.target.id === 'basicForm') {
+    const url = $('#basicUrl').value, user = $('#basicUser').value, pw = $('#basicPass').value;
+    task(async () => { checkTransport(url); if (user.includes(':'))
+        throw Error(t("Invalid Basic username")); const auth = 'Basic ' + btoa(String.fromCharCode(...new TextEncoder().encode(user + ':' + pw))); const text = await fetchText(url, auth); const id = C.hash(url + '|basic|' + user); addM3u(text, t("HTTP Basic source"), url, id, false, 'basic'); basicAuth.set(id, auth); });
+} if (ev.target.id === 'epgForm') {
+    if (demoMode)
+        exitDemo(false);
+    const url = $('#epgUrl').value;
+    task(async () => { parseEpg(await fetchText(url)); cfg.epgUrl = C.allowed(url, undefined, ['http:', 'https:']); privateEpg = true; persist(); render(); });
+} if (ev.target.id === 'configUrlForm') {
+    const url = $('#configUrl').value;
+    task(async () => restore(await fetchText(url)));
+} });
+app.addEventListener('input', ev => { if (ev.target.id === 'searchInput') {
+    query = ev.target.value;
+    offset = 0;
+    $('#results').outerHTML = results();
+} if (ev.target.id === 'manageSearch')
+    $('#manageResults').innerHTML = manageRows(ev.target.value); });
+app.addEventListener('change', ev => { const f = ev.target.files?.[0]; if (!f)
+    return; task(async () => { if (f.size > (ev.target.id === 'vaultFile' ? 22 : 15) * 1024 * 1024)
+    throw Error(t("File exceeds 15 MB")); const txt = await f.text(); if (ev.target.id === 'm3uFile')
+    addM3u(txt, f.name, '', '', $('#sourceRemember')?.checked || false); if (ev.target.id === 'epgFile') {
+    if (demoMode)
+        exitDemo(false);
+    parseEpg(txt);
+} ; if (ev.target.id === 'configFile')
+    restore(txt); if (ev.target.id === 'vaultFile') {
+    const pass = $('#vaultPass').value;
+    await restoreVault(await C.openVault(JSON.parse(txt), pass));
+} }); });
+// Spatial focus for TV remotes, gamepads exposed as keyboard, and keyboards.
+function moveFocus(key) { const root = dialog.open ? dialog : $('#editDialog').open ? $('#editDialog') : app; const els = Array.from(root.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea,select,a[href]')).filter(x => x.getClientRects().length); const cur = document.activeElement; if (!els.includes(cur)) {
+    els[0]?.focus();
+    return;
+} const r = cur.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let best, score = Infinity; for (const x of els) {
+    if (x === cur)
+        continue;
+    const b = x.getBoundingClientRect(), dx = b.left + b.width / 2 - cx, dy = b.top + b.height / 2 - cy;
+    const main = key === 'ArrowLeft' ? -dx : key === 'ArrowRight' ? dx : key === 'ArrowUp' ? -dy : dy, side = Math.abs(key === 'ArrowLeft' || key === 'ArrowRight' ? dy : dx);
+    if (main <= 5)
+        continue;
+    const s = main + side * 3 + side * side / (main + 1);
+    if (s < score) {
+        score = s;
+        best = x;
+    }
+} if (best) {
+    best.focus({ preventScroll: true });
+    best.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+} }
+window.zapBack = () => { if (dialog.open)
+    dialog.close();
+else if ($('#editDialog').open)
+    $('#editDialog').close();
+else if (page !== 'home')
+    nav('home');
+else
+    return false; return true; };
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' || ev.key === 'BrowserBack' || ev.key === 'GoBack') {
+    if (window.zapBack())
+        ev.preventDefault();
+    return;
+} if (dialog.open && ['PageUp', 'PageDown', 'ChannelUp', 'ChannelDown'].includes(ev.key)) {
+    ev.preventDefault();
+    zap(['PageUp', 'ChannelUp'].includes(ev.key) ? -1 : 1);
+    return;
+} if (!ev.key.startsWith('Arrow') || /INPUT|TEXTAREA|SELECT|VIDEO/.test(document.activeElement?.tagName))
+    return; ev.preventDefault(); moveFocus(ev.key); });
+app.addEventListener('error', ev => { if (ev.target.tagName === 'IMG' && ev.target.closest('.tilelogo')) {
+    ev.target.parentElement.textContent = 'TV';
+} }, true);
+desktop?.onCommand?.(command => { if (['home', 'settings', 'search'].includes(command)) { if (dialog.open) dialog.close(); nav(command); } });
+persist();
+render();
+if (new URLSearchParams(location.search).get('demo') === '1')
+    startDemo();
+if (cfg.epgUrl && !demoMode)
+    task(async () => parseEpg(await fetchText(cfg.epgUrl)));
+function savePrefs() { try {
+    localStorage.setItem('zapnoria-prefs', JSON.stringify(prefs));
+}
+catch { } }
+function chime(kind) { if (!prefs.sound)
+    return; try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC)
+        return;
+    audioCtx ||= new AC();
+    if (audioCtx.state === 'suspended')
+        audioCtx.resume().catch(() => { });
+    const now = audioCtx.currentTime;
+    const notes = kind === 'play' ? [392, 587, 784] : kind === 'nav' ? [440] : [330];
+    notes.forEach((f, i) => { const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = now + i * .045; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.035, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + .12); o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + .13); });
+}
+catch { } }
+function checkTransport(url) { if (!C.allowed(url, undefined, ['http:', 'https:']))
+    throw Error(t("Invalid HTTP(S) URL")); if (/^http:/i.test(url) && !confirm(t("This server uses unencrypted HTTP. Your credentials may be exposed on the network. Continue?")))
+    throw Error(t("Connection canceled")); }
+function authPanel() { return `<div class="panel authpanel"><small class="eyebrow">CONNECT / 01</small><h2>${I('globe')}${t(" IPTV subscription</h2><p>Credentials from your provider (Xtream compatible). No Zapnoria registration.</p><form id=\"xtreamForm\" autocomplete=\"off\"><label for=\"xcName\">Connection name</label><input id=\"xcName\" placeholder=\"My subscription\"><label for=\"xcServer\">Server and port</label><input id=\"xcServer\" type=\"url\" required placeholder=\"https://server.example:443\"><label for=\"xcUser\">Username</label><input id=\"xcUser\" required autocomplete=\"off\" placeholder=\"Your username\"><label for=\"xcPass\">Password</label><input id=\"xcPass\" type=\"password\" autocomplete=\"off\" required placeholder=\"••••••••\"><label for=\"xcOutput\">Live format</label><select id=\"xcOutput\"><option value=\"m3u8\">HLS · M3U8</option><option value=\"ts\">MPEG-TS · Android</option></select><label class=\"checkline\"><input type=\"checkbox\" id=\"xcMovies\" checked> Also import movies if available</label><p class=\"privacyline\">Private session: credentials and channels are not exported in plain text and are cleared on restart.</p><button class=\"primary\" type=\"submit\">")}${I('arrow')}${t(" Connect my subscription</button></form></div><div class=\"panel\"><small>CONNECT / 02</small><h2>")}${I('globe')}${t(" Playlist HTTP Basic</h2><p>For a playlist protected by an Authorization header. Playback of streams that also require this header is not supported yet.</p><form id=\"basicForm\" autocomplete=\"off\"><label for=\"basicUrl\">Playlist URL</label><input id=\"basicUrl\" type=\"password\" autocomplete=\"off\" required placeholder=\"https://…\"><label for=\"basicUser\">Username</label><input id=\"basicUser\" required autocomplete=\"off\"><label for=\"basicPass\">Password</label><input id=\"basicPass\" type=\"password\" required autocomplete=\"off\"><button class=\"primary\" type=\"submit\">Import in private session</button></form></div>")}`; }
+function languagePanel() { return section(t('LANGUAGE'), t('Interface language'), `<div class="panel"><div class="actions">${btn('English', 'language', '', 'secondary', 'data-lang="en" aria-pressed="' + (ZI18n.language() === 'en') + '"')}${btn('Français', 'language', '', 'secondary', 'data-lang="fr" aria-pressed="' + (ZI18n.language() === 'fr') + '"')}</div></div>`); }
+function appearancePanel() { return section('DESIGN LAB', t("Personalize your experience"), `<div class="panel"><div class="themegrid">${[['aurora', 'Aurora', '#72f5d9'], ['violet', 'Nebula', '#c9a6ff'], ['oled', 'Pure OLED', '#e0e8ff'], ['amber', 'Solar', '#ffd08c']].map(([id, n, col]) => `<button class="themechoice ${prefs.theme === id ? 'selected' : ''}" data-action="theme" data-theme="${id}" style="--swatch:${col}"><span></span>${n}</button>`).join('')}</div><div class="actions">${btn(prefs.sound ? t("Disable sound") : t("Enable sound"), 'sound', 'music')}${btn(prefs.layout === 'grid' ? t("List view") : t("Grid view"), 'layout', 'layers')}${btn(demoMode ? t("Exit demo") : t("Interactive preview"), demoMode ? 'exitDemo' : 'demo', 'play')}${t("</div><p>Animations respect system reduced-motion preferences. Local synthesized sounds, disabled by default.</p></div>")}`); }
+async function connectXtream(info, existing = '') {
+    if (demoMode)
+        exitDemo(false);
+    let u;
+    try {
+        u = C.xtreamUrls(info.server, info.user, info.password, info.output);
+    }
+    catch {
+        throw Error(t("Invalid server address, username or password"));
+    }
+    ;
+    checkTransport(u.base);
+    const id = existing || C.hash(u.base + '|' + info.user + '|xtream');
+    let channels = [], moviesUnavailable = false, account;
+    try {
+        account = JSON.parse(await fetchText(u.api));
+    }
+    catch (err) {
+        if (/^HTTP (401|403)$/.test(err.message))
+            throw Error(t("Credentials rejected"));
+        const text = await fetchText(u.m3u);
+        addM3u(text, info.name, u.m3u, id, false, 'xtream');
+        xtreamSessions.set(id, info);
+        cfg.epgUrl = u.epg;
+        privateEpg = true;
+        render();
+        toast(t("Xtream playlist imported · catalog API unavailable"));
+        return;
+    }
+    if (String(account?.user_info?.auth) !== '1')
+        throw Error(t("Credentials rejected by provider"));
+    if (account.user_info.status && String(account.user_info.status).toLowerCase() !== 'active')
+        throw Error(t("Subscription is not active"));
+    const get = async (a) => JSON.parse(await fetchText(u.action(a)));
+    try {
+        const [rows, groups] = await Promise.all([get('get_live_streams'), get('get_live_categories').catch(() => [])]);
+        channels = C.xtreamChannels(rows, groups, u, id, 'live', info.output);
+    }
+    catch {
+        const text = await fetchText(u.m3u);
+        addM3u(text, info.name, u.m3u, id, false, 'xtream');
+        xtreamSessions.set(id, info);
+        cfg.epgUrl = u.epg;
+        privateEpg = true;
+        render();
+        toast(t("Xtream playlist imported · API catalog unavailable"));
+        return;
+    }
+    if (info.movies) {
+        try {
+            const [rows, groups] = await Promise.all([get('get_vod_streams'), get('get_vod_categories').catch(() => [])]);
+            channels.push(...C.xtreamChannels(rows, groups, u, id, 'movie'));
+        }
+        catch {
+            moviesUnavailable = true;
+        }
+    }
+    if (!channels.length)
+        throw Error(t("No content available for this subscription"));
+    privateSources.add(id);
+    xtreamSessions.set(id, info);
+    cfg.channels = [...cfg.channels.filter(c => c.source !== id), ...channels].slice(0, 20000);
+    cfg.sources = [...cfg.sources.filter(s => s.id !== id), { id, name: info.name, url: u.m3u, type: 'xtream' }];
+    cfg.epgUrl = u.epg;
+    privateEpg = true;
+    cfg = C.cleanConfig(cfg);
+    epg = new Map();
+    persist();
+    render();
+    toast(channels.length + t(" items imported") + (moviesUnavailable ? t(" · movie catalog unavailable") : ''));
+}
+function startDemo() { if (demoMode)
+    return; realConfig = cfg; realEpg = epg; demoMode = true; cfg = blank(); epg = new Map(); const names = [['AURA ONE', t("General"), t("The evening show")], ['VELOCITY', t("Sports"), t("World champions")], ['NOVA CINÉ', t("Cinema"), t("Beyond the stars")], ['PULSE', t("Music"), 'Live Sessions'], ['WORLD 360', t("News"), t("The world in perspective")], ['TERRA', t("Documentaries"), t("Ocean planet")], ['STUDIO 8', 'Culture', t("Design of tomorrow")], ['LUMEN', t("Entertainment"), t("Night of ideas")], ['MOTION', t("Sports"), 'Arena Live'], ['KIDS ORBIT', t("Kids"), t("Little explorers")], ['SPECTRA', t("Cinema"), 'Horizons'], ['ATLAS', t("Documentaries"), t("Unknown lands")]]; const now = Date.now(); cfg.channels = names.map(([name, group, title], i) => { const id = 'demo' + i; epg.set(id, [{ start: now - 1200000, stop: now + 2400000 + i * 200000, title }, { start: now + 2400000 + i * 200000, stop: now + 6000000, title: t("Next program (demo)") }]); return { id, name, group, tvgId: id, logo: '', source: 'demo', url: 'https://example.invalid/demo/' + i, kind: 'auto', media: i === 10 ? 'movie' : 'live' }; }); cfg.favorites = ['demo0', 'demo2']; nav('home'); toast(t("Interactive preview: fictional channels and programs")); }
+function exitDemo(go = true) { if (!demoMode)
+    return; demoMode = false; cfg = realConfig; epg = realEpg; realConfig = null; realEpg = null; if (go)
+    nav('home'); }
+function vaultPanel() { let has = false; try {
+    has = !!localStorage.getItem('zapnoria-vault');
+}
+catch { } return section('PRIVACY / VAULT', t("Private vault"), `<div class="panel vaultpanel"><h2>${I('layers')}${t(" Your credentials, under lock</h2><p>Save private subscriptions and transfer them to another installation using an AES-GCM encrypted vault. The passphrase is never stored. Backups are manual.</p><label for=\"vaultPass\">Passphrase (at least 12 characters)</label><input id=\"vaultPass\" type=\"password\" autocomplete=\"off\" placeholder=\"Your passphrase\"><div class=\"actions\">")}${btn(t("Save vault"), 'vaultSave', 'star', 'primary')}${btn(t("Export encrypted"), 'vaultExport', 'download')}${has ? btn(t("Unlock"), 'vaultUnlock', 'play') : ''}${has ? btn(t("Delete vault"), 'vaultDelete', '', 'danger') : ''}${t("</div><label for=\"vaultFile\">Restore an encrypted vault (JSON file)</label><input id=\"vaultFile\" type=\"file\" accept=\".json\"><p>Warning: losing the passphrase means losing access to the vault. Do not reuse your IPTV password.</p></div>")}`); }
+async function saveVault(exportFile) { if (demoMode)
+    throw Error(t("Exit demo before saving")); const pass = $('#vaultPass').value; const vault = await C.sealVault({ cfg, privateSources: [...privateSources], privateEpg, xtream: [...xtreamSessions], basic: [...basicAuth] }, pass); const txt = JSON.stringify(vault); if (exportFile) {
+    if (native?.shareText) {
+        native.shareText(txt);
+        toast(t("Encrypted vault share requested"));
+        return;
+    }
+    const url = URL.createObjectURL(new Blob([txt], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'zapnoria-vault.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+else {
+    try {
+        localStorage.setItem('zapnoria-vault', txt);
+    }
+    catch {
+        throw Error(t("Vault too large for this device: use Export encrypted"));
+    }
+} render(); toast(exportFile ? t("Encrypted vault exported") : t("Encrypted vault saved")); }
+async function unlockVault() { let txt; try {
+    txt = localStorage.getItem('zapnoria-vault');
+}
+catch { } if (!txt)
+    throw Error(t("No local vault")); await restoreVault(await C.openVault(JSON.parse(txt), $('#vaultPass').value)); }
+async function restoreVault(payload) { if (!payload?.cfg)
+    throw Error(t("Incomplete vault")); const next = C.cleanConfig(payload.cfg), ids = new Set([...next.sources.map(s => s.id), ...next.channels.map(c => c.source)]); if (!confirm(t("Restore this vault and replace the active configuration?")))
+    return; if (demoMode)
+    exitDemo(false); cfg = next; privateSources = ids; privateEpg = !!next.epgUrl; const pairs = (x) => Array.isArray(x) ? x.filter(p => Array.isArray(p) && p.length === 2 && privateSources.has(p[0])) : []; xtreamSessions = new Map(pairs(payload.xtream).filter(p => p[1] && typeof p[1].server === 'string' && typeof p[1].user === 'string' && typeof p[1].password === 'string')); basicAuth = new Map(pairs(payload.basic).filter(p => typeof p[1] === 'string' && /^Basic [A-Za-z0-9+/=]+$/.test(p[1]))); epg = new Map(); persist(); nav('home'); toast(t("Vault unlocked")); }

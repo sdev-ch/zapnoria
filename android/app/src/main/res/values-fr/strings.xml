@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="network_error">Impossible de charger la source réseau (URL, connexion, taille ou réponse invalide).</string>
+  <string name="auth_error">Authentification HTTP ou connexion refusée.</string>
+  <string name="share_large">Configuration volumineuse : utilisez le portail web pour exporter.</string>
+  <string name="share_config">Exporter la configuration</string>
+  <string name="share_error">Partage indisponible</string>
+  <string name="connecting">Connexion…</string>
+  <string name="back">‹ Retour</string>
+  <string name="previous">− Chaîne</string>
+  <string name="play_pause">Lecture / Pause</string>
+  <string name="next">+ Chaîne</string>
+  <string name="retry">Réessayer</string>
+  <string name="buffering">Mise en mémoire tampon…</string>
+  <string name="ready">Prêt · ↑ ↓ pour zapper</string>
+  <string name="ended">Fin du flux</string>
+  <string name="stream_error">Flux indisponible · </string>
+  <string name="invalid_stream">URL de flux invalide</string>
+  <string name="channel">Chaîne</string>
+</resources>

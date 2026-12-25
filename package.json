@@ -1,0 +1,26 @@
+{
+  "name": "zapnoria",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "node --test tests/core.test.cjs",
+    "vendor": "node scripts/vendor.cjs",
+    "start": "node scripts/serve.cjs",
+    "preview": "node scripts/standalone.cjs",
+    "check": "node scripts/check.cjs"
+  },
+  "dependencies": {
+    "hls.js": "1.6.13"
+  },
+  "description": "Open-source personal IPTV player for Windows, web, Android and Android TV",
+  "author": {
+    "name": "AIO",
+    "url": "https://aio.sdev.ch"
+  },
+  "homepage": "https://github.com/sdev-ch/zapnoria",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sdev-ch/zapnoria.git"
+  }
+}

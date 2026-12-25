@@ -1,23 +1,85 @@
-# Zapnoria
+# ZAPNORIA · 0.1.0 — Aurora
 
-**Your TV. Your rules.** An open-source personal IPTV player for Windows, Android, Android TV and the web.
+**AIO — [aio.sdev.ch](https://aio.sdev.ch)** · [GitHub](https://github.com/sdev-ch/zapnoria) · [Actions](https://github.com/sdev-ch/zapnoria/actions) · [Releases](https://github.com/sdev-ch/zapnoria/releases) · [Web portal (after deployment)](https://sdev-ch.github.io/zapnoria/)
 
-Designed and developed by [AIO — aio.sdev.ch](https://aio.sdev.ch).
 
-## Version 0.1.0 — in preparation
+**Your TV. Your rules.** An open-source personal television player for Windows, Web, Android and Android TV. [Français](docs/README.fr.md) · [Audit](docs/AUDIT.md) · [Local test guide](docs/LOCAL-TEST.md) · [Release guide](docs/RELEASE.md)
 
-The initial source import, platform builds and release validation are pending. This repository is not yet a finished release. No streams or subscriptions are supplied; use only authorized sources.
+![Aurora dashboard](docs/screenshots/Zapnoria-Aurora-TV.png)
 
-- [Repository](https://github.com/sdev-ch/zapnoria)
-- [Issues](https://github.com/sdev-ch/zapnoria/issues)
-- [Builds and tests](https://github.com/sdev-ch/zapnoria/actions)
-- [Releases](https://github.com/sdev-ch/zapnoria/releases)
-- Planned web portal: https://sdev-ch.github.io/zapnoria/ (not deployed yet).
+Zapnoria provides an original, remote-friendly interface for your authorized IPTV sources. No television subscription, channel catalog, advertising, telemetry or account is supplied by Zapnoria. The demo is fictional and does not play a real TV stream.
 
-English is the primary project language; French is supported. The project will use GitHub Pages without a custom domain for now. Planned license: Apache-2.0.
+## Windows — for everyone
 
-## Français
+The planned Windows 10/11 64-bit distribution includes a guided, self-contained NSIS installer and a portable executable. **End users do not install Node.js or run commands.** Download the Setup executable from GitHub Releases once published; choose English/French, install, launch from the Start menu or desktop. The application uses the same Aurora UI and stores preferences locally. See [Windows guide](docs/WINDOWS.md). The Windows executables have not been built yet; this is source and packaging configuration, not a downloadable installer.
 
-Zapnoria est un lecteur IPTV personnel open source pour Windows, Android, Android TV et le Web. La version 0.1.0 est en préparation. Les sources complètes, les compilations et les tests restent à intégrer et valider. Aucun abonnement ni flux TV n'est fourni.
+For a quick offline UI preview on Windows, double-click `Start-Preview.cmd` or `Zapnoria-Preview.html`. This is a browser demo, not the desktop app and not a full streaming test.
 
-Création : [AIO](https://aio.sdev.ch).
+## Quick start (Web, developers)
+
+Node.js 22 and npm are required for the full browser player. A standalone preview can be generated without installing dependencies.
+
+```sh
+npm run check
+npm test
+npm install --ignore-scripts
+npm run vendor
+npm start
+```
+
+Open `http://127.0.0.1:8080`. Choose **Launch demo** or **Settings** to add a source. English is the default; switch to French from the top bar or Settings → Interface language. The selection is stored locally; switching language does not reload a private session. Provider metadata is displayed as supplied. Generated fallback channel labels may remain in English.
+
+## Features
+
+- M3U/M3U8 URL, local file, pasted playlist, Xtream-compatible subscription (server, username, password), HTTP Basic playlist import.
+- Live television, Xtream movie catalog, favorites, recent channels, categories, search, list/grid and sorting, channel management.
+- XMLTV now/next guide and progress; fictional interactive demo; four themes; optional synthesized sounds; directional focus and reduced motion.
+- Private sessions by default; optional unencrypted storage for explicitly remembered M3U sources without recognized credentials; manual AES-256-GCM encrypted vault with a passphrase; JSON transfer of remembered sources only.
+- Shared local web interface embedded in Android WebView; Media3 native playback with HLS, DASH and RTSP modules.
+
+## Architecture
+
+```text
+web/                     Shared UI and player
+  app.js                 Application controller and views
+  core.js                Playlist parsing, configuration, Xtream, vault
+  i18n.js                Language selection and translation runtime
+  locales/fr.js           French UI catalog
+  style.css, index.html   UI assets
+  vendor/                Generated HLS.js runtime (not committed)
+desktop/                 Windows Electron shell, NSIS packaging, transport and tests
+android/                 Android/Android TV shell and native player
+  app/src/main/res/       English and French Android resources
+scripts/                 Local server, vendor build, preview, checks
+tests/                   Unit tests, simulated UI and local stream smoke test
+docs/                    Audit, local testing, publication, screenshots
+.github/                 CI workflow and contribution templates
+```
+
+## Playback and compatibility
+
+| Source | Web | Android (not device-validated) |
+|---|---|---|
+| M3U playlist | HTTP(S), subject to CORS and mixed-content rules | Native import |
+| HLS / M3U8 | Native HLS or HLS.js | Media3 HLS |
+| MP4 / WebM | Browser codecs | Device codecs |
+| MPEG-TS | Limited | Media3, device dependent |
+| DASH / RTSP | Not supported | Media3 modules |
+| HTTP Basic | Playlist import only | Playlist import only |
+| Xtream | Live + movies; provider dependent | Same catalog, native playback |
+
+No DRM bypass, custom DRM, compressed XMLTV, Stalker/MAG, Bearer header playback, Xtream series/episodes, catch-up, recording, casting, PiP, multiview, full EPG timeline or automatic remote synchronization yet. GitHub Pages is static and cannot act as a CORS proxy or store private account settings. Use Android for legacy HTTP sources; prefer HTTPS for all credentials.
+
+## Android and publishing
+
+Java 17, Gradle 8.11.1, Android SDK 35. Build with `gradle -p android :app:assembleDebug :app:lintDebug` after installing and vendoring the web dependency. See the [local guide](docs/LOCAL-TEST.md). GitHub Actions builds and tests; Pages deployment is manually initiated after successful web, Windows and Android jobs. A tagged build prepares a draft release with Windows Setup/Portable executables, signature report, signed APK and SHA256 checksums, provided the signing secrets are configured. See [publication steps](docs/RELEASE.md).
+
+**Status:** development candidate, not a production release. The version is deliberately consolidated at 0.1.0; Android versionCode 3 allows upgrades from earlier local previews if signed by the same key. Android has not been compiled or tested here; real streams, GitHub Actions and publication remain unverified. See the [audit](docs/AUDIT.md).
+
+## Privacy and license
+
+Keep source URLs, account credentials, exports, vaults and signing keys out of the repository. A credential heuristic cannot identify all secret URL formats. Private imports stay in memory; save the encrypted vault explicitly before exiting. The unlocked session is not protected against a compromised device. HTTP exposes data in transit; logos are fetched from their host. No source content is distributed with this software.
+
+Apache-2.0. [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md). The name Zapnoria is provisional until trademark clearance.
+
+Technical references: [Android TV](https://developer.android.com/training/tv/start/start) · [Media3 supported formats](https://developer.android.com/media/media3/exoplayer/supported-formats) · [HLS.js](https://github.com/video-dev/hls.js) · [GitHub Pages](https://docs.github.com/en/pages) · [GitHub Actions](https://docs.github.com/en/actions).

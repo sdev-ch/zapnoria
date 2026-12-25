@@ -1,0 +1,144 @@
+name: Test, build Windows and Android, publish web
+on:
+  push:
+    branches: [main]
+    tags: ['v0.1.0']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npm run check && npm test && npm run vendor
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/aurora_browser.py
+        env:
+          ZAP_REQUIRE_NETWORK: '1'
+      - run: node scripts/downloads.cjs "$GITHUB_REPOSITORY"
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+        with:
+          path: web
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts && npm run vendor
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - run: gradle -p android :app:assembleDebug :app:lintDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zapnoria-preview-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+      - name: Build signed release (tag only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          KEYSTORE_B64: ${{ secrets.ZAP_KEYSTORE_BASE64 }}
+          ZAP_STORE_PASSWORD: ${{ secrets.ZAP_STORE_PASSWORD }}
+          ZAP_KEY_ALIAS: ${{ secrets.ZAP_KEY_ALIAS }}
+          ZAP_KEY_PASSWORD: ${{ secrets.ZAP_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo 'Release signing secrets required'; exit 1; }
+          export ZAP_KEYSTORE="$RUNNER_TEMP/zapnoria.jks"
+          trap 'rm -f "$ZAP_KEYSTORE"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$ZAP_KEYSTORE"
+          gradle -p android :app:assembleRelease
+          cp android/app/build/outputs/apk/release/app-release.apk Zapnoria.apk
+          sha256sum Zapnoria.apk > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: zapnoria-release
+          path: |
+            Zapnoria.apk
+            SHA256SUMS.txt
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install and verify shared dependencies
+        shell: pwsh
+        run: |
+          npm install --ignore-scripts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run vendor
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm --prefix desktop test
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm --prefix desktop install
+      - name: Build standalone installer and portable executable
+        run: npm --prefix desktop run build:windows
+        env:
+          WIN_CSC_LINK: ${{ secrets.ZAP_WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.ZAP_WIN_CSC_PASSWORD }}
+      - name: Install, launch, uninstall and check portable package
+        shell: pwsh
+        run: ./desktop/tests/install-smoke.ps1
+      - name: Generate checksums and report Authenticode status
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem desktop/dist/Zapnoria-*-Windows-*.exe
+          if ($files.Count -ne 2) { throw 'Expected exactly two Windows executables' }
+          $lines = $files | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }
+          $lines | Set-Content desktop/dist/SHA256SUMS-WINDOWS.txt -Encoding ascii
+          $files | ForEach-Object { "$($_.Name): $((Get-AuthenticodeSignature $_.FullName).Status)" } | Set-Content desktop/dist/WINDOWS-SIGNATURES.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zapnoria-windows
+          path: |
+            desktop/dist/Zapnoria-*-Windows-*.exe
+            desktop/dist/SHA256SUMS-WINDOWS.txt
+            desktop/dist/WINDOWS-SIGNATURES.txt
+          if-no-files-found: error
+  pages:
+    needs: [web, android, windows]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
+  release:
+    needs: [web, android, windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: zapnoria-release
+      - uses: actions/download-artifact@v4
+        with:
+          name: zapnoria-windows
+      - run: gh release create "$GITHUB_REF_NAME" Zapnoria.apk SHA256SUMS.txt Zapnoria-*-Windows-*.exe SHA256SUMS-WINDOWS.txt WINDOWS-SIGNATURES.txt --repo "$GITHUB_REPOSITORY" --generate-notes --draft
+        env:
+          GH_TOKEN: ${{ github.token }}

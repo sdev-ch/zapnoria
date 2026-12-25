@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="network_error">Could not load network source (URL, connection, size or invalid response).</string>
+  <string name="auth_error">HTTP authentication or connection rejected.</string>
+  <string name="share_large">Configuration too large: use the web portal to export.</string>
+  <string name="share_config">Export configuration</string>
+  <string name="share_error">Sharing unavailable</string>
+  <string name="connecting">Connecting…</string>
+  <string name="back">‹ Back</string>
+  <string name="previous">− Channel</string>
+  <string name="play_pause">Play / Pause</string>
+  <string name="next">+ Channel</string>
+  <string name="retry">Retry</string>
+  <string name="buffering">Buffering…</string>
+  <string name="ready">Ready · ↑ ↓ to zap</string>
+  <string name="ended">Stream ended</string>
+  <string name="stream_error">Stream unavailable · </string>
+  <string name="invalid_stream">Invalid stream URL</string>
+  <string name="channel">Channel</string>
+</resources>

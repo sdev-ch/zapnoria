@@ -1,0 +1,22 @@
+# Publication runbook — 0.1.0
+
+Do not publish before the local acceptance checklist is signed off. A public GitHub repository is intended to host source, Pages, Windows and APK releases only, not IPTV content or user data. Standard runners for public repositories and Pages are subject to GitHub's free service terms and limits.
+
+1. Clear the project name with official trademark searches and choose a public repository. Review every file and `.gitignore`; remove all credentials, lists, exports and signing keys.
+2. The repository is already initialized at https://github.com/sdev-ch/zapnoria. On Windows, use `Publish-to-GitHub.cmd` from this source archive after installing Git and GitHub CLI. The script authenticates using GitHub CLI, clones the existing repository, imports this candidate, shows the change summary, requests approval, then pushes without force. It does not create tags or modify DNS.
+
+3. Inspect Actions. The workflow runs JS checks, unit and browser simulation tests, builds Android debug and runs lint, builds and smoke-tests Windows setup and portable. The Windows artifact is `zapnoria-windows`. The APK artifact is `zapnoria-preview-apk`. The workflow has not yet been run in GitHub.
+4. After local and CI approval, set Settings → Pages → Build and deployment → GitHub Actions. Manually run the workflow on `main`. Deployment requires successful web, Windows and Android jobs. The workflow generates `downloads.html` with repository-specific release links; links only work after manual release publication. Test the actual HTTPS Pages URL in a browser. Mixed content and CORS may still block a source.
+5. Generate a single release key, back it up securely, and never commit it:
+
+```sh
+keytool -genkeypair -v -keystore zapnoria.jks -alias zapnoria -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Set Actions secrets `ZAP_KEYSTORE_BASE64` (base64 of the key file, without line breaks), `ZAP_STORE_PASSWORD`, `ZAP_KEY_ALIAS`, `ZAP_KEY_PASSWORD`. Use the same key for future updates. Tag only after approval: `git tag v0.1.0` and `git push origin v0.1.0`. The workflow builds and uploads signed `Zapnoria.apk` and `SHA256SUMS.txt` plus Windows Setup/Portable, checksums and signature status to a draft release. Review signatures, hashes, malware scan and installation before manually publishing. Keep `versionCode` monotonically increasing in future versions.
+
+References: https://docs.github.com/en/pages ; https://docs.github.com/en/actions ; https://developer.android.com/studio/publish/app-signing .
+
+Windows signing: configure optional `ZAP_WIN_CSC_LINK` and `ZAP_WIN_CSC_PASSWORD` for an Authenticode certificate if available. No signing identity is supplied by this repository. Unsigned preview artifacts may be flagged by SmartScreen; do not advise users to disable it. A public consumer release requires review of the signature report, dependency lockfiles and security status. See [Windows guide](WINDOWS.md).
+
+GitHub Pages URL: https://sdev-ch.github.io/zapnoria/ . Do not configure a custom domain or add a CNAME file for this release candidate.
