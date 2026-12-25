@@ -1,5 +1,7 @@
 # ZAPNORIA · 0.1.0 — Aurora
 
+[![Official AIO logo](aio-logo.svg)](https://aio.sdev.ch)
+
 **AIO — [aio.sdev.ch](https://aio.sdev.ch)** · [GitHub](https://github.com/sdev-ch/zapnoria) · [Actions](https://github.com/sdev-ch/zapnoria/actions) · [Releases](https://github.com/sdev-ch/zapnoria/releases) · [Web portal (after deployment)](https://sdev-ch.github.io/zapnoria/)
 
 

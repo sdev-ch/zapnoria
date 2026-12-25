@@ -156,6 +156,8 @@ jobs:
                   assert json.loads(get('build.json')) == {'version': '0.1.0', 'commit': sha}, 'revision not propagated'
                   assert '🇲🇦 MA · العربية' in get('').decode('utf-8'), 'landing language option missing'
                   assert b'id="app"' in get('player.html'), 'player missing'
+                  assert b'aio-logo.svg' in get('') and b'aio-logo.svg' in get('app.js'), 'AIO logo missing'
+                  assert b'<svg' in get('aio-logo.svg'), 'AIO vector asset missing'
                   assert '🇲🇦 MA · العربية' in get('app.js').decode('utf-8'), 'player language option missing'
                   assert get('demo/aurora.webm').startswith(bytes.fromhex('1a45dfa3')), 'demo media missing'
                   print('PASS: public HTTPS landing, player, Morocco language label, WebM and exact deployed revision')
@@ -181,3 +183,54 @@ jobs:
       - run: gh release create "$GITHUB_REF_NAME" Zapnoria.apk SHA256SUMS.txt Zapnoria-*-Windows-*.exe SHA256SUMS-WINDOWS.txt WINDOWS-SIGNATURES.txt --repo "$GITHUB_REPOSITORY" --generate-notes --draft
         env:
           GH_TOKEN: ${{ github.token }}
+
+  public-preview:
+    needs: [web, android, windows]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-preview]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    concurrency:
+      group: zapnoria-public-preview-1
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: zapnoria-preview-apk
+          path: apk
+      - uses: actions/download-artifact@v4
+        with:
+          name: zapnoria-windows
+          path: windows
+      - name: Verify assets and publish public prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG=v0.1.0-preview.1
+          mkdir -p release
+          test "$(find apk -type f -name '*.apk' | wc -l)" -eq 1
+          cp "$(find apk -type f -name '*.apk')" release/Zapnoria-0.1.0-Android-Preview.apk
+          cp windows/Zapnoria-0.1.0-Windows-x64-Setup.exe windows/Zapnoria-0.1.0-Windows-x64-Portable.exe windows/SHA256SUMS-WINDOWS.txt windows/WINDOWS-SIGNATURES.txt release/
+          (cd release && sha256sum -c SHA256SUMS-WINDOWS.txt && sha256sum Zapnoria-0.1.0-Android-Preview.apk > SHA256SUMS-ANDROID.txt)
+          cat > release-notes.md <<'NOTES'
+          # Zapnoria 0.1.0 — NOVA public preview
+          Designed and developed by [AIO](https://aio.sdev.ch).
+
+          Windows x64 guided installer and portable executable; Android / Android TV debug APK. Web, Windows install/launch/uninstall smoke tests and Android compile/lint passed in this workflow. No IPTV subscription or third-party channels included.
+
+          **Preview, not a stable signed release.** Windows Authenticode status is reported in WINDOWS-SIGNATURES.txt. Android is debug-signed; a later build may require uninstalling the existing app. Keep credentials backed up securely. Real device and provider playback acceptance is not yet complete. Do not disable security protections. Verify SHA-256 before installing.
+
+          Web: https://sdev-ch.github.io/zapnoria/
+          NOTES
+          printf '\nSource commit: `%s`\n' "$GITHUB_SHA" >> release-notes.md
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Preview tag already exists; refusing to overwrite immutable binaries." >&2
+            exit 1
+          fi
+          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Zapnoria 0.1.0 NOVA — Public Preview' --notes-file release-notes.md --prerelease --draft
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets | length' | grep -qx 6
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,isDraft,isPrerelease,assets --jq 'if (.isDraft == false and .isPrerelease == true and (.assets | length) == 6) then . else error("Preview publication verification failed") end' 

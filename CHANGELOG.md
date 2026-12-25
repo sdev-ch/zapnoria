@@ -26,3 +26,6 @@
 - Retain existing features and native entrypoints; stage Pages separately and test before deployment.
 
 - NOVA: Arabic language selector uses 🇲🇦 MA (Morocco) on the landing page and player. CI now checks the exact deployed revision and public landing, player and demo media over HTTPS.
+
+- Integrated the official AIO vector logo across the landing page, player, documentation and download portal; added reduced-motion-aware animation.
+- Added opt-in CI publication of a public preview release with platform binaries and checksum manifests; kept stable release signing gates.

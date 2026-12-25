@@ -22,3 +22,7 @@ Windows signing: configure optional `ZAP_WIN_CSC_LINK` and `ZAP_WIN_CSC_PASSWORD
 GitHub Pages URL: https://sdev-ch.github.io/zapnoria/ . Do not configure a custom domain or add a CNAME file for this release candidate.
 
 NOVA builds the public landing and player into `public-site/`. Run `node scripts/downloads.cjs sdev-ch/zapnoria`, `node scripts/site.cjs`, and `python tests/nova_browser.py` before deployment. See [NOVA report](NOVA.md).
+
+## Public preview distribution
+
+A main-branch commit explicitly marked `[publish-preview]` triggers the preview publishing job after Web, Windows and Android validation. It publishes tag `v0.1.0-preview.1` with the app version still `0.1.0`, the Windows installer and portable executable, debug-signed Android APK, SHA-256 manifests and Windows signature report. No credentials or production signing keys are generated or committed. This is a public **prerelease**, not the stable signed release; Android preview updates may require uninstalling a build signed with a different debug key. Stable tag `v0.1.0` remains gated by the original signing procedure.

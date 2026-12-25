@@ -1,5 +1,7 @@
 # ZAPNORIA · 0.1.0 — Aurora
 
+[![Official AIO logo](docs/aio-logo.svg)](https://aio.sdev.ch)
+
 **AIO — [aio.sdev.ch](https://aio.sdev.ch)** · [GitHub](https://github.com/sdev-ch/zapnoria) · [Actions](https://github.com/sdev-ch/zapnoria/actions) · [Releases](https://github.com/sdev-ch/zapnoria/releases) · [Web portal (after deployment)](https://sdev-ch.github.io/zapnoria/)
 
 
@@ -7,11 +9,11 @@
 
 ![Aurora dashboard](docs/screenshots/Zapnoria-Aurora-TV.png)
 
-Zapnoria provides an original, remote-friendly interface for your authorized IPTV sources. No television subscription, channel catalog, advertising, telemetry or account is supplied by Zapnoria. The demo is fictional and does not play a real TV stream.
+Zapnoria provides an original, remote-friendly interface for your authorized IPTV sources. No television subscription, channel catalog, advertising, telemetry or account is supplied by Zapnoria. The fictional channel demo is complemented by original local WebM media in the NOVA showcase; no third-party TV subscription is supplied.
 
 ## Windows — for everyone
 
-The planned Windows 10/11 64-bit distribution includes a guided, self-contained NSIS installer and a portable executable. **End users do not install Node.js or run commands.** Download the Setup executable from GitHub Releases once published; choose English/French, install, launch from the Start menu or desktop. The application uses the same Aurora UI and stores preferences locally. See [Windows guide](docs/WINDOWS.md). The Windows executables have not been built yet; this is source and packaging configuration, not a downloadable installer.
+The planned Windows 10/11 64-bit distribution includes a guided, self-contained NSIS installer and a portable executable. **End users do not install Node.js or run commands.** Download the Setup executable from GitHub Releases once published; choose English/French, install, launch from the Start menu or desktop. The application uses the same Aurora UI and stores preferences locally. See [Windows guide](docs/WINDOWS.md). Windows CI has successfully produced and smoke-tested Setup and Portable packages. The public preview will be available at [v0.1.0-preview.1](https://github.com/sdev-ch/zapnoria/releases/tag/v0.1.0-preview.1); final signing and physical-device acceptance remain separate.
 
 For a quick offline UI preview on Windows, double-click `Start-Preview.cmd` or `Zapnoria-Preview.html`. This is a browser demo, not the desktop app and not a full streaming test.
 

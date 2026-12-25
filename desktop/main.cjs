@@ -8,7 +8,7 @@ const fsSync = require('node:fs');
 const { fetchText } = require('./transport.cjs');
 const HOME = 'zapnoria://app/index.html';
 const WEB = path.join(__dirname, 'web');
-const FILES = new Set(['index.html','app.js','core.js','i18n.js','style.css','icon.svg','locales/fr.js','locales/global.js','guide-loader.js','sources.js','demo/aurora.webm','demo/horizon.webm','vendor/hls.min.js','vendor/HLS-LICENSE']);
+const FILES = new Set(['index.html','app.js','core.js','i18n.js','style.css','icon.svg','aio-logo.svg','locales/fr.js','locales/global.js','guide-loader.js','sources.js','demo/aurora.webm','demo/horizon.webm','vendor/hls.min.js','vendor/HLS-LICENSE']);
 const smoke = process.argv.includes('--smoke-test');
 protocol.registerSchemesAsPrivileged([{ scheme: 'zapnoria', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
 if (smoke) app.setPath('userData', fsSync.mkdtempSync(path.join(os.tmpdir(), 'zapnoria-smoke-')));
