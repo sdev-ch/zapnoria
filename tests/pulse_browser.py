@@ -38,6 +38,8 @@ with sync_playwright() as pw:
  p.locator('#swissPreset').focus();p.keyboard.press('Enter');assert p.locator('#tvPicker').is_visible()
  p.keyboard.press('ArrowDown');p.keyboard.press('Enter');assert not p.locator('#tvPicker').is_visible()
  assert 'init7.net' in p.locator('#sourceUrl').input_value()
+ p.locator('#swissPreset').focus();p.evaluate("zapRemoteKey('Enter')");assert p.locator('#tvPicker').is_visible();p.evaluate("zapRemoteKey('ArrowRight')");assert p.locator('#tvPicker .picker-close').evaluate('(el)=>el===document.activeElement');p.evaluate("zapRemoteKey('Enter')");assert not p.locator('#tvPicker').is_visible();assert p.locator('#swissPreset').evaluate('(el)=>el===document.activeElement')
+ p.evaluate("zapRemoteKey('Enter')");assert p.locator('#tvPicker').is_visible();p.evaluate('zapBack()');assert not p.locator('#tvPicker').is_visible()
  p.locator('#m3uText').fill(M3U);p.get_by_role('button',name='Import text').click()
  p.wait_for_function('cfg.channels.length===2')
  p.locator('#m3uText').fill(PRIVATE);p.get_by_role('button',name='Import text').click()

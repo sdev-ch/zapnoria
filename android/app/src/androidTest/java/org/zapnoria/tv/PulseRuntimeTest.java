@@ -62,13 +62,14 @@ public class PulseRuntimeTest {
        assertTrue("Local WebM first frame not rendered",ready.get());
        sc.onActivity(a->{
           View controls=(View)field(a,"controls");controls.setVisibility(View.GONE);((View)field(a,"playerView")).requestFocus();
+          key(a,KeyEvent.KEYCODE_CHANNEL_UP);assertEquals(View.VISIBLE,((View)field(a,"zapBanner")).getVisibility());assertEquals(View.GONE,controls.getVisibility());key(a,KeyEvent.KEYCODE_CHANNEL_DOWN);
           key(a,KeyEvent.KEYCODE_DPAD_LEFT);assertEquals(View.VISIBLE,((View)field(a,"drawer")).getVisibility());
           ListView list=(ListView)field(a,"channelList");assertEquals(4,list.getCount());
           assertTrue(list.performItemClick(list.getChildAt(0),1,1));assertEquals(1,((int[])field(a,"paneChannels"))[0]);
           key(a,KeyEvent.KEYCODE_BACK);assertEquals(View.GONE,((View)field(a,"drawer")).getVisibility());
           key(a,KeyEvent.KEYCODE_LAST_CHANNEL);assertEquals(0,((int[])field(a,"paneChannels"))[0]);
           key(a,KeyEvent.KEYCODE_PROG_GREEN);assertEquals(2,((int[])field(a,"paneChannels")).length);
-          key(a,KeyEvent.KEYCODE_DPAD_RIGHT);assertEquals(1,field(a,"selectedPane"));
+          key(a,KeyEvent.KEYCODE_DPAD_RIGHT);assertEquals(1,field(a,"selectedPane"));assertEquals(0f,((ExoPlayer)field(a,"player")).getVolume(),0.001f);assertEquals(1f,((ExoPlayer)((java.util.ArrayList<?>)field(a,"extraPlayers")).get(0)).getVolume(),0.001f);
           key(a,KeyEvent.KEYCODE_DPAD_CENTER);assertEquals(View.VISIBLE,((View)field(a,"drawer")).getVisibility());
           key(a,KeyEvent.KEYCODE_BACK);key(a,KeyEvent.KEYCODE_PROG_RED);assertEquals(1,((int[])field(a,"paneChannels")).length);
           call(a,"closePlayer");assertNull(field(a,"player"));
