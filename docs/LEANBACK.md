@@ -21,3 +21,5 @@ TV focus-driven channel details and vertical settings; touch-oriented mobile wor
 
 ### 0.1.2 startup and companion correction
 The first 0.1.2 candidate crashed on API 34 and 35 because immersive() accessed PhoneWindow before decor attachment. The corrected build removes early access, uses the attached root controller and adds a cold-start/insets instrumentation test. The Remote now has distinct pairing and connected screens, a native directional ring, grouped commands, hidden pairing credentials after authentication, accessible connection announcements and AIO credits. Connection commands queued before disconnect are discarded. HMAC authentication is not TLS encryption; physical cross-device testing is still required. No earlier debug APK should be treated as the corrected version.
+
+The native runtime gate now exercises the actual CompanionServer over a private emulator IPv4 interface: PING must not issue a command, a wrong pairing secret is rejected, an authenticated directional command reaches the receiver, and closing the server invalidates the session. This is a single-device network loop test, not physical cross-device certification.

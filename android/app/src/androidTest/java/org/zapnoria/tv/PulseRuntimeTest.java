@@ -108,4 +108,22 @@ public class PulseRuntimeTest {
        sc.onActivity(a->{View root=(View)field(a,"root");assertTrue(root.isAttachedToWindow());if(android.os.Build.VERSION.SDK_INT>=30&&!(boolean)field(a,"television")){android.view.WindowInsets insets=root.getRootWindowInsets();assertNotNull(insets);android.graphics.Insets bars=insets.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout());assertTrue(root.getPaddingTop()>=bars.top);assertTrue(root.getPaddingBottom()>=bars.bottom);}});
     }
  }
+
+ @Test public void companionAuthenticatedLanAndRevocation() throws Exception {
+    java.net.InetAddress ip=null;
+    java.util.Enumeration<java.net.NetworkInterface> all=java.net.NetworkInterface.getNetworkInterfaces();
+    while(all.hasMoreElements()&&ip==null){java.net.NetworkInterface n=all.nextElement();if(!n.isUp()||n.isLoopback())continue;java.util.Enumeration<java.net.InetAddress> addresses=n.getInetAddresses();while(addresses.hasMoreElements()){java.net.InetAddress a=addresses.nextElement();if(a instanceof java.net.Inet4Address&&a.isSiteLocalAddress()&&!a.isLoopbackAddress()){ip=a;break;}}}
+    assertNotNull("Private IPv4 required for LAN test",ip);
+    java.util.concurrent.LinkedBlockingQueue<String> commands=new java.util.concurrent.LinkedBlockingQueue<>();
+    try(CompanionServer server=new CompanionServer(ip,commands::offer)){
+      org.zapnoria.remote.RemoteClient.send(ip,CompanionServer.PORT,server.code,"PING");
+      assertNull(commands.poll(100,java.util.concurrent.TimeUnit.MILLISECONDS));
+      try{org.zapnoria.remote.RemoteClient.send(ip,CompanionServer.PORT,org.zapnoria.remote.RemoteProtocol.randomHex(),"OK");fail("Wrong pairing code accepted");}catch(java.io.IOException expected){}
+      assertNull(commands.poll(100,java.util.concurrent.TimeUnit.MILLISECONDS));
+      org.zapnoria.remote.RemoteClient.send(ip,CompanionServer.PORT,server.code,"RIGHT");
+      assertEquals("RIGHT",commands.poll(2,java.util.concurrent.TimeUnit.SECONDS));
+      server.close();
+      try{org.zapnoria.remote.RemoteClient.send(ip,CompanionServer.PORT,server.code,"OK");fail("Revoked server accepted command");}catch(java.io.IOException expected){}
+    }
+ }
 }
