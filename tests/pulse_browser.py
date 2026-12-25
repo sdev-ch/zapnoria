@@ -45,7 +45,8 @@ with sync_playwright() as pw:
  p.locator('#m3uText').fill(PRIVATE);p.get_by_role('button',name='Import text').click()
  p.wait_for_function('cfg.channels.length===3')
  assert p.evaluate('publicConfig().channels.length===2')
- p.reload();p.wait_for_function('cfg.channels.length===3')
+ p.locator('#sourceMediaKind').select_option('radio');p.locator('#m3uText').fill('#EXTM3U\\n#EXTINF:-1,Radio explicit\\nhttps://example.test/audio-stream');p.get_by_role('button',name='Import text').click();p.wait_for_function("cfg.channels.some(c=>c.name==='Radio explicit'&&c.media==='radio')");assert p.evaluate("cfg.sources.some(s=>s.mediaKind==='radio')");p.locator('#directName').fill('Personal video');p.locator('#directUrl').fill('https://example.test/private-video.mp4');p.locator('#directMediaKind').select_option('movie');p.locator('#directSourceForm button[type=submit]').click();p.wait_for_function("cfg.channels.some(c=>c.name==='Personal video'&&c.media==='movie')")
+ p.reload();p.wait_for_function('cfg.channels.length===5')
  assert p.locator('nav [data-action=live]').get_attribute('aria-current')=='page'
  p.locator('nav [data-action=radio]').click();p.get_by_role('button',name='Watch Radio One').wait_for()
  p.locator('nav [data-action=live]').click();p.get_by_role('button',name='Watch News One').click()
@@ -59,7 +60,7 @@ with sync_playwright() as pw:
  p.locator('#pinOld').fill('482716');p.locator('#pinForm [type=submit]').click();p.locator('#pinDialog').wait_for(state='hidden')
  p.locator('[data-tab=sources]').click();p.locator('#sourceName').fill('Unsaved form');p.locator('[data-tab=guide]').click();p.locator('[data-tab=sources]').click();assert p.locator('#sourceName').input_value()=='Unsaved form';p.screenshot(path=str(OUT/'Zapnoria-Pulse-TV-Settings.png'),animations='disabled')
  # Check remembered PIN after a reload; source data must remain available.
- p.reload();p.wait_for_function('cfg.channels.length===3');p.locator('nav [data-action=settings]').click();assert p.locator('#pinDialog').is_visible();p.locator('#pinCancel').click();assert not p.locator('#pinDialog').is_visible()
+ p.reload();p.wait_for_function('cfg.channels.length===5');p.locator('nav [data-action=settings]').click();assert p.locator('#pinDialog').is_visible();p.locator('#pinCancel').click();assert not p.locator('#pinDialog').is_visible()
  # Large provider library: page size is bounded, all groups remain reachable from the player bridge.
  p.evaluate('''()=>{const large=['#EXTM3U',...Array.from({length:1200},(_,i)=>'#EXTINF:-1 group-title="Group '+(i%8)+'",Stress '+i+'\\nhttps://example.test/live-test/'+i+'.m3u8')].join('\\n');addM3u(large,'Stress test','', '',true);nav('live','Group 0')}''')
  assert p.locator('.tile').count()<=24

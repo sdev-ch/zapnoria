@@ -20,7 +20,7 @@
   <string name="about">About</string>
   <string name="about_title">About Zapnoria · 0.1.1</string>
   <string name="about_close">Close</string>
-  <string name="about_credits">AIO · Independent software engineering in Switzerland.\n\nTechnology: Android Media3, HTML, CSS, JavaScript, Electron, NSIS, HLS.js, XMLTV and Web Crypto.\n\nResources: IPTV-CH / WebTV, XMLTV directory and Mux HLS test. Thanks to GitHub for hosting the source, builds and website.\n\nExternal sources are optional. Rights, subscriptions and network restrictions apply. No provider affiliation is claimed.</string>
+  <string name="about_credits">AIO · AI-assisted design and software engineering in Switzerland. Human-directed open-source development.\n\nTechnology: Android Media3, HTML, CSS, JavaScript, Electron, NSIS, HLS.js, XMLTV and Web Crypto.\n\nResources: IPTV-CH / WebTV, XMLTV directory and Mux HLS test. Thanks to GitHub for hosting the source, builds and website.\n\nExternal sources are optional. Rights, subscriptions and network restrictions apply. No provider affiliation is claimed.</string>
   <string name="channels">Channels</string>
   <string name="categories">Categories</string>
   <string name="all_channels">All channels</string>
