@@ -46,7 +46,7 @@ with sync_playwright() as pw:
  p.wait_for_function('cfg.channels.length===3')
  assert p.evaluate('publicConfig().channels.length===2')
  p.locator('#sourceMediaKind').select_option('radio');p.locator('#m3uText').fill('#EXTM3U\\n#EXTINF:-1,Radio explicit\\nhttps://example.test/audio-stream');p.get_by_role('button',name='Import text').click();p.wait_for_function("cfg.channels.some(c=>c.name==='Radio explicit'&&c.media==='radio')");assert p.evaluate("cfg.sources.some(s=>s.mediaKind==='radio')");p.locator('#directName').fill('Personal video');p.locator('#directUrl').fill('https://example.test/private-video.mp4');p.locator('#directMediaKind').select_option('movie');p.locator('#directSourceForm button[type=submit]').click();p.wait_for_function("cfg.channels.some(c=>c.name==='Personal video'&&c.media==='movie')")
- p.reload();p.wait_for_function('cfg.channels.length===5')
+ p.reload();p.wait_for_function('cfg.channels.length===5');assert p.evaluate("cfg.channels.some(c=>c.name==='Personal video'&&c.media==='movie')&&cfg.sources.some(s=>s.mediaKind==='radio')")
  assert p.locator('nav [data-action=live]').get_attribute('aria-current')=='page'
  p.locator('nav [data-action=radio]').click();p.get_by_role('button',name='Watch Radio One').wait_for()
  p.locator('nav [data-action=live]').click();p.get_by_role('button',name='Watch News One').click()
@@ -81,7 +81,7 @@ with sync_playwright() as pw:
  assert p.locator('#sourceForm').is_visible()
  assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
  p.screenshot(path=str(OUT/'Zapnoria-Pulse-Mobile-Landscape.png'),animations='disabled')
- p.locator('nav [data-action=media]').click();p.get_by_role('button',name='Browse files').click();assert p.evaluate('mediaOpened')
+ p.locator('nav [data-action=media]').click();p.get_by_role('button',name='Browse files').click();assert p.evaluate('mediaOpened');p.locator('#mediaAddress').fill('https://example.test/clip.mp4');p.locator('#mediaAddressForm button').click();p.wait_for_function("nativePlayback.rows[0].url==='https://example.test/clip.mp4'")
  assert not errors,errors
  browser.close()
  print('PASS: TV profile, seven tabs, remote-style select, retained playlists after reload, radio, bridge payload, local picker, PIN, mobile portrait and landscape (simulated Android bridge)')

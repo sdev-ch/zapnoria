@@ -76,4 +76,27 @@ public class PulseRuntimeTest {
        });
     }
  }
+
+ @Test public void dualViewRendersBothLocalFixtures() throws Exception {
+    try(ActivityScenario<MainActivity> sc=ActivityScenario.launch(MainActivity.class)){
+       sc.onActivity(a->{try{
+          Uri fixture=Uri.parse("asset:///demo/aurora.webm");JSONArray list=new JSONArray();
+          for(int i=0;i<2;i++){JSONObject c=new JSONObject();c.put("name","Dual "+(i+1));c.put("url",fixture.toString());c.put("group","Tests");list.put(c);}
+          set(a,"lineup",list);set(a,"selectedLocalMedia",fixture);set(a,"channelIndex",0);call(a,"openPlayer");
+       }catch(Exception e){throw new AssertionError(e);}});
+       AtomicBoolean first=new AtomicBoolean(false);
+       long end=SystemClock.elapsedRealtime()+25000;
+       while(SystemClock.elapsedRealtime()<end&&!first.get()){
+          sc.onActivity(a->{ExoPlayer p=(ExoPlayer)field(a,"player");first.set(p!=null&&((long[])field(a,"tuneStarted"))[0]==0L&&p.getPlaybackState()==Player.STATE_READY);});SystemClock.sleep(150);
+       }
+       assertTrue("Primary first frame",first.get());
+       sc.onActivity(a->key(a,KeyEvent.KEYCODE_PROG_GREEN));
+       AtomicBoolean both=new AtomicBoolean(false);end=SystemClock.elapsedRealtime()+25000;
+       while(SystemClock.elapsedRealtime()<end&&!both.get()){
+          sc.onActivity(a->{java.util.ArrayList<?> extras=(java.util.ArrayList<?>)field(a,"extraPlayers");if(extras.size()!=1)return;ExoPlayer p=(ExoPlayer)extras.get(0);long[] times=(long[])field(a,"tuneStarted");both.set(times[0]==0L&&times[1]==0L&&p.getPlaybackState()==Player.STATE_READY&&p.getCurrentPosition()>0);});SystemClock.sleep(150);
+       }
+       assertTrue("Both local players must decode, not merely exist",both.get());
+       sc.onActivity(a->{assertEquals(0f,((ExoPlayer)((java.util.ArrayList<?>)field(a,"extraPlayers")).get(0)).getVolume(),.001f);call(a,"closePlayer");});
+    }
+ }
 }
