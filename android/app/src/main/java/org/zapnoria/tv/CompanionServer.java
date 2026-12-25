@@ -7,7 +7,13 @@ import java.net.*;
 /** Explicitly enabled session, bound to private LAN address, bounded one-command frames. */
 final class CompanionServer implements AutoCloseable {
  interface Receiver {void command(String command);}
- static final int PORT=38741;
+ static final int PORT=org.zapnoria.remote.PairingCode.PORT;
+ static final long PAIR_WINDOW_MS=120000L;
+ private final long expires=android.os.SystemClock.elapsedRealtime()+PAIR_WINDOW_MS;
+ private volatile InetAddress pairedAddress;
+ boolean isPaired(){return pairedAddress!=null;}
+ long remainingMillis(){return Math.max(0,expires-android.os.SystemClock.elapsedRealtime());}
+ boolean isExpired(){return !isPaired()&&remainingMillis()==0;}
  final String code=RemoteProtocol.randomHex();
  final String address;
  private final ServerSocket listener;
@@ -17,16 +23,21 @@ final class CompanionServer implements AutoCloseable {
  private final Thread thread;
  CompanionServer(InetAddress ip,Receiver r)throws IOException{
   if(!ip.isSiteLocalAddress()||ip.isLoopbackAddress()||!(ip instanceof Inet4Address))throw new IOException("private IPv4 required");
-  address=ip.getHostAddress();receiver=r;listener=new ServerSocket();listener.bind(new InetSocketAddress(ip,PORT),4);
+  address=ip.getHostAddress();receiver=r;listener=new ServerSocket();listener.bind(new InetSocketAddress(ip,PORT),4);listener.setSoTimeout(1000);
   thread=new Thread(this::serve,"zapnoria-remote");thread.setDaemon(true);thread.start();
  }
- private void serve(){long window=0;int accepted=0;while(!closed){try(Socket s=listener.accept()){
+ private void serve(){long window=0;int accepted=0;while(!closed){if(isExpired()){close();return;}try(Socket s=listener.accept()){
    active=s;if(closed)return;if(!s.getInetAddress().isSiteLocalAddress())continue;s.setSoTimeout(1800);
    long now=android.os.SystemClock.elapsedRealtime();if(now-window>=1000){window=now;accepted=0;}if(++accepted>15)continue;
    String nonce=RemoteProtocol.randomHex();RemoteProtocol.writeLine(s.getOutputStream(),nonce);
    String[] frame=RemoteProtocol.readLine(s.getInputStream()).split(" ",-1);
    if(frame.length!=2||!RemoteProtocol.verify(code,nonce,frame[0],"cmd",frame[1]))continue;
-   if(!closed){if(!"PING".equals(frame[0]))receiver.command(frame[0]);RemoteProtocol.writeLine(s.getOutputStream(),RemoteProtocol.sign(code,nonce,frame[0],"ack"));}
+   if(closed||isExpired())continue;
+   boolean ping="PING".equals(frame[0]);
+   if(pairedAddress==null){if(!ping)continue;pairedAddress=s.getInetAddress();}
+   if(!pairedAddress.equals(s.getInetAddress()))continue;
+   if(!ping)receiver.command(frame[0]);
+   RemoteProtocol.writeLine(s.getOutputStream(),RemoteProtocol.sign(code,nonce,frame[0],"ack"));
   }catch(Exception ignored){}finally{active=null;}}}
  @Override public void close(){closed=true;try{listener.close();}catch(IOException ignored){}Socket s=active;if(s!=null)try{s.close();}catch(IOException ignored){}}
 }

@@ -18,7 +18,7 @@
   <string name="invalid_stream">URL de flux invalide</string>
   <string name="channel">Chaîne</string>
   <string name="about">À propos</string>
-  <string name="about_title">À propos de Zapnoria · 0.1.1</string>
+  <string name="about_title">À propos de Zapnoria · 0.1.2</string>
   <string name="about_close">Fermer</string>
   <string name="about_credits">AIO · Conception et ingénierie logicielle assistées par l’intelligence artificielle en Suisse. Développement open source sous direction humaine.\n\nTechnologies : Android Media3, HTML, CSS, JavaScript, Electron, NSIS, HLS.js, XMLTV et Web Crypto.\n\nRessources : IPTV-CH / WebTV, catalogue XMLTV et test HLS Mux. Merci à GitHub pour l’hébergement du code, des compilations et du site.\n\nSources externes facultatives : droits, abonnements et restrictions réseau applicables. Aucune affiliation à un fournisseur revendiquée.</string>
   <string name="channels">Chaînes</string>
@@ -60,6 +60,12 @@
   <string name="remote_enable">Activer la télécommande</string>
   <string name="remote_disable">Désactiver la télécommande</string>
   <string name="remote_network">Connectez d’abord la TV à un réseau IPv4 privé.</string>
-  <string name="remote_pair">Saisissez l’adresse IP et le code d’appairage dans Zapnoria Remote sur votre téléphone.</string>
+  <string name="remote_pair">Scannez le QR code TV dans Zapnoria Remote sur votre téléphone.</string>
   <string name="remote_revoke">Gardez ce code privé. La session se termine lorsque Zapnoria quitte le premier plan.</string>
+  <string name="remote_connected">Télécommande connectée. Pilotez Zapnoria depuis votre téléphone.</string>
+  <string name="remote_new_qr">Nouveau QR code</string>
+  <string name="remote_qr_hint">Ouvrez Zapnoria Remote sur votre téléphone et scannez ce code. Même réseau privé.</string>
+  <string name="remote_qr_label">QR code temporaire d’appairage Zapnoria</string>
+  <string name="remote_qr_timer">Expire dans</string>
+  <string name="remote_expired">QR expiré. Ouvrez à nouveau Appairer la télécommande.</string>
 </resources>

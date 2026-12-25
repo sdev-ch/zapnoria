@@ -94,3 +94,6 @@ Compact native zap overlay with channel artwork, responsive touch feedback for v
 
 ### Studio and Zapnoria Remote (0.1.2 candidate)
 TV-focused channel spotlight, separate mobile composition, structured settings and Android system-inset handling. A separate native Android Remote companion is built for an explicitly enabled local TV session. Pair under Settings → Security → Pair remote. See [the UX and security audit](docs/LEANBACK.md). The companion is experimental and not a system-wide TV remote. [Official downloads](https://sdev-ch.github.io/zapnoria/#download).
+
+### QR pairing (0.1.2 Preview 2 candidate)
+On TV open Settings → Security → Pair remote. In Zapnoria Remote scan the temporary QR. No manual IP or code entry; both devices need the same private network. Use matching Preview 2 or later APKs. QR expiry is 120 seconds before authentication; revoke on TV. Native and web About surfaces feature the original AIO vector and AI-assisted engineering credits. See [the audit](docs/LEANBACK.md).

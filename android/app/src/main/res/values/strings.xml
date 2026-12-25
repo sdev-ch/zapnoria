@@ -18,7 +18,7 @@
   <string name="invalid_stream">Invalid stream URL</string>
   <string name="channel">Channel</string>
   <string name="about">About</string>
-  <string name="about_title">About Zapnoria · 0.1.1</string>
+  <string name="about_title">About Zapnoria · 0.1.2</string>
   <string name="about_close">Close</string>
   <string name="about_credits">AIO · AI-assisted design and software engineering in Switzerland. Human-directed open-source development.\n\nTechnology: Android Media3, HTML, CSS, JavaScript, Electron, NSIS, HLS.js, XMLTV and Web Crypto.\n\nResources: IPTV-CH / WebTV, XMLTV directory and Mux HLS test. Thanks to GitHub for hosting the source, builds and website.\n\nExternal sources are optional. Rights, subscriptions and network restrictions apply. No provider affiliation is claimed.</string>
   <string name="channels">Channels</string>
@@ -60,6 +60,12 @@
   <string name="remote_enable">Enable remote</string>
   <string name="remote_disable">Disable remote</string>
   <string name="remote_network">Connect the TV to a private IPv4 network first.</string>
-  <string name="remote_pair">Enter the IP address and pairing code in Zapnoria Remote on your phone.</string>
+  <string name="remote_pair">Scan the TV QR code in Zapnoria Remote on your phone.</string>
   <string name="remote_revoke">Keep this code private. Session ends when Zapnoria leaves the foreground.</string>
+  <string name="remote_connected">Remote connected. Control Zapnoria from your phone.</string>
+  <string name="remote_new_qr">New QR code</string>
+  <string name="remote_qr_hint">Open Zapnoria Remote on your phone and scan this code. Same private network.</string>
+  <string name="remote_qr_label">Temporary Zapnoria pairing QR code</string>
+  <string name="remote_qr_timer">Expires in</string>
+  <string name="remote_expired">QR expired. Open Pair remote again.</string>
 </resources>
