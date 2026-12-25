@@ -27,7 +27,7 @@ final class CompanionServer implements AutoCloseable {
   thread=new Thread(this::serve,"zapnoria-remote");thread.setDaemon(true);thread.start();
  }
  private void serve(){long window=0;int accepted=0;while(!closed){if(isExpired()){close();return;}try(Socket s=listener.accept()){
-   active=s;if(closed)return;if(!s.getInetAddress().isSiteLocalAddress())continue;s.setSoTimeout(1800);
+   active=s;if(closed)return;if(!s.getInetAddress().isSiteLocalAddress())continue;s.setSoTimeout(1800);s.setTcpNoDelay(true);
    long now=android.os.SystemClock.elapsedRealtime();if(now-window>=1000){window=now;accepted=0;}if(++accepted>15)continue;
    String nonce=RemoteProtocol.randomHex();RemoteProtocol.writeLine(s.getOutputStream(),nonce);
    String[] frame=RemoteProtocol.readLine(s.getInputStream()).split(" ",-1);

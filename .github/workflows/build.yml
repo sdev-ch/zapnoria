@@ -360,7 +360,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG=v0.1.2-preview.2
+          TAG=v0.1.2-preview.3
           mkdir -p release
           test "$(find apk -type f -name '*.apk' | wc -l)" -eq 1
           cp "$(find apk -type f -name '*.apk')" release/Zapnoria-0.1.2-Android-Preview.apk

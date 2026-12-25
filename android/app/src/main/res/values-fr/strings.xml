@@ -68,4 +68,5 @@
   <string name="remote_qr_label">QR code temporaire d’appairage Zapnoria</string>
   <string name="remote_qr_timer">Expire dans</string>
   <string name="remote_expired">QR expiré. Ouvrez à nouveau Appairer la télécommande.</string>
+  <string name="reconnecting">Reconnexion</string>
 </resources>
