@@ -65,6 +65,9 @@ with sync_playwright() as pw:
  ctx.close()
  ctx,p,errors=make(False,{'width':390,'height':844})
  assert p.locator('html').get_attribute('data-device')=='mobile'
+ assert p.locator('nav .navbtn').count()==6
+ assert p.locator('nav').evaluate('(el)=>el.scrollWidth<=el.clientWidth')
+ p.locator('nav [data-action=more]').tap();assert p.locator('#moreNavigation').is_visible();p.locator('[data-more-page=guide]').tap();assert not p.locator('#moreNavigation').is_visible()
  p.locator('nav [data-action=settings]').click();p.locator('[data-tab=appearance]').click()
  p.get_by_role('button',name='Nebula').click()
  assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')

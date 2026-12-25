@@ -73,3 +73,6 @@ Use one low-end Android TV (2 GB if available), one capable TV/box, one mid-rang
 
 ## Current candidate vs backlog
 PULSE adds short theme-aware native transitions, channel search/last channel, tracks, aspect ratio, speed and stream info, resume strip and full same-media lineup. Existing Preview 2 remains available. The first PULSE PR failed Android Java forward-reference compilation; the correction uses a method reference and isolates remote arithmetic in RemoteNavigation. New JVM and instrumented tests are gates; full physical playback, native architecture modularization, complete translations, timeshift, recording, network media and stores are not yet delivered. No benchmarks claim to outperform a commercial product until measured.
+
+### Visual audit of CI capture (PULSE)
+The first CI screenshots revealed a narrow metadata grid cell in TV list view and a clipped nine-item phone navigation rail. The follow-up uses explicit TV row placement and six mobile destinations including a More dialog; the mobile test checks that the rail fits and the secondary guide is reachable by touch. These are UI checks, not a physical-device accessibility certification.
