@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 — PRISM candidate
+
+- Real web/Windows 1/2/4-view, selected audio, active-pane zapping, resource cleanup.
+- Glass player, side drawer, theme-aware creator signature, reduced motion support.
+- Version alignment, complete-release discovery and guarded emulator infrastructure retry.
+- Public binaries remain gated on the exact commit passing CI. See docs/PRISM.md.
+
 ## 0.1.0 — PULSE candidate
 
 - Device-specific TV and phone profiles, native channel drawer, remote shortcuts and experimental 2/4-view.

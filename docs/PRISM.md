@@ -1,0 +1,13 @@
+# PRISM 0.1.1
+## Severe self-audit
+PULSE Preview 3 was not published: Android TV emulator disconnected from ADB during connectedDebugAndroidTest. Web, Windows, Android build/lint and phone runtime were successful, and Pages was deployed. The previous release links remained on 0.1.0-preview.2. The earlier UI treated the browser as a secondary platform; this was not acceptable.
+## Delivered candidate
+- Web/Windows actual independent video sessions (1, 2 or 4), HLS per pane, bounded secondary buffers, active pane audio, previous/next and channel drawer for selected pane, cleanup on close, hidden tab pauses wall. Demo has two original loops and two labeled replay views, not four broadcasters.
+- Glass surfaces, short opacity/translation transitions, theme-aware inline AIO SVG and “By AIO / Open source” near wordmark. Reduced motion supported. Native TV retains lighter surfaces.
+- Android versionCode 5; 0.1.1 versionName, desktop package and player header aligned. Existing local storage keys preserved. Older debug APK signing may require uninstall; export vault first.
+- Latest-complete-release resolution across version numbers; fallback is known public Preview 2, never a guessed future download.
+- Android runtime gate retries a disconnected emulator once; actual test/assertion failures still block release.
+## Acceptance
+Existing tests plus Chromium real decoding in two and four simultaneous panes, exactly one unmuted pane, drawer without pausing, returning to single view and disposal. Existing native phone/TV emulator tests, JVM/Lint and Windows install smoke remain mandatory for public release. New public Pages exact revision checks include wall and creator mark. No physical device or provider throughput claims.
+## Remaining
+The project is a public preview candidate, not a store-certified or stable signed release. Multiview requires supported codecs, device capacity and provider permission. iOS, full native mobile library, persistent production signing, exhaustive translation, full PVR and physical performance remain open. The old standalone HTML in the repository is a historical snapshot; regenerate from scripts/standalone.cjs for the current source. Use the hosted player for demo files.

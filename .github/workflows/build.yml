@@ -2,7 +2,7 @@ name: Test, build Windows and Android, publish web
 on:
   push:
     branches: [main]
-    tags: ['v0.1.0']
+    tags: ['v0.1.1']
   pull_request:
   workflow_dispatch:
     inputs:
@@ -29,9 +29,11 @@ jobs:
         env:
           ZAP_REQUIRE_NETWORK: '1'
       - run: node scripts/downloads.cjs "$GITHUB_REPOSITORY"
+      - run: mkdir -p "$RUNNER_TEMP/zapnoria-pulse"
       - run: python tests/nova_browser.py
         env:
           ZAP_REQUIRE_NETWORK: '1'
+          ZAP_OUT: ${{ runner.temp }}/zapnoria-pulse
       - run: python tests/pulse_browser.py
         env:
           ZAP_OUT: ${{ runner.temp }}/zapnoria-pulse
@@ -155,6 +157,8 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Instrumented Android playback, storage and remote test
+        id: runtime_first
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -163,7 +167,37 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           emulator-boot-timeout: 600
-          script: gradle -p android :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.expectedTv=${{ matrix.expected_tv }}
+          script: bash scripts/android-runtime.sh ${{ matrix.expected_tv }} first
+      - name: Classify runtime result
+        id: runtime_classify
+        if: always()
+        shell: bash
+        run: |
+          retry=false
+          if [ "${{ steps.runtime_first.outcome }}" = failure ]; then
+            if [ ! -f "$RUNNER_TEMP/runtime-first.state" ] || grep -qx infrastructure "$RUNNER_TEMP/runtime-first.state"; then retry=true; fi
+          fi
+          echo "retry=$retry" >> "$GITHUB_OUTPUT"
+      - name: Retry emulator infrastructure failure once
+        id: runtime_retry
+        if: steps.runtime_first.outcome == 'failure' && steps.runtime_classify.outputs.retry == 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          emulator-boot-timeout: 600
+          script: bash scripts/android-runtime.sh ${{ matrix.expected_tv }} retry
+      - name: Require successful Android runtime test
+        if: always()
+        shell: bash
+        run: |
+          if [ "${{ steps.runtime_first.outcome }}" = success ] && grep -qx passed "$RUNNER_TEMP/runtime-first.state"; then exit 0; fi
+          if [ "${{ steps.runtime_retry.outcome }}" = success ] && grep -qx passed "$RUNNER_TEMP/runtime-retry.state"; then exit 0; fi
+          echo 'Android runtime validation failed; public release blocked.' >&2
+          exit 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -171,6 +205,8 @@ jobs:
           path: |
             android/app/build/reports/androidTests/
             android/app/build/outputs/androidTest-results/
+            ${{ runner.temp }}/runtime-*.log
+            ${{ runner.temp }}/runtime-*.state
           if-no-files-found: ignore
   windows:
     runs-on: windows-latest
@@ -243,17 +279,19 @@ jobs:
           base = os.environ['PAGE_URL'].rstrip('/') + '/'
           sha = os.environ['EXPECTED_SHA']
           def get(path):
-              req = urllib.request.Request(base + path + '?build=' + sha, headers={'Cache-Control': 'no-cache', 'User-Agent': 'Zapnoria-CI/0.1.0'})
+              req = urllib.request.Request(base + path + '?build=' + sha, headers={'Cache-Control': 'no-cache', 'User-Agent': 'Zapnoria-CI/0.1.1'})
               with urllib.request.urlopen(req, timeout=12) as r:
                   if r.status != 200: raise RuntimeError(f'{path}: HTTP {r.status}')
                   return r.read(2 * 1024 * 1024)
           for attempt in range(12):
               try:
-                  assert json.loads(get('build.json')) == {'version': '0.1.0', 'commit': sha}, 'revision not propagated'
+                  assert json.loads(get('build.json')) == {'version': '0.1.1', 'commit': sha}, 'revision not propagated'
                   assert '🇲🇦 MA · العربية' in get('').decode('utf-8'), 'landing language option missing'
                   assert b'id="app"' in get('player.html'), 'player missing'
                   assert b'aio-signature' in get('') and b'aio-signature' in get('app.js'), 'Inline AIO signature missing'
                   assert b'webtv.m3u' in get('sources.js'), 'Swiss WebTV preset missing'
+                  assert b'id="wallStage"' in get('player.html') and b'function setWall' in get('app.js'), 'MultiView missing'
+                  assert b'By AIO' in get('app.js'), 'Creator signature missing'
                   assert '🇲🇦 MA · العربية' in get('app.js').decode('utf-8'), 'player language option missing'
                   assert get('demo/aurora.webm').startswith(bytes.fromhex('1a45dfa3')), 'demo media missing'
                   print('PASS: public HTTPS landing, player, Morocco language label, WebM and exact deployed revision')
@@ -288,7 +326,7 @@ jobs:
     permissions:
       contents: write
     concurrency:
-      group: zapnoria-public-preview-3
+      group: zapnoria-public-preview-011
       cancel-in-progress: false
     steps:
       - uses: actions/download-artifact@v4
@@ -305,17 +343,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG=v0.1.0-preview.3
+          TAG=v0.1.1-preview.1
           mkdir -p release
           test "$(find apk -type f -name '*.apk' | wc -l)" -eq 1
-          cp "$(find apk -type f -name '*.apk')" release/Zapnoria-0.1.0-Android-Preview.apk
-          cp windows/Zapnoria-0.1.0-Windows-x64-Setup.exe windows/Zapnoria-0.1.0-Windows-x64-Portable.exe windows/SHA256SUMS-WINDOWS.txt windows/WINDOWS-SIGNATURES.txt release/
-          (cd release && sha256sum -c SHA256SUMS-WINDOWS.txt && sha256sum Zapnoria-0.1.0-Android-Preview.apk > SHA256SUMS-ANDROID.txt)
+          cp "$(find apk -type f -name '*.apk')" release/Zapnoria-0.1.1-Android-Preview.apk
+          cp windows/Zapnoria-0.1.1-Windows-x64-Setup.exe windows/Zapnoria-0.1.1-Windows-x64-Portable.exe windows/SHA256SUMS-WINDOWS.txt windows/WINDOWS-SIGNATURES.txt release/
+          (cd release && sha256sum -c SHA256SUMS-WINDOWS.txt && sha256sum Zapnoria-0.1.1-Android-Preview.apk > SHA256SUMS-ANDROID.txt)
           cat > release-notes.md <<'NOTES'
-          # Zapnoria 0.1.0 — PULSE public preview
+          # Zapnoria 0.1.1 — PRISM public preview
           Designed and developed by [AIO](https://aio.sdev.ch).
 
-          Windows x64 guided installer and portable executable; Android / Android TV debug APK. Web, Windows install/launch/uninstall smoke tests, Android compile/lint/unit tests and Android phone/TV emulator instrumentation passed in this workflow. Physical hardware and provider acceptance remain pending. No IPTV subscription or third-party channels included.
+          Windows x64 guided installer and portable executable; Android / Android TV debug APK. Web single/dual/quad playback, Windows install/launch/uninstall smoke tests, Android compile/lint/unit tests and Android phone/TV emulator instrumentation passed in this workflow. Physical hardware and provider acceptance remain pending. No IPTV subscription or third-party channels included.
 
           **Preview, not a stable signed release.** Windows Authenticode status is reported in WINDOWS-SIGNATURES.txt. Android is debug-signed; a later build may require uninstalling the existing app. Keep credentials backed up securely. Real device and provider playback acceptance is not yet complete. Do not disable security protections. Verify SHA-256 before installing.
 
@@ -326,7 +364,7 @@ jobs:
             echo "Preview tag already exists; refusing to overwrite immutable binaries." >&2
             exit 1
           fi
-          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Zapnoria 0.1.0 PULSE — Public Preview 3' --notes-file release-notes.md --prerelease --draft
+          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Zapnoria 0.1.1 PRISM — Public Preview 1' --notes-file release-notes.md --prerelease --draft
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets | length' | grep -qx 6
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,isDraft,isPrerelease,assets --jq 'if (.isDraft == false and .isPrerelease == true and (.assets | length) == 6) then . else error("Preview publication verification failed") end' 

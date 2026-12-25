@@ -1,21 +1,24 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 'use strict';
-// Never point to draft or missing assets. Offline/API-rate-limit fallback is the known published Preview 2.
+// Only complete, published releases. Offline fallback links stay on the last known public version.
 (async()=>{
  const owner='sdev-ch/zapnoria',root='https://github.com/'+owner+'/releases/download/';
- const required=['Zapnoria-0.1.0-Android-Preview.apk','Zapnoria-0.1.0-Windows-x64-Setup.exe','Zapnoria-0.1.0-Windows-x64-Portable.exe','SHA256SUMS-ANDROID.txt','SHA256SUMS-WINDOWS.txt','WINDOWS-SIGNATURES.txt'];
+ const tagPattern=/^v(\d+)\.(\d+)\.(\d+)(?:-preview\.(\d+))?$/;
+ const suffixes=['Android-Preview.apk','Windows-x64-Setup.exe','Windows-x64-Portable.exe'];
+ const fixed=['SHA256SUMS-ANDROID.txt','SHA256SUMS-WINDOWS.txt','WINDOWS-SIGNATURES.txt'];
+ const parse=r=>{const m=tagPattern.exec(r?.tag_name||'');return m?{r,version:m.slice(1,4).join('.'),rank:[...m.slice(1,4).map(Number),m[4]===undefined?Number.MAX_SAFE_INTEGER:Number(m[4])]}:null;};
+ const cmp=(a,b)=>{for(let i=0;i<4;i++)if(a.rank[i]!==b.rank[i])return b.rank[i]-a.rank[i];return 0;};
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),4000);
  try{
   const response=await fetch('https://api.github.com/repos/'+owner+'/releases?per_page=30',{signal:ctrl.signal,credentials:'omit',referrerPolicy:'no-referrer'});
-  if(!response.ok)return;
-  const data=await response.json();if(!Array.isArray(data))return;
-  const list=data.filter(r=>!r.draft&&/^v0\.1\.0-preview\.\d+$/.test(r.tag_name||'')&&Array.isArray(r.assets))
-   .sort((a,b)=>Number(b.tag_name.split('.').at(-1))-Number(a.tag_name.split('.').at(-1)));
-  const latest=list.find(r=>required.every(name=>r.assets.some(a=>a.name===name&&a.state==='uploaded'&&a.size>0&&a.browser_download_url===root+r.tag_name+'/'+name)));
+  if(!response.ok)return;const data=await response.json();if(!Array.isArray(data))return;
+  const candidates=data.filter(r=>!r.draft&&Array.isArray(r.assets)).map(parse).filter(Boolean).sort(cmp);
+  const latest=candidates.find(({r,version})=>[...suffixes.map(s=>'Zapnoria-'+version+'-'+s),...fixed].every(name=>r.assets.some(a=>a.name===name&&a.state==='uploaded'&&a.size>0&&a.browser_download_url===root+r.tag_name+'/'+name)));
   if(!latest)return;
   for(const a of document.querySelectorAll('a[href^="'+root+'"]')){
-   const name=a.href.split('/').at(-1);if(required.includes(name))a.href=root+latest.tag_name+'/'+name;
+    const old=a.href.split('/').at(-1),suffix=suffixes.find(s=>old.endsWith('-'+s)),name=suffix?'Zapnoria-'+latest.version+'-'+suffix:old;
+    if(suffix||fixed.includes(name))a.href=root+latest.r.tag_name+'/'+name;
   }
-  for(const el of document.querySelectorAll('[data-release-tag]'))el.textContent=latest.tag_name;
+  for(const el of document.querySelectorAll('[data-release-tag]'))el.textContent=latest.r.tag_name;
  }catch{}finally{clearTimeout(timer);}
 })();

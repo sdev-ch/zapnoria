@@ -1,4 +1,4 @@
-# ZAPNORIA · 0.1.0 — Aurora
+# ZAPNORIA · 0.1.1 — PRISM
 
 **AIO — [aio.sdev.ch](https://aio.sdev.ch)** · [GitHub](https://github.com/sdev-ch/zapnoria) · [Actions](https://github.com/sdev-ch/zapnoria/actions) · [Releases](https://github.com/sdev-ch/zapnoria/releases) · [Web portal (after deployment)](https://sdev-ch.github.io/zapnoria/)
 
@@ -44,7 +44,7 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 
 Le dépôt public GitHub peut héberger le portail statique via Pages et compiler via Actions. La publication est volontaire et conditionnée aux tests ; la release signée est créée en brouillon. Aucun flux vidéo ni secret n'est hébergé sur GitHub. Consultez les procédures détaillées en anglais dans [LOCAL-TEST.md](LOCAL-TEST.md) et [RELEASE.md](RELEASE.md).
 
-**Statut :** version candidate locale 0.1.0, reprenant Aurora sans supprimer ses fonctionnalités. APK non compilé ici, lecture réseau réelle et télécommande physique non validées ; GitHub non publié. Licence Apache-2.0 ; nom provisoire sous réserve de vérification juridique.
+**Statut :** candidat 0.1.1. Les téléchargements réellement publiés sont disponibles dans [GitHub Releases](https://github.com/sdev-ch/zapnoria/releases). Signature de production et tests physiques restent à valider. Licence Apache-2.0. Voir [PRISM](PRISM.md).
 
 ## Windows grand public
 
@@ -55,3 +55,7 @@ La distribution Windows 10/11 64 bits visée comprend un installateur graphique 
 La [vitrine](https://sdev-ch.github.io/zapnoria/) précède désormais le [lecteur Web](https://sdev-ch.github.io/zapnoria/player.html). Le bouton de démonstration ouvre deux vidéos originales WebM intégrées, pas des chaînes tierces. Les listes suisses et les 61 pays EPG sont des choix facultatifs, jamais téléchargés automatiquement. Les listes opérateurs ne sont pas des abonnements gratuits et certains formats/réseaux ne sont pas compatibles avec ce lecteur. Anglais/français principaux, neuf langues supplémentaires partiellement traduites. Les fichiers XMLTV gzip sont limités et filtrés. Pour une source gzip sans CORS, importer le fichier localement. Les vidéos locales dépendent des codecs de l'appareil. [Détails techniques](NOVA.md).
 
 **Crédits :** [AIO](https://aio.sdev.ch), [IPTV-CH WebTV](https://github.com/iptv-ch/iptv-ch.github.io), [catalogue XMLTV](https://ge.m3uiptv.com/epg-tv-xml/), [Mux HLS](https://test-streams.mux.dev/). Merci à GitHub pour l’hébergement, les compilations et Pages. Les sources restent facultatives et soumises aux droits et restrictions.
+
+## PRISM 0.1.1
+
+Multivue Web et Windows (1/2/4 sessions vidéo, sélection audio, fermeture et libération des lecteurs), panneaux transparents, signature vectorielle By AIO et transitions courtes. Android conserve la navigation native PULSE.

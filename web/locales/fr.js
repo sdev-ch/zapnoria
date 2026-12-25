@@ -289,3 +289,5 @@ Object.assign(window.ZFrench,{Subscriptions:'Abonnements','Private sources requi
 Object.assign(window.ZFrench,{'Last channel':'Dernière chaîne',Resume:'Reprendre'});
 
 Object.assign(window.ZFrench,{More:'Plus'});
+
+Object.assign(window.ZFrench,{'Select screen':'Sélectionner un écran','Stream incompatible with this browser':'Flux incompatible avec ce navigateur','HLS unavailable':'HLS indisponible','Single view':'Vue simple','Two views':'Deux écrans','Four views':'Quatre écrans'});

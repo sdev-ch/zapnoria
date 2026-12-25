@@ -1,4 +1,4 @@
-# ZAPNORIA · 0.1.0 — Aurora
+# ZAPNORIA · 0.1.1 — PRISM
 
 **AIO — [aio.sdev.ch](https://aio.sdev.ch)** · [GitHub](https://github.com/sdev-ch/zapnoria) · [Actions](https://github.com/sdev-ch/zapnoria/actions) · [Releases](https://github.com/sdev-ch/zapnoria/releases) · [Web portal (after deployment)](https://sdev-ch.github.io/zapnoria/)
 
@@ -11,7 +11,7 @@ Zapnoria provides an original, remote-friendly interface for your authorized IPT
 
 ## Windows — for everyone
 
-The planned Windows 10/11 64-bit distribution includes a guided, self-contained NSIS installer and a portable executable. **End users do not install Node.js or run commands.** Download the Setup executable from GitHub Releases once published; choose English/French, install, launch from the Start menu or desktop. The application uses the same Aurora UI and stores preferences locally. See [Windows guide](docs/WINDOWS.md). Windows CI has successfully produced and smoke-tested Setup and Portable packages. The public preview will be available at [v0.1.0-preview.2](https://github.com/sdev-ch/zapnoria/releases/tag/v0.1.0-preview.2); final signing and physical-device acceptance remain separate.
+The planned Windows 10/11 64-bit distribution includes a guided, self-contained NSIS installer and a portable executable. **End users do not install Node.js or run commands.** Download the Setup executable from GitHub Releases once published; choose English/French, install, launch from the Start menu or desktop. The application uses the same Aurora UI and stores preferences locally. See [Windows guide](docs/WINDOWS.md). Windows CI has successfully produced and smoke-tested Setup and Portable packages. The previous public preview is available at [v0.1.0-preview.2](https://github.com/sdev-ch/zapnoria/releases/tag/v0.1.0-preview.2); final signing and physical-device acceptance remain separate.
 
 For a quick offline UI preview on Windows, double-click `Start-Preview.cmd` or `Zapnoria-Preview.html`. This is a browser demo, not the desktop app and not a full streaming test.
 
@@ -74,7 +74,7 @@ No DRM bypass, custom DRM, compressed XMLTV, Stalker/MAG, Bearer header playback
 
 Java 17, Gradle 8.11.1, Android SDK 35. Build with `gradle -p android :app:assembleDebug :app:lintDebug` after installing and vendoring the web dependency. See the [local guide](docs/LOCAL-TEST.md). GitHub Actions builds and tests; Pages deployment is manually initiated after successful web, Windows and Android jobs. A tagged build prepares a draft release with Windows Setup/Portable executables, signature report, signed APK and SHA256 checksums, provided the signing secrets are configured. See [publication steps](docs/RELEASE.md).
 
-**Status:** development candidate, not a production release. The version is deliberately consolidated at 0.1.0; Android versionCode 3 allows upgrades from earlier local previews if signed by the same key. Android has not been compiled or tested here; real streams, GitHub Actions and publication remain unverified. See the [audit](docs/AUDIT.md).
+**Status:** 0.1.1 public-preview candidate. Source is current; download the latest actually published binaries from [GitHub Releases](https://github.com/sdev-ch/zapnoria/releases). Android/Windows signatures and real-device acceptance remain separate. See [PRISM](docs/PRISM.md).
 
 ## Privacy and license
 
@@ -96,3 +96,7 @@ Technical references: [Android TV](https://developer.android.com/training/tv/sta
 See [NOVA implementation and validation](docs/NOVA.md). Designed & developed by [AIO](https://aio.sdev.ch). No IPTV provider affiliation is claimed.
 
 **Credits:** [AIO](https://aio.sdev.ch), [IPTV-CH WebTV](https://github.com/iptv-ch/iptv-ch.github.io), [XMLTV directory](https://ge.m3uiptv.com/epg-tv-xml/), [Mux HLS](https://test-streams.mux.dev/). Thanks to GitHub for source hosting, builds and Pages. External sources are optional and subject to rights and network restrictions.
+
+## PRISM 0.1.1
+
+Web and Windows now have real 1/2/4-view playback with independent sessions, one selected audio source, a glass channel drawer and a discreet By AIO / Open source mark. The showcase uses two original clips and two replay views; provider streams must support simultaneous connections. Android retains native PULSE navigation. See [PRISM](docs/PRISM.md).
