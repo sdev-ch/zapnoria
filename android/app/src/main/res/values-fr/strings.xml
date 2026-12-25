@@ -45,4 +45,10 @@
   <string name="zoom">Zoom</string>
   <string name="speed_unavailable">Vitesse disponible uniquement pour les médias navigables.</string>
   <string name="screen">Écran</string>
+  <string name="view_layout">Disposition des écrans</string>
+  <string name="single_view">Un écran</string>
+  <string name="dual_view">Deux écrans</string>
+  <string name="quad_view">Quatre écrans</string>
+  <string name="pause_action">Pause</string>
+  <string name="play_action">Lire</string>
 </resources>

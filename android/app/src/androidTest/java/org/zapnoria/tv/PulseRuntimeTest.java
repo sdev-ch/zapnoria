@@ -62,7 +62,7 @@ public class PulseRuntimeTest {
        assertTrue("Local WebM first frame not rendered",ready.get());
        sc.onActivity(a->{
           View controls=(View)field(a,"controls");controls.setVisibility(View.GONE);((View)field(a,"playerView")).requestFocus();
-          key(a,KeyEvent.KEYCODE_CHANNEL_UP);assertEquals(View.VISIBLE,((View)field(a,"zapBanner")).getVisibility());assertEquals(View.GONE,controls.getVisibility());key(a,KeyEvent.KEYCODE_CHANNEL_DOWN);
+          key(a,KeyEvent.KEYCODE_CHANNEL_UP);assertEquals(View.VISIBLE,((View)field(a,"zapBanner")).getVisibility());assertEquals(View.GONE,controls.getVisibility());View banner=(View)field(a,"zapBanner");assertTrue(banner.getLayoutParams().height<=Math.round(38*a.getResources().getDisplayMetrics().density));key(a,KeyEvent.KEYCODE_CHANNEL_DOWN);
           key(a,KeyEvent.KEYCODE_DPAD_LEFT);assertEquals(View.VISIBLE,((View)field(a,"drawer")).getVisibility());
           ListView list=(ListView)field(a,"channelList");assertEquals(4,list.getCount());
           assertTrue(list.performItemClick(list.getChildAt(0),1,1));assertEquals(1,((int[])field(a,"paneChannels"))[0]);

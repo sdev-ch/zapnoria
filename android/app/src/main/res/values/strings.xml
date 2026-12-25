@@ -45,4 +45,10 @@
   <string name="zoom">Zoom</string>
   <string name="speed_unavailable">Speed is available only for seekable media.</string>
   <string name="screen">Screen</string>
+  <string name="view_layout">Screen layout</string>
+  <string name="single_view">Single screen</string>
+  <string name="dual_view">Two screens</string>
+  <string name="quad_view">Four screens</string>
+  <string name="pause_action">Pause</string>
+  <string name="play_action">Play</string>
 </resources>
