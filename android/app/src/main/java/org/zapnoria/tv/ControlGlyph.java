@@ -12,8 +12,9 @@ import androidx.annotation.NonNull;
 
 /** Compact native counterpart of the local SVG command family. */
 final class ControlGlyph extends Drawable {
-    private final String kind;private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
-    ControlGlyph(String kind,int color){this.kind=kind;paint.setColor(color);paint.setStrokeWidth(1.8f);paint.setStrokeCap(Paint.Cap.ROUND);paint.setStrokeJoin(Paint.Join.ROUND);paint.setStyle(Paint.Style.STROKE);}
+    private final String kind;private final int size;private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+    ControlGlyph(String kind,int color){this(kind,color,24);}
+    ControlGlyph(String kind,int color,int size){this.kind=kind;this.size=size;paint.setColor(color);paint.setStrokeWidth(1.8f);paint.setStrokeCap(Paint.Cap.ROUND);paint.setStrokeJoin(Paint.Join.ROUND);paint.setStyle(Paint.Style.STROKE);}
     private void path(Canvas c,float... v){Path p=new Path();p.moveTo(v[0],v[1]);for(int i=2;i<v.length;i+=2)p.lineTo(v[i],v[i+1]);c.drawPath(p,paint);}
     @Override public void draw(@NonNull Canvas c){Rect r=getBounds();c.save();c.translate(r.left,r.top);c.scale(r.width()/24f,r.height()/24f);
         switch(kind){
@@ -32,5 +33,7 @@ final class ControlGlyph extends Drawable {
     }
     @Override public void setAlpha(int alpha){paint.setAlpha(alpha);invalidateSelf();}
     @Override public void setColorFilter(ColorFilter filter){paint.setColorFilter(filter);invalidateSelf();}
+    @Override public int getIntrinsicWidth(){return size;}
+    @Override public int getIntrinsicHeight(){return size;}
     @Override public int getOpacity(){return PixelFormat.TRANSLUCENT;}
 }
