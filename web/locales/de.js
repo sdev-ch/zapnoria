@@ -63,3 +63,5 @@ window.ZGlobal["de"] = {
   "Incorrect PIN": "Falsche PIN",
   "Enter six digits.": "Sechs Ziffern eingeben."
 };
+
+Object.assign(window.ZGlobal["de"],{"Choose channel":"Sender wählen","Screen":"Bildschirm","Exit full screen":"Vollbild verlassen","Open source":"Open Source","IO · Independent software engineering in Switzerland.":"IO · Unabhängige Softwareentwicklung in der Schweiz."});
