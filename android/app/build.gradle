@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 android {
     namespace 'org.zapnoria.tv'
     compileSdk 35
-    defaultConfig { applicationId 'org.zapnoria.tv'; minSdk 23; targetSdk 35; versionCode 4; versionName '0.1.0' }
+    defaultConfig { applicationId 'org.zapnoria.tv'; minSdk 23; targetSdk 35; versionCode 4; versionName '0.1.0'; testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     sourceSets { main { assets.srcDirs = ['../../web'] } }
     // Optional persistent preview certificate; never commit its private key.
@@ -16,6 +16,10 @@ android {
     }
 }
 dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test:core:1.6.1'
     implementation 'androidx.webkit:webkit:1.12.1'
     implementation 'androidx.media3:media3-exoplayer:1.6.1'
     implementation 'androidx.media3:media3-exoplayer-hls:1.6.1'

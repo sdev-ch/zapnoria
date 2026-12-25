@@ -285,3 +285,5 @@ Object.assign(window.ZFrench,{
 });
 
 Object.assign(window.ZFrench,{Subscriptions:'Abonnements','Private sources require encrypted storage or vault export.':'Les sources privées nécessitent un stockage chiffré ou un export du coffre.'});
+
+Object.assign(window.ZFrench,{'Last channel':'Dernière chaîne',Resume:'Reprendre'});

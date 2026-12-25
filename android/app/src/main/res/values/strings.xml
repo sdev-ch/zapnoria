@@ -29,4 +29,19 @@
   <string name="multiview_error">Decoder or stream unavailable</string>
   <string name="controls">Controls</string>
   <string name="export_done">File saved</string>
+  <string name="player_options">Options</string>
+  <string name="find_channel">Find</string>
+  <string name="last_channel">Last channel</string>
+  <string name="audio_tracks">Audio tracks</string>
+  <string name="subtitle_tracks">Subtitles</string>
+  <string name="picture_mode">Picture format</string>
+  <string name="playback_speed">Playback speed</string>
+  <string name="stream_info">Stream information</string>
+  <string name="automatic">Automatic</string>
+  <string name="off">Off</string>
+  <string name="track">Track</string>
+  <string name="fit">Fit</string>
+  <string name="fill">Fill</string>
+  <string name="zoom">Zoom</string>
+  <string name="speed_unavailable">Speed is available only for seekable media.</string>
 </resources>

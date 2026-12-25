@@ -53,7 +53,14 @@ with sync_playwright() as pw:
  p.get_by_role('button',name='Lock now').click();p.locator('nav [data-action=settings]').click();assert p.locator('#pinDialog').is_visible()
  p.locator('#pinOld').fill('111111');p.locator('#pinForm [type=submit]').click();p.get_by_text('Incorrect PIN',exact=True).wait_for()
  p.locator('#pinOld').fill('482716');p.locator('#pinForm [type=submit]').click();p.locator('#pinDialog').wait_for(state='hidden')
- p.locator('[data-tab=sources]').click();p.screenshot(path=str(OUT/'Zapnoria-Pulse-TV-Settings.png'),animations='disabled')
+ p.locator('[data-tab=sources]').click();p.locator('#sourceName').fill('Unsaved form');p.locator('[data-tab=guide]').click();p.locator('[data-tab=sources]').click();assert p.locator('#sourceName').input_value()=='Unsaved form';p.screenshot(path=str(OUT/'Zapnoria-Pulse-TV-Settings.png'),animations='disabled')
+ # Check remembered PIN after a reload; source data must remain available.
+ p.reload();p.wait_for_function('cfg.channels.length===3');p.locator('nav [data-action=settings]').click();assert p.locator('#pinDialog').is_visible();p.locator('#pinCancel').click();assert not p.locator('#pinDialog').is_visible()
+ # Large provider library: page size is bounded, all groups remain reachable from the player bridge.
+ p.evaluate('''()=>{const large=['#EXTM3U',...Array.from({length:1200},(_,i)=>'#EXTINF:-1 group-title="Group '+(i%8)+'",Stress '+i+'\\nhttps://example.test/live-test/'+i+'.m3u8')].join('\\n');addM3u(large,'Stress test','', '',true);nav('live','Group 0')}''')
+ assert p.locator('.tile').count()<=24
+ p.locator('.tile').first.click();assert p.evaluate('nativePlayback.rows.length>=1200')
+ p.screenshot(path=str(OUT/'Zapnoria-Pulse-TV-Library.png'),animations='disabled')
  assert not errors,errors
  ctx.close()
  ctx,p,errors=make(False,{'width':390,'height':844})

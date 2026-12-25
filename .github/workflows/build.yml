@@ -5,6 +5,11 @@ on:
     tags: ['v0.1.0']
   pull_request:
   workflow_dispatch:
+    inputs:
+      publish_preview:
+        description: 'Publish the next immutable public preview after all checks'
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -75,7 +80,15 @@ jobs:
             trap 'rm -f "$ZAP_PREVIEW_KEYSTORE"' EXIT
             printf '%s' "$PREVIEW_KEYSTORE_B64" | base64 -d > "$ZAP_PREVIEW_KEYSTORE"
           fi
-          gradle -p android :app:assembleDebug :app:lintDebug
+          gradle -p android :app:assembleDebug :app:lintDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zapnoria-android-test-reports
+          path: |
+            android/app/build/reports/lint-results-debug.html
+            android/app/build/test-results/testDebugUnitTest/
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
           name: zapnoria-preview-apk
@@ -102,6 +115,63 @@ jobs:
           path: |
             Zapnoria.apk
             SHA256SUMS.txt
+  android-runtime:
+    needs: [android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: phone
+            target: google_apis
+            arch: x86_64
+            expected_tv: 'false'
+          - device: tv
+            target: android-tv
+            arch: x86
+            expected_tv: 'true'
+    name: android-runtime (${{ matrix.device }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts && npm run vendor
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Instrumented Android playback, storage and remote test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          emulator-boot-timeout: 600
+          script: gradle -p android :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.expectedTv=${{ matrix.expected_tv }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zapnoria-runtime-${{ matrix.device }}
+          path: |
+            android/app/build/reports/androidTests/
+            android/app/build/outputs/androidTest-results/
+          if-no-files-found: ignore
   windows:
     runs-on: windows-latest
     timeout-minutes: 30
@@ -152,6 +222,9 @@ jobs:
     permissions:
       pages: write
       id-token: write
+    concurrency:
+      group: zapnoria-pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -208,8 +281,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
   public-preview:
-    needs: [web, android, windows, pages]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-preview]')
+    needs: [web, android, android-runtime, windows, pages]
+    if: github.ref == 'refs/heads/main' && ((github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-preview]')) || (github.event_name == 'workflow_dispatch' && inputs.publish_preview == true))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -242,7 +315,7 @@ jobs:
           # Zapnoria 0.1.0 — PULSE public preview
           Designed and developed by [AIO](https://aio.sdev.ch).
 
-          Windows x64 guided installer and portable executable; Android / Android TV debug APK. Web, Windows install/launch/uninstall smoke tests and Android compile/lint passed in this workflow. No IPTV subscription or third-party channels included.
+          Windows x64 guided installer and portable executable; Android / Android TV debug APK. Web, Windows install/launch/uninstall smoke tests, Android compile/lint/unit tests and Android phone/TV emulator instrumentation passed in this workflow. Physical hardware and provider acceptance remain pending. No IPTV subscription or third-party channels included.
 
           **Preview, not a stable signed release.** Windows Authenticode status is reported in WINDOWS-SIGNATURES.txt. Android is debug-signed; a later build may require uninstalling the existing app. Keep credentials backed up securely. Real device and provider playback acceptance is not yet complete. Do not disable security protections. Verify SHA-256 before installing.
 

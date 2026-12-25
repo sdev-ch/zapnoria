@@ -36,3 +36,14 @@ html[data-device=mobile] .main{padding-bottom:88px}html[data-device=mobile] .rai
 @media(max-width:520px){.playerbar{flex-wrap:wrap}.playerbar>div{flex:1;min-width:0}.playerbar #channelDrawerBtn{font-size:11px;padding:7px}.drawer-channel small{display:none}}
 
 @media(min-width:801px){html:not([data-device=tv]) .settings-tabs{grid-template-columns:repeat(7,minmax(0,1fr))}}.pin-active{border-color:var(--accent)!important}html[data-device=tv] .rail .brand{display:block}html[data-device=tv] .rail{width:auto}html[data-device=tv] .navbtn{max-width:none}html[data-device=mobile] button,html[data-device=mobile] a,html[data-device=mobile] select{touch-action:manipulation}html[data-device=mobile] .navbtn{min-height:48px}html[data-device=tv] .settings-pages .panel{border-radius:14px;box-shadow:none}html[data-device=tv] .tile{contain:layout paint style}html[data-device=tv] .primary{box-shadow:none}
+
+/* PULSE motion language — no layout animation, no continuous TV effects. */
+.resume-strip{display:flex;align-items:center;gap:14px;margin:5px 0 18px;padding:14px 16px;border-radius:15px;background:linear-gradient(110deg,var(--panel),var(--flare));border:1px solid var(--line)}.resume-strip strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}.resume-live{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:750;color:var(--accent);white-space:nowrap}.resume-live i{width:7px;height:7px;border-radius:100%;background:var(--accent)}.resume-strip .primary{min-height:42px;padding:8px 14px}
+#webChannelsDialog[open],#aboutDialog[open],#pinDialog[open],#tvPicker[open]{animation:pulse-in 160ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes pulse-in{from{opacity:.72;transform:translateY(7px)}to{opacity:1;transform:none}}
+html[data-device=tv] #tvPicker[open],html[data-device=tv] #pinDialog[open]{animation:none}
+html[data-device=tv] .settings-tab[aria-selected=true]{box-shadow:inset 0 -3px var(--accent);background:var(--panel)}
+html[data-device=tv] .tilewrap:focus-within{z-index:1}html[data-device=tv] .tile:focus-visible{background:linear-gradient(110deg,var(--panel),var(--flare))}
+html[data-device=tv] .resume-strip{padding:9px 14px}.playerbar #lastChannelBtn{white-space:nowrap}
+@media(max-width:520px){.resume-strip{flex-wrap:wrap;gap:8px}.resume-strip .primary{margin-inline-start:auto}.resume-live{flex-basis:100%}.playerbar #lastChannelBtn{font-size:11px;padding:7px}.settings-tab{min-height:48px}}
+@media(prefers-reduced-motion:reduce){#webChannelsDialog[open],#aboutDialog[open],#pinDialog[open],#tvPicker[open]{animation:none!important}}

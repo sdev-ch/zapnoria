@@ -30,3 +30,7 @@ Shared parser/guide/settings model, device-specific CSS profiles and native Medi
 - Release: no public upgrade before tests are checked; do not overwrite existing release assets.
 ## Stores
 [Android TV quality](https://developer.android.com/develop/adaptive-apps/quality-guidelines/tv-app-quality) and [target API](https://developer.android.com/google/play/requirements/target-sdk): check current requirements, AAB, production signing, API level, Play Console, privacy/Data safety and TV acceptance before submission. API 35 preview is not a claim of current mobile Play eligibility. [Microsoft Store Win32](https://learn.microsoft.com/en-us/windows/apps/distribute-through-store/how-to-distribute-your-win32-app-through-microsoft-store): choose MSIX or compliant signed EXE, Partner Center and certification. [Apple](https://developer.apple.com/app-store/review/guidelines/): iPhone later, shared protocol model with AVPlayer/SwiftUI-specific UX and Apple testing; not in PULSE scope.
+
+## Expanded quality contract
+
+See [BENCHMARK.md](BENCHMARK.md) for 11 product references, requirements, performance protocol and explicit backlog. Preview 3 now requires Android phone and TV emulator instrumentation in addition to existing build and browser tests. Physical devices remain a separate acceptance gate.
