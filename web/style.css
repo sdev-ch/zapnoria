@@ -72,3 +72,6 @@ html[data-device=tv] #player,html[data-device=tv] #webChannelsDialog{backdrop-fi
 @media(prefers-reduced-motion:reduce){#player[open],#webChannelsDialog[open]{animation:none!important}html:not([data-device=tv]) .tile{transition:none!important;transform:none!important}}
 
 #player #wallStage[data-count="4"] video{max-height:31dvh}#player #wallStage[data-count="2"] video{max-height:60dvh}.wall-pane[data-selected=true] .wall-select{color:var(--accent)}@media(max-width:700px){#player #wallStage[data-count="4"] video{max-height:26dvh}.by-aio{padding:4px}.by-aio span{font-size:10px}.topbar{height:auto;min-height:58px;flex-wrap:wrap}}
+
+/* Refine command-bar proportions from the real CI capture. */
+#player .playerbar>.wall-switch{flex:0 0 auto;width:auto}#player .playerbar>div:first-of-type{flex:1 1 auto}#player .playerbar .wall-switch button{min-width:38px}.wall-switch::before{content:'MULTIVIEW';font-size:9px;letter-spacing:.12em;color:var(--muted);padding-inline:6px}#player .wall-meta{background:linear-gradient(110deg,color-mix(in srgb,var(--panel) 92%,transparent),color-mix(in srgb,var(--bg) 88%,transparent))}#player .wall-pane[data-selected=true]{box-shadow:inset 0 0 0 1px var(--accent)}@media(max-width:700px){.wall-switch::before{display:none}}

@@ -239,7 +239,8 @@ video.addEventListener('error', () => {if(wallActive===0)$('#playerStatus').text
 video.addEventListener('waiting', () => {if(wallActive===0)$('#playerStatus').textContent=t('Buffering…');});
 $('#retry').onclick = () => {if(wallActive){const s=wallSlots[wallActive-1];loadWallSlot(s,s.index);syncWallHeader();}else tune();};
 $('#mute').onclick = () => {if(wallSlots.length){wallMuted=!wallMuted;applyWallAudio();}else{video.muted=!video.muted;$('#mute').textContent=video.muted?t('Unmute'):t('Mute');}};
-$('#closePlayer').onclick = () => dialog.close();
+function closeWebPlayer(){resetWall();stop();dialog.close();}
+$('#closePlayer').onclick = closeWebPlayer;
 $('#next').onclick = () => zap(1);
 $('#prev').onclick = () => zap(-1);
 $('#playerAbout').innerHTML = aioSignature() + '<span>By AIO · Open source</span>';$('#playerAbout').setAttribute('aria-label','About Zapnoria — By AIO');
@@ -248,7 +249,7 @@ $('#full').onclick = () => { if (document.fullscreenElement)
     document.exitFullscreen?.();
 else
     dialog.requestFullscreen?.(); };
-dialog.addEventListener('close', () => { resetWall();stop(); if(localVideoUrl){URL.revokeObjectURL(localVideoUrl);localVideoUrl=null;playing=[];pi=-1;} render(); if (activeBefore?.dataset.id)
+dialog.addEventListener('close', () => { resetWall();if(hls||video.hasAttribute('src')||!video.paused)stop(); if(localVideoUrl){URL.revokeObjectURL(localVideoUrl);localVideoUrl=null;playing=[];pi=-1;} render(); if (activeBefore?.dataset.id)
     Array.from(app.querySelectorAll('[data-action=play]')).find(x => x.dataset.id === activeBefore.dataset.id)?.focus(); });
 function edit(id) { const c = channel(id); if (!c)
     return; const d = $('#editDialog'); d.innerHTML = `${t("<h2>Edit channel</h2><form id=\"editForm\"><label for=\"editName\">Name</label><input id=\"editName\" required maxlength=\"250\" value=\"")}${e(c.name)}${t("\"><label for=\"editGroup\">Category</label><input id=\"editGroup\" required maxlength=\"250\" value=\"")}${e(c.group)}${t("\"><div class=\"actions\"><button class=\"primary\" type=\"submit\">Save</button><button type=\"button\" class=\"secondary\" id=\"cancelEdit\">Cancel</button></div></form>")}`; d.showModal(); $('#cancelEdit').onclick = () => d.close(); $('#editForm').onsubmit = ev => { ev.preventDefault(); c.name = $('#editName').value.trim() || c.name; c.group = $('#editGroup').value.trim() || c.group; persist(); d.close(); render(); toast(t("Channel updated")); }; }
@@ -492,7 +493,7 @@ function moveFocus(key) { const root = $('#moreNavigation')?.open ? $('#moreNavi
 } }
 window.zapBack = () => { if($('#moreNavigation')?.open)$('#moreNavigation').close();else if($('#webChannelsDialog')?.open)$('#webChannelsDialog').close();else if($('#pinDialog')?.open)$('#pinDialog').close();else if($('#tvPicker')?.open)$('#tvPicker').close();else if ($('#aboutDialog').open) $('#aboutDialog').close();
 else if (dialog.open)
-    dialog.close();
+    closeWebPlayer();
 else if ($('#editDialog').open)
     $('#editDialog').close();
 else if (page !== (tvMode?'live':'home'))
@@ -511,7 +512,7 @@ document.addEventListener('keydown', ev => { if(tvMode&&['Enter',' ','Select'].i
 app.addEventListener('error', ev => { if (ev.target.tagName === 'IMG' && ev.target.closest('.tilelogo')) {
     ev.target.parentElement.textContent = 'TV';
 } }, true);
-desktop?.onCommand?.(command => { if (['home', 'settings', 'search'].includes(command)) { if (dialog.open) dialog.close(); nav(command); } });
+desktop?.onCommand?.(command => { if (['home', 'settings', 'search'].includes(command)) { if (dialog.open) closeWebPlayer(); nav(command); } });
 persist();
 render();
 if(tvMode)requestAnimationFrame(()=>($('.main .tile, .main .primary')||$('.navbtn.active'))?.focus());
