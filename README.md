@@ -83,3 +83,14 @@ Keep source URLs, account credentials, exports, vaults and signing keys out of t
 Apache-2.0. [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md). The name Zapnoria is provisional until trademark clearance.
 
 Technical references: [Android TV](https://developer.android.com/training/tv/start/start) · [Media3 supported formats](https://developer.android.com/media/media3/exoplayer/supported-formats) · [HLS.js](https://github.com/video-dev/hls.js) · [GitHub Pages](https://docs.github.com/en/pages) · [GitHub Actions](https://docs.github.com/en/actions).
+
+## NOVA Experience — 0.1.0 preview
+
+- [Official project landing page](https://sdev-ch.github.io/zapnoria/) (after successful Pages deployment).
+- [Web player](https://sdev-ch.github.io/zapnoria/player.html) and [real media showcase](https://sdev-ch.github.io/zapnoria/player.html?showcase=1).
+- Landing: interactive CSS 3D concept, theme controls, optional synthesized sound, responsive layout; preview builds on Actions and releases when published.
+- Player: additive NOVA skin, local video file playback (browser/device-supported codecs), 11 Swiss playlist references, 61 country guide choices; optional public Mux HLS test. No TV channels are bundled; third-party sources are selected by the user subject to authorization and network restrictions.
+- English and French are the primary languages; nine additional languages translate navigation/core controls and landing essentials with an English fallback. Native OS menus currently remain EN/FR.
+- XMLTV .xml/.xml.gz: on-demand, 24 MiB input / 64 MiB expanded maximum, filter to the configured library and 48-hour program horizon. Remote gzip requires HTTPS/CORS. Download and import a local file if direct fetching fails.
+
+See [NOVA implementation and validation](docs/NOVA.md). Designed & developed by [AIO](https://aio.sdev.ch). No IPTV provider affiliation is claimed.

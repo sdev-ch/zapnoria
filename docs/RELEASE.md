@@ -20,3 +20,5 @@ References: https://docs.github.com/en/pages ; https://docs.github.com/en/action
 Windows signing: configure optional `ZAP_WIN_CSC_LINK` and `ZAP_WIN_CSC_PASSWORD` for an Authenticode certificate if available. No signing identity is supplied by this repository. Unsigned preview artifacts may be flagged by SmartScreen; do not advise users to disable it. A public consumer release requires review of the signature report, dependency lockfiles and security status. See [Windows guide](WINDOWS.md).
 
 GitHub Pages URL: https://sdev-ch.github.io/zapnoria/ . Do not configure a custom domain or add a CNAME file for this release candidate.
+
+NOVA builds the public landing and player into `public-site/`. Run `node scripts/downloads.cjs sdev-ch/zapnoria`, `node scripts/site.cjs`, and `python tests/nova_browser.py` before deployment. See [NOVA report](NOVA.md).

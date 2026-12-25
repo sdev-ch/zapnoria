@@ -17,3 +17,10 @@
 - Windows CI build and install/launch/uninstall smoke script; draft release assets, hashes and signature report.
 - Static download hub generator, double-click preview and Windows acceptance documentation.
 - No Windows binary or native test result claimed.
+
+### NOVA preview (same 0.1.0)
+- Separate animated landing and actual shared Web player; no custom DNS.
+- Add interactive theme controls, optional sound, AIO attribution, provider integration invitation.
+- Add real original WebM sample loops, optional Mux HLS test and local video files.
+- Add Swiss source references, country XMLTV GZIP selector, bounded on-demand filtering, core translations in nine additional languages.
+- Retain existing features and native entrypoints; stage Pages separately and test before deployment.

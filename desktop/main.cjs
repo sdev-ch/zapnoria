@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 'use strict';
-const { app, BrowserWindow, Menu, protocol, session, ipcMain } = require('electron');
+const { app, BrowserWindow, Menu, protocol, session, ipcMain, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const os = require('node:os');
@@ -8,7 +8,7 @@ const fsSync = require('node:fs');
 const { fetchText } = require('./transport.cjs');
 const HOME = 'zapnoria://app/index.html';
 const WEB = path.join(__dirname, 'web');
-const FILES = new Set(['index.html','app.js','core.js','i18n.js','style.css','icon.svg','locales/fr.js','vendor/hls.min.js','vendor/HLS-LICENSE']);
+const FILES = new Set(['index.html','app.js','core.js','i18n.js','style.css','icon.svg','locales/fr.js','locales/global.js','guide-loader.js','sources.js','demo/aurora.webm','demo/horizon.webm','vendor/hls.min.js','vendor/HLS-LICENSE']);
 const smoke = process.argv.includes('--smoke-test');
 protocol.registerSchemesAsPrivileged([{ scheme: 'zapnoria', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
 if (smoke) app.setPath('userData', fsSync.mkdtempSync(path.join(os.tmpdir(), 'zapnoria-smoke-')));
@@ -36,7 +36,7 @@ function setupMenu(lang) {
 async function createWindow() {
     win = new BrowserWindow({ width: 1440, height: 900, minWidth: 640, minHeight: 480, show: false, backgroundColor: '#080d18', title: 'Zapnoria', icon: path.join(__dirname, 'assets/icon.png'), autoHideMenuBar: true,
         webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, webviewTag: false, devTools: !app.isPackaged } });
-    win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    win.webContents.setWindowOpenHandler(({url}) => { if (['https://aio.sdev.ch/','https://github.com/sdev-ch/zapnoria','https://github.com/iptv-ch/iptv-ch.github.io','https://ge.m3uiptv.com/epg-tv-xml/'].includes(url)) void shell.openExternal(url); return { action: 'deny' }; });
     win.webContents.on('will-navigate', event => event.preventDefault());
     win.webContents.on('will-frame-navigate', event => event.preventDefault());
     win.webContents.on('will-attach-webview', event => event.preventDefault());
@@ -58,7 +58,7 @@ else {
             const url = new URL(request.url);
             const file = url.pathname.slice(1);
             if (request.method !== 'GET' || url.host !== 'app' || url.search || !FILES.has(file)) return new Response('Not found', { status: 404 });
-            const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'};
+            const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webm':'video/webm'};
             try { return new Response(await fs.readFile(path.join(WEB, file)), {headers: {'Content-Type': types[path.extname(file)] || 'text/plain', 'X-Content-Type-Options':'nosniff', 'Referrer-Policy':'no-referrer'}}); } catch { return new Response('Not found', {status:404}); }
         });
         const allowedPermission = (wc, permission) => wc === win?.webContents && wc.getURL() === HOME && ['fullscreen','clipboard-sanitized-write'].includes(permission);

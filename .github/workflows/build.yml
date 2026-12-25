@@ -10,6 +10,7 @@ permissions:
 jobs:
   web:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,12 +24,17 @@ jobs:
         env:
           ZAP_REQUIRE_NETWORK: '1'
       - run: node scripts/downloads.cjs "$GITHUB_REPOSITORY"
+      - run: python tests/nova_browser.py
+        env:
+          ZAP_REQUIRE_NETWORK: '1'
+      - run: node scripts/site.cjs
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         with:
-          path: web
+          path: public-site
   android:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -117,6 +123,7 @@ jobs:
           if-no-files-found: error
   pages:
     needs: [web]
+    timeout-minutes: 10
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     permissions:

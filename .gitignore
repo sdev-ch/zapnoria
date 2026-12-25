@@ -25,3 +25,5 @@ Zapnoria-Web.html
 *.pfx
 *.p12
 /web/downloads.html
+
+/public-site/

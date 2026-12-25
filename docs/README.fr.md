@@ -49,3 +49,7 @@ Le dépôt public GitHub peut héberger le portail statique via Pages et compile
 ## Windows grand public
 
 La distribution Windows 10/11 64 bits visée comprend un installateur graphique autonome (anglais/français) et un exécutable portable. Aucun Node.js ni terminal pour les utilisateurs. Les deux exécutables seront générés par GitHub Actions; ils ne sont pas inclus dans cette archive source. Pour découvrir l’interface immédiatement, double-cliquez sur `Zapnoria-Preview.html` ou `Start-Preview.cmd`. Les limites de lecture du navigateur demeurent. Le guide développeur et le contrôle avant publication sont dans [WINDOWS.md](WINDOWS.md).
+
+## NOVA — 0.1.0
+
+La [vitrine](https://sdev-ch.github.io/zapnoria/) précède désormais le [lecteur Web](https://sdev-ch.github.io/zapnoria/player.html). Le bouton de démonstration ouvre deux vidéos originales WebM intégrées, pas des chaînes tierces. Les listes suisses et les 61 pays EPG sont des choix facultatifs, jamais téléchargés automatiquement. Les listes opérateurs ne sont pas des abonnements gratuits et certains formats/réseaux ne sont pas compatibles avec ce lecteur. Anglais/français principaux, neuf langues supplémentaires partiellement traduites. Les fichiers XMLTV gzip sont limités et filtrés. Pour une source gzip sans CORS, importer le fichier localement. Les vidéos locales dépendent des codecs de l'appareil. [Détails techniques](NOVA.md).
