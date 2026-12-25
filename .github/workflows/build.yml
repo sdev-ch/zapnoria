@@ -136,6 +136,35 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/deploy-pages@v4
         id: deployment
+      - name: Verify public landing, player and deployed revision
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          EXPECTED_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          python - <<'PYVERIFY'
+          import json, os, time, urllib.request
+          base = os.environ['PAGE_URL'].rstrip('/') + '/'
+          sha = os.environ['EXPECTED_SHA']
+          def get(path):
+              req = urllib.request.Request(base + path + '?build=' + sha, headers={'Cache-Control': 'no-cache', 'User-Agent': 'Zapnoria-CI/0.1.0'})
+              with urllib.request.urlopen(req, timeout=12) as r:
+                  if r.status != 200: raise RuntimeError(f'{path}: HTTP {r.status}')
+                  return r.read(2 * 1024 * 1024)
+          for attempt in range(12):
+              try:
+                  assert json.loads(get('build.json')) == {'version': '0.1.0', 'commit': sha}, 'revision not propagated'
+                  assert '🇲🇦 MA · العربية' in get('').decode('utf-8'), 'landing language option missing'
+                  assert b'id="app"' in get('player.html'), 'player missing'
+                  assert '🇲🇦 MA · العربية' in get('app.js').decode('utf-8'), 'player language option missing'
+                  assert get('demo/aurora.webm').startswith(bytes.fromhex('1a45dfa3')), 'demo media missing'
+                  print('PASS: public HTTPS landing, player, Morocco language label, WebM and exact deployed revision')
+                  break
+              except Exception as exc:
+                  print(f'Attempt {attempt+1}: {exc}', flush=True)
+                  if attempt == 11: raise
+                  time.sleep(10)
+          PYVERIFY
   release:
     needs: [web, android, windows]
     if: startsWith(github.ref, 'refs/tags/v')

@@ -24,3 +24,5 @@
 - Add real original WebM sample loops, optional Mux HLS test and local video files.
 - Add Swiss source references, country XMLTV GZIP selector, bounded on-demand filtering, core translations in nine additional languages.
 - Retain existing features and native entrypoints; stage Pages separately and test before deployment.
+
+- NOVA: Arabic language selector uses 🇲🇦 MA (Morocco) on the landing page and player. CI now checks the exact deployed revision and public landing, player and demo media over HTTPS.
