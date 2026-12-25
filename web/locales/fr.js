@@ -291,3 +291,5 @@ Object.assign(window.ZFrench,{'Last channel':'Dernière chaîne',Resume:'Reprend
 Object.assign(window.ZFrench,{More:'Plus'});
 
 Object.assign(window.ZFrench,{'Select screen':'Sélectionner un écran','Stream incompatible with this browser':'Flux incompatible avec ce navigateur','HLS unavailable':'HLS indisponible','Single view':'Vue simple','Two views':'Deux écrans','Four views':'Quatre écrans'});
+
+Object.assign(window.ZFrench,{"IO · Independent software engineering in Switzerland.":"IO · Ingénierie logicielle indépendante en Suisse.","Open source":"Open source","Choose channel":"Choisir une chaîne","Screen":"Écran","Exit full screen":"Quitter le plein écran"});

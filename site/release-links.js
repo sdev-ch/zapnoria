@@ -2,7 +2,7 @@
 'use strict';
 // Only complete, published releases. Offline fallback links stay on the last known public version.
 (async()=>{
- const owner='sdev-ch/zapnoria',root='https://github.com/'+owner+'/releases/download/';
+ const current='0.1.1',owner='sdev-ch/zapnoria',root='https://github.com/'+owner+'/releases/download/';
  const tagPattern=/^v(\d+)\.(\d+)\.(\d+)(?:-preview\.(\d+))?$/;
  const suffixes=['Android-Preview.apk','Windows-x64-Setup.exe','Windows-x64-Portable.exe'];
  const fixed=['SHA256SUMS-ANDROID.txt','SHA256SUMS-WINDOWS.txt','WINDOWS-SIGNATURES.txt'];
@@ -12,11 +12,11 @@
  try{
   const response=await fetch('https://api.github.com/repos/'+owner+'/releases?per_page=30',{signal:ctrl.signal,credentials:'omit',referrerPolicy:'no-referrer'});
   if(!response.ok)return;const data=await response.json();if(!Array.isArray(data))return;
-  const candidates=data.filter(r=>!r.draft&&Array.isArray(r.assets)).map(parse).filter(Boolean).sort(cmp);
+  const candidates=data.filter(r=>!r.draft&&Array.isArray(r.assets)).map(parse).filter(x=>x&&x.version===current).sort(cmp);
   const latest=candidates.find(({r,version})=>[...suffixes.map(s=>'Zapnoria-'+version+'-'+s),...fixed].every(name=>r.assets.some(a=>a.name===name&&a.state==='uploaded'&&a.size>0&&a.browser_download_url===root+r.tag_name+'/'+name)));
   if(!latest)return;
-  for(const a of document.querySelectorAll('a[href^="'+root+'"]')){
-    const old=a.href.split('/').at(-1),suffix=suffixes.find(s=>old.endsWith('-'+s)),name=suffix?'Zapnoria-'+latest.version+'-'+suffix:old;
+  for(const a of document.querySelectorAll('a[data-asset-suffix]')){
+    const old=a.dataset.assetSuffix,suffix=suffixes.find(s=>old===s),name=suffix?'Zapnoria-'+latest.version+'-'+suffix:old;
     if(suffix||fixed.includes(name))a.href=root+latest.r.tag_name+'/'+name;
   }
   for(const el of document.querySelectorAll('[data-release-tag]'))el.textContent=latest.r.tag_name;

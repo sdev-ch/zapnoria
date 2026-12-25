@@ -20,7 +20,7 @@ gradle -p android :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationR
 rc=${PIPESTATUS[0]}
 set -e
 if [ "$rc" -eq 0 ]; then echo passed > "$state"; exit 0; fi
-if grep -Eiq 'not online|device offline|no connected devices|device.*not found|emulator.*disconnected' "$log" && ! grep -Eiq 'AssertionError|Tests? failed|There (was|were) [0-9]+ failures' "$log"; then
+if grep -Eiq 'not online|device offline|no connected devices|device.*not found|emulator.*disconnected' "$log" && ! grep -Eiq 'AssertionError|[1-9][0-9]* tests completed, [1-9][0-9]* failed|There (was|were) [1-9][0-9]* failures' "$log"; then
   echo infrastructure > "$state"
 else
   echo failed > "$state"

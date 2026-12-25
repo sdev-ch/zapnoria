@@ -44,6 +44,10 @@ jobs:
           path: ${{ runner.temp }}/zapnoria-pulse
           if-no-files-found: ignore
       - run: node scripts/site.cjs
+      - name: Stage current tested screenshots
+        run: |
+          mkdir -p public-site/screenshots
+          cp "$RUNNER_TEMP/zapnoria-pulse/"*.png public-site/screenshots/
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         with:
@@ -175,7 +179,7 @@ jobs:
         run: |
           retry=false
           if [ "${{ steps.runtime_first.outcome }}" = failure ]; then
-            if [ ! -f "$RUNNER_TEMP/runtime-first.state" ] || grep -qx infrastructure "$RUNNER_TEMP/runtime-first.state"; then retry=true; fi
+            if [ ! -f "$RUNNER_TEMP/runtime-first.state" ] || grep -qx infrastructure "$RUNNER_TEMP/runtime-first.state" || { grep -Eq 'DeviceException:.*(not online|offline)|device offline' "$RUNNER_TEMP/runtime-first.log" 2>/dev/null && ! grep -Eq 'AssertionError|[1-9][0-9]* tests completed, [1-9][0-9]* failed' "$RUNNER_TEMP/runtime-first.log"; }; then retry=true; fi
           fi
           echo "retry=$retry" >> "$GITHUB_OUTPUT"
       - name: Retry emulator infrastructure failure once
@@ -186,7 +190,7 @@ jobs:
           api-level: 34
           target: ${{ matrix.target }}
           arch: ${{ matrix.arch }}
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           emulator-boot-timeout: 600
           script: bash scripts/android-runtime.sh ${{ matrix.expected_tv }} retry
@@ -291,7 +295,8 @@ jobs:
                   assert b'aio-signature' in get('') and b'aio-signature' in get('app.js'), 'Inline AIO signature missing'
                   assert b'webtv.m3u' in get('sources.js'), 'Swiss WebTV preset missing'
                   assert b'id="wallStage"' in get('player.html') and b'function setWall' in get('app.js'), 'MultiView missing'
-                  assert b'By AIO' in get('app.js'), 'Creator signature missing'
+                  assert b'io-label' in get('app.js') and b'By AIO' not in get('app.js'), 'IO signature missing or outdated'
+                  assert b'player-expanded' in get('style.css'), 'Fullscreen styling missing'
                   assert '🇲🇦 MA · العربية' in get('app.js').decode('utf-8'), 'player language option missing'
                   assert get('demo/aurora.webm').startswith(bytes.fromhex('1a45dfa3')), 'demo media missing'
                   print('PASS: public HTTPS landing, player, Morocco language label, WebM and exact deployed revision')
@@ -343,7 +348,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG=v0.1.1-preview.1
+          TAG=v0.1.1-preview.2
           mkdir -p release
           test "$(find apk -type f -name '*.apk' | wc -l)" -eq 1
           cp "$(find apk -type f -name '*.apk')" release/Zapnoria-0.1.1-Android-Preview.apk
@@ -351,7 +356,7 @@ jobs:
           (cd release && sha256sum -c SHA256SUMS-WINDOWS.txt && sha256sum Zapnoria-0.1.1-Android-Preview.apk > SHA256SUMS-ANDROID.txt)
           cat > release-notes.md <<'NOTES'
           # Zapnoria 0.1.1 — PRISM public preview
-          Designed and developed by [AIO](https://aio.sdev.ch).
+          [IO · Open source](https://aio.sdev.ch).
 
           Windows x64 guided installer and portable executable; Android / Android TV debug APK. Web single/dual/quad playback, Windows install/launch/uninstall smoke tests, Android compile/lint/unit tests and Android phone/TV emulator instrumentation passed in this workflow. Physical hardware and provider acceptance remain pending. No IPTV subscription or third-party channels included.
 
@@ -364,7 +369,7 @@ jobs:
             echo "Preview tag already exists; refusing to overwrite immutable binaries." >&2
             exit 1
           fi
-          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Zapnoria 0.1.1 PRISM — Public Preview 1' --notes-file release-notes.md --prerelease --draft
+          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Zapnoria 0.1.1 PRISM — IO edition' --notes-file release-notes.md --prerelease --draft
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets | length' | grep -qx 6
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,isDraft,isPrerelease,assets --jq 'if (.isDraft == false and .isPrerelease == true and (.assets | length) == 6) then . else error("Preview publication verification failed") end' 
