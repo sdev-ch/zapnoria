@@ -34,7 +34,7 @@ jobs:
           # investigated TV emulator system crash. Never report it as a pass.
           jq -e '.jobs | any(.name == "android-runtime (tv)" and (.conclusion == "failure" or .conclusion == "success"))' jobs.json
           if ! jq -e '.jobs | any(.name == "android-runtime (tv)" and .conclusion == "success")' jobs.json; then
-            gh api "repos/$GITHUB_REPOSITORY/actions/jobs/160179490919/logs" > tv.log
+            gh api --allow-escape-sequences "repos/$GITHUB_REPOSITORY/actions/jobs/160179490919/logs" > tv.log
             grep -Eiq 'DeviceException:.*not online|device offline' tv.log
             grep -Fq 'INSTRUMENTATION_ABORTED: System has crashed' tv.log
           fi
