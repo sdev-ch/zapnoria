@@ -1,0 +1,86 @@
+name: Publish verified PRISM 0.1.1 test preview
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-prism-preview.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: zapnoria-public-preview-011
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SOURCE_RUN: '51812004591'
+      SOURCE_SHA: 'c84b6b5d515477fc98f76630e0b085831c55f328'
+      TAG: 'v0.1.1-preview.3'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify exact build and documented test outcomes
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" > run.json
+          jq -e --arg sha "$SOURCE_SHA" '.head_sha == $sha and .status == "completed" and .head_branch == "main"' run.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/jobs?per_page=100" > jobs.json
+          for job in web android windows pages 'android-runtime (phone)'; do
+            jq -e --arg name "$job" '.jobs | any(.name == $name and .conclusion == "success")' jobs.json
+          done
+          # This one-time test-preview publication explicitly permits the already
+          # investigated TV emulator system crash. Never report it as a pass.
+          jq -e '.jobs | any(.name == "android-runtime (tv)" and (.conclusion == "failure" or .conclusion == "success"))' jobs.json
+          if ! jq -e '.jobs | any(.name == "android-runtime (tv)" and .conclusion == "success")' jobs.json; then
+            gh api "repos/$GITHUB_REPOSITORY/actions/jobs/160179490919/logs" > tv.log
+            grep -Eiq 'DeviceException:.*not online|device offline' tv.log
+            grep -Fq 'INSTRUMENTATION_ABORTED: System has crashed' tv.log
+          fi
+      - uses: actions/download-artifact@v4
+        with:
+          name: zapnoria-preview-apk
+          path: apk
+          run-id: ${{ env.SOURCE_RUN }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: zapnoria-windows
+          path: windows
+          run-id: ${{ env.SOURCE_RUN }}
+          github-token: ${{ github.token }}
+      - name: Publish six verified assets without replacing prior releases
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          test "$(find apk -type f -name '*.apk' | wc -l)" -eq 1
+          cp "$(find apk -type f -name '*.apk')" release/Zapnoria-0.1.1-Android-Preview.apk
+          cp windows/Zapnoria-0.1.1-Windows-x64-Setup.exe windows/Zapnoria-0.1.1-Windows-x64-Portable.exe windows/SHA256SUMS-WINDOWS.txt windows/WINDOWS-SIGNATURES.txt release/
+          (cd release && sha256sum -c SHA256SUMS-WINDOWS.txt && sha256sum Zapnoria-0.1.1-Android-Preview.apk > SHA256SUMS-ANDROID.txt)
+          test "$(find release -maxdepth 1 -type f | wc -l)" -eq 6
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish,assets --jq 'if (.isDraft == false and (.assets | length) == 6) then . else error("Existing incomplete release; manual review required") end'
+            exit 0
+          fi
+          cat > release-notes.md <<'NOTES'
+          # Zapnoria 0.1.1 · PRISM
+          AIO · Open source
+
+          New startup animation, local vector icons, theme-aware AIO signature, full-screen web player, independent channel selection in 1/2/4-view, single active audio, and Android native navigation. The website and screenshots are updated.
+
+          **Public test preview, not a stable or store-certified release.**
+          Passed in source run 51812004591: Web regression tests, Windows build and installer smoke tests, Android compile/lint/unit tests, Android phone instrumentation, exact public Pages deployment.
+          Android TV instrumentation on this revision did not complete: the virtual device went offline and Android instrumentation reported a system crash on retry. This is disclosed rather than counted as a passed test. Previous revision TV instrumentation passed; physical TV and real provider playback remain unverified. This one-time preview release does not change the normal full-validation gate for subsequent builds.
+
+          Android APK is debug-signed. Windows signature status is in WINDOWS-SIGNATURES.txt. Back up private sources securely before replacing an incompatible APK. Check SHA-256 and do not disable device security protections.
+
+          Web: https://sdev-ch.github.io/zapnoria/
+          Build evidence: https://github.com/sdev-ch/zapnoria/actions/runs/51812004591
+          NOTES
+          printf '\nSource commit: `%s`\n' "$SOURCE_SHA" >> release-notes.md
+          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --title 'Zapnoria 0.1.1 PRISM — AIO · Preview 3' --notes-file release-notes.md --prerelease --draft
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets | length' | grep -qx 6
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,isDraft,isPrerelease,assets --jq 'if (.isDraft == false and .isPrerelease == true and (.assets | length) == 6) then . else error("Publication verification failed") end'
