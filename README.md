@@ -82,6 +82,9 @@ The CI badge reports the real workflow status. Emulator tests and browser simula
 Contributions, provider integrations and sponsorship inquiries are welcome via [GitHub Issues](https://github.com/sdev-ch/zapnoria/issues). No commercial affiliation is implied. Apache-2.0; dependencies have their own licenses. Thanks to GitHub for hosting the source, website and CI, and to the communities behind Media3, HLS.js, Electron, IPTV-CH and XMLTV.
 
 <div align="center">
-  <a href="https://aio.sdev.ch"><img src="docs/aio-logo.svg" width="44" alt="IO"></a>
-  <p><a href="https://aio.sdev.ch">IO · Open source</a></p>
+  <a href="https://aio.sdev.ch"><img src="docs/aio-logo.svg" width="44" alt="AIO"></a>
+  <p><a href="https://aio.sdev.ch">AIO · Open source</a></p>
 </div>
+
+### Startup and icon system
+The first screen uses the local Zapnoria vector mark and a lightweight animated ring. The interface is revealed when its initial render completes. Visible channel artwork is prioritized, offscreen images are lazy-decoded, and controls use local vector glyphs. AIO is the discreet creator label, never the product name.

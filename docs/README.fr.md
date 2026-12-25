@@ -14,4 +14,7 @@ Consultez le [guide principal](../README.md), [PRISM](PRISM.md), [PULSE](PULSE.m
 
 Merci à GitHub et aux communautés open source. Contributions : [Issues](https://github.com/sdev-ch/zapnoria/issues).
 
-<div align="center"><a href="https://aio.sdev.ch"><img src="aio-logo.svg" width="44" alt="IO"></a><p>IO · Open source</p></div>
+<div align="center"><a href="https://aio.sdev.ch"><img src="aio-logo.svg" width="44" alt="AIO"></a><p>AIO · Open source</p></div>
+
+### Démarrage et pictogrammes
+Le Z de Zapnoria apparaît pendant l’initialisation réelle. Les premiers logos visibles sont prioritaires, les autres sont chargés progressivement. Les commandes utilisent des tracés vectoriels locaux. AIO demeure le label discret du développeur.

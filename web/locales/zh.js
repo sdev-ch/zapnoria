@@ -64,4 +64,4 @@ window.ZGlobal["zh"] = {
   "Enter six digits.": "输入六位数字。"
 };
 
-Object.assign(window.ZGlobal["zh"],{"Choose channel":"选择频道","Screen":"屏幕","Exit full screen":"退出全屏","Open source":"开源","IO · Independent software engineering in Switzerland.":"IO · 瑞士独立软件工程。"});
+Object.assign(window.ZGlobal["zh"],{"Choose channel":"选择频道","Screen":"屏幕","Exit full screen":"退出全屏","Open source":"开源","AIO · Independent software engineering in Switzerland.":"AIO · 瑞士独立软件工程。"});

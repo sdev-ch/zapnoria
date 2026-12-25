@@ -64,4 +64,4 @@ window.ZGlobal["pt"] = {
   "Enter six digits.": "Introduza seis dígitos."
 };
 
-Object.assign(window.ZGlobal["pt"],{"Choose channel":"Escolher canal","Screen":"Ecrã","Exit full screen":"Sair do ecrã inteiro","Open source":"Código aberto","IO · Independent software engineering in Switzerland.":"IO · Engenharia de software independente na Suíça."});
+Object.assign(window.ZGlobal["pt"],{"Choose channel":"Escolher canal","Screen":"Ecrã","Exit full screen":"Sair do ecrã inteiro","Open source":"Código aberto","AIO · Independent software engineering in Switzerland.":"AIO · Engenharia de software independente na Suíça."});

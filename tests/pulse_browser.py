@@ -29,6 +29,8 @@ with sync_playwright() as pw:
   return ctx,page,errors
  ctx,p,errors=make(True,{'width':1280,'height':720})
  assert p.locator('html').get_attribute('data-device')=='tv'
+ p.wait_for_function("document.documentElement.dataset.ready==='true'");p.locator('#startup').wait_for(state='detached');assert p.evaluate("performance.getEntriesByName('zapnoria:first-render').length===1")
+ assert p.locator('nav .navbtn svg').count()>=8
  assert p.locator('nav [data-action=live]').get_attribute('aria-current')=='page'
  p.locator('nav [data-action=settings]').click()
  assert p.locator('[data-tab]').count()==7
