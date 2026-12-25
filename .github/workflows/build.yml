@@ -348,7 +348,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG=v0.1.1-preview.4
+          TAG=v0.1.1-preview.5
           mkdir -p release
           test "$(find apk -type f -name '*.apk' | wc -l)" -eq 1
           cp "$(find apk -type f -name '*.apk')" release/Zapnoria-0.1.1-Android-Preview.apk
@@ -358,7 +358,7 @@ jobs:
           # Zapnoria 0.1.1 — PRISM public preview
           [AIO · Open source](https://aio.sdev.ch).
 
-          Windows x64 guided installer and portable executable; Android / Android TV debug APK. Web single/dual/quad playback, Windows install/launch/uninstall smoke tests, Android compile/lint/unit tests and Android phone/TV emulator instrumentation passed in this workflow. New compact zapping banner, remote source-picker navigation, phone dual-view, independent TV/radio/video sources, direct media addresses, and AI-assisted AIO credits. Four-stream hardware/provider capacity remains unverified; no IPTV subscription or third-party channels included.
+          Windows x64 guided installer and portable executable; Android / Android TV debug APK. Web single/dual/quad playback, Windows install/launch/uninstall smoke tests, Android compile/lint/unit tests and Android phone/TV emulator instrumentation passed in this workflow. Cinema refinements: channel artwork at zapping, gesture feedback, optional UI sound, first-playback tips, active-pane audio focus and restored audio after exiting multiview. Includes all previous Lean-back and media-library features. Four-stream hardware/provider capacity remains unverified; no IPTV subscription or third-party channels included.
 
           **Preview, not a stable signed release.** Windows Authenticode status is reported in WINDOWS-SIGNATURES.txt. Android is debug-signed; a later build may require uninstalling the existing app. Keep credentials backed up securely. Real device and provider playback acceptance is not yet complete. Do not disable security protections. Verify SHA-256 before installing.
 

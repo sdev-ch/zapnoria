@@ -88,3 +88,6 @@ Contributions, provider integrations and sponsorship inquiries are welcome via [
 
 ### Startup and icon system
 The first screen uses the local Zapnoria vector mark and a lightweight animated ring. The interface is revealed when its initial render completes. Visible channel artwork is prioritized, offscreen images are lazy-decoded, and controls use local vector glyphs. AIO is the discreet creator label, never the product name.
+
+### Cinema refinement (0.1.1)
+Compact native zap overlay with channel artwork, responsive touch feedback for volume and brightness, optional navigation sounds, exclusive active-pane audio and remote-first controls. See [the design audit](docs/LEANBACK.md). New browser screenshots are generated during CI and displayed on the [official site](https://sdev-ch.github.io/zapnoria/); native hardware appearance is not inferred from them.
