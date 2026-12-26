@@ -23,4 +23,5 @@ const required = ['README.md', 'docs/README.fr.md', 'docs/AUDIT.md', 'docs/LOCAL
 for (const f of required)
     assert.ok(fs.existsSync(path.join(root, f)), f + ' missing');
 assert.equal(require('../desktop/package.json').version, version);
+assert.ok(fs.readFileSync(path.join(root, 'android/remote/build.gradle'), 'utf8').includes("versionName '"+version+"'"));
 console.log('PASS: syntax, version consistency, language switch and required repository files');

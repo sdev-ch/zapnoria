@@ -10,18 +10,21 @@ final class CompanionServer implements AutoCloseable {
  static final int PORT=org.zapnoria.remote.PairingCode.PORT;
  static final long PAIR_WINDOW_MS=120000L;
  private final long expires=android.os.SystemClock.elapsedRealtime()+PAIR_WINDOW_MS;
- private volatile InetAddress pairedAddress;
- boolean isPaired(){return pairedAddress!=null;}
+ private volatile boolean paired;
+ boolean isPaired(){return paired;}
  long remainingMillis(){return Math.max(0,expires-android.os.SystemClock.elapsedRealtime());}
  boolean isExpired(){return !isPaired()&&remainingMillis()==0;}
- final String code=RemoteProtocol.randomHex();
+ final String code;
+ private final Runnable onPaired;
  final String address;
  private final ServerSocket listener;
  private final Receiver receiver;
  private volatile boolean closed;
  private volatile Socket active;
  private final Thread thread;
- CompanionServer(InetAddress ip,Receiver r)throws IOException{
+ CompanionServer(InetAddress ip,Receiver r)throws IOException{this(ip,r,null,()->{});}
+ CompanionServer(InetAddress ip,Receiver r,String saved,Runnable onPaired)throws IOException{
+  this.onPaired=onPaired;paired=RemoteProtocol.validSecret(saved);code=paired?saved:RemoteProtocol.randomHex();
   if(!ip.isSiteLocalAddress()||ip.isLoopbackAddress()||!(ip instanceof Inet4Address))throw new IOException("private IPv4 required");
   address=ip.getHostAddress();receiver=r;listener=new ServerSocket();listener.bind(new InetSocketAddress(ip,PORT),4);listener.setSoTimeout(1000);
   thread=new Thread(this::serve,"zapnoria-remote");thread.setDaemon(true);thread.start();
@@ -34,8 +37,7 @@ final class CompanionServer implements AutoCloseable {
    if(frame.length!=2||!RemoteProtocol.verify(code,nonce,frame[0],"cmd",frame[1]))continue;
    if(closed||isExpired())continue;
    boolean ping="PING".equals(frame[0]);
-   if(pairedAddress==null){if(!ping)continue;pairedAddress=s.getInetAddress();}
-   if(!pairedAddress.equals(s.getInetAddress()))continue;
+   if(!paired){if(!ping)continue;paired=true;onPaired.run();}
    if(!ping)receiver.command(frame[0]);
    RemoteProtocol.writeLine(s.getOutputStream(),RemoteProtocol.sign(code,nonce,frame[0],"ack"));
   }catch(Exception ignored){}finally{active=null;}}}

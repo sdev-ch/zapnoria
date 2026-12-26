@@ -31,6 +31,13 @@ with sync_playwright() as pw:
  assert p.locator('html').get_attribute('data-device')=='tv'
  p.wait_for_function("document.documentElement.dataset.ready==='true'");p.locator('#startup').wait_for(state='detached');assert p.evaluate("performance.getEntriesByName('zapnoria:first-render').length===1")
  assert p.locator('nav .navbtn svg').count()>=8
+ # Visual signature stays subordinate to its control, retaining the original SVG aspect ratio.
+ for theme in ['aurora','violet','oled','amber']:
+  p.evaluate("(theme)=>document.documentElement.dataset.theme=theme",theme)
+  proportions=p.locator('.topbar .aio-label').evaluate("""el=>{const b=el.getBoundingClientRect(),v=el.querySelector('svg').getBoundingClientRect();return {w:v.width/b.width,h:v.height/b.height,ratio:v.width/v.height}}""")
+  assert proportions['w']<=.65 and proportions['h']<=.5 and 1.4<proportions['ratio']<1.7,proportions
+ p.evaluate("document.documentElement.dataset.theme='aurora'")
+
  assert p.locator('nav [data-action=live]').get_attribute('aria-current')=='page'
  p.locator('nav [data-action=settings]').click()
  assert p.locator('[data-tab]').count()==7
@@ -40,8 +47,9 @@ with sync_playwright() as pw:
  assert 'init7.net' in p.locator('#sourceUrl').input_value()
  p.locator('#swissPreset').focus();p.evaluate("zapRemoteKey('Enter')");assert p.locator('#tvPicker').is_visible();p.evaluate("zapRemoteKey('ArrowRight')");assert p.locator('#tvPicker .picker-close').evaluate('(el)=>el===document.activeElement');p.evaluate("zapRemoteKey('Enter')");assert not p.locator('#tvPicker').is_visible();assert p.locator('#swissPreset').evaluate('(el)=>el===document.activeElement')
  p.evaluate("zapRemoteKey('Enter')");assert p.locator('#tvPicker').is_visible();p.evaluate('zapBack()');assert not p.locator('#tvPicker').is_visible()
- p.locator('#m3uText').fill(M3U);p.get_by_role('button',name='Import text').click()
+ p.locator('#m3uText').fill(M3U);p.locator('#m3uText').focus();p.evaluate("zapRemoteKey('ArrowDown')");assert p.get_by_role('button',name='Import text').evaluate('(el)=>el===document.activeElement');p.evaluate("zapRemoteKey('Enter')")
  p.wait_for_function('cfg.channels.length===2')
+ p.locator('#sourceRemember').focus();p.evaluate("zapRemoteKey('ArrowDown')");assert p.locator('#sourceForm button[type=submit]').evaluate('(el)=>el===document.activeElement')
  p.locator('#m3uText').fill(PRIVATE);p.get_by_role('button',name='Import text').click()
  p.wait_for_function('cfg.channels.length===3')
  assert p.evaluate('publicConfig().channels.length===2')

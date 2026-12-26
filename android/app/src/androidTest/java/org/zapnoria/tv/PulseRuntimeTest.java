@@ -60,6 +60,21 @@ public class PulseRuntimeTest {
           sc.onActivity(a->{ExoPlayer p=(ExoPlayer)field(a,"player");long[] timing=(long[])field(a,"tuneStarted");ready.set(p!=null&&timing[0]==0L&&p.getPlaybackState()!=Player.STATE_IDLE);});SystemClock.sleep(150);
        }
        assertTrue("Local WebM first frame not rendered",ready.get());
+       sc.onActivity(a->call(a,"showControls"));
+       InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+       sc.onActivity(a->{
+          View root=(View)field(a,"root"),dock=(View)field(a,"controls");
+          android.widget.ImageButton mark=(android.widget.ImageButton)field(a,"dockAbout");
+          assertNotNull(mark);assertTrue(mark.getWidth()>0&&mark.getHeight()>0);
+          android.graphics.RectF r=new android.graphics.RectF(mark.getDrawable().getBounds());
+          mark.getImageMatrix().mapRect(r);
+          assertTrue("AIO aspect ratio "+r.width()/r.height(),Math.abs(r.width()/r.height()-250f/162f)<.13f);
+          assertTrue("Discreet AIO artwork",r.width()<=mark.getWidth()*.65f&&r.height()<=mark.getHeight()*.5f);
+          assertTrue("Safe dock margins",dock.getLeft()>0&&dock.getRight()<root.getWidth()&&dock.getBottom()<root.getHeight());
+          android.widget.LinearLayout row=(android.widget.LinearLayout)field(a,"commandRow");
+          assertEquals(Math.round(48*a.getResources().getDisplayMetrics().density),row.getHeight());
+          if((boolean)field(a,"television")&&dock.getWidth()>=Math.round(680*a.getResources().getDisplayMetrics().density))assertEquals(android.widget.LinearLayout.HORIZONTAL,((android.widget.LinearLayout)dock).getOrientation());
+       });
        sc.onActivity(a->{
           View controls=(View)field(a,"controls");controls.setVisibility(View.GONE);((View)field(a,"playerView")).requestFocus();
           key(a,KeyEvent.KEYCODE_CHANNEL_UP);assertEquals(View.VISIBLE,((View)field(a,"zapBanner")).getVisibility());assertEquals(View.GONE,controls.getVisibility());View banner=(View)field(a,"zapBanner");assertTrue(banner.getLayoutParams().height<=Math.round(38*a.getResources().getDisplayMetrics().density));key(a,KeyEvent.KEYCODE_CHANNEL_DOWN);

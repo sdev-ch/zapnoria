@@ -123,3 +123,27 @@ html[data-device=mobile] .settings-workspace .settings-tabs{display:flex;overflo
 
 /* AIO credits: translucent editorial panel, original vector in watermark. */
 #aboutDialog{isolation:isolate;overflow:auto;width:min(650px,92vw);max-height:88dvh;padding:clamp(18px,3vw,32px);border-radius:24px;background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 88%,transparent),color-mix(in srgb,var(--bg) 95%,transparent));box-shadow:0 28px 90px #0008;backdrop-filter:blur(10px)}#aboutDialog::backdrop{background:#0006}.credits-watermark{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1;border-radius:inherit}.credits-watermark .aio-signature{position:absolute;inset-inline-end:-8%;top:5%;width:68%;height:auto;color:var(--accent);opacity:.085;transform-origin:center}.credits-head{border:0;align-items:center;padding:0 0 14px}.credits-head h2{font-size:clamp(25px,4vw,38px);letter-spacing:-.045em;margin:5px 0}.credits-body{position:relative}.credits-body h3{letter-spacing:.035em;color:var(--accent);font-size:12px}.credits-body p{max-width:66ch;line-height:1.7}.credits-head .iconbtn{min-width:48px;min-height:48px;border-radius:12px}#aboutDialog .creator-link{padding:9px 12px;border:1px solid var(--line);border-radius:11px;background:color-mix(in srgb,var(--panel) 65%,transparent)}#aboutDialog[open] .credits-watermark .aio-signature{animation:aio-reveal 650ms ease-out both}@keyframes aio-reveal{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:.085;transform:scale(1) translateY(0)}}@media(prefers-reduced-motion:reduce){#aboutDialog[open] .credits-watermark .aio-signature{animation:none!important}}@media(max-width:550px){#aboutDialog{width:calc(100vw - 20px);max-height:88dvh;border-radius:20px;padding:18px}}
+
+/* 0.1.3 development polish — fixed geometry, theme-aware focus, no scale-induced overlap. */
+#playerAbout{box-sizing:border-box;flex:0 0 36px;width:36px;height:36px;min-height:36px;padding:7px;align-self:center}
+#playerAbout .aio-signature,.aio-label .aio-signature{width:22px;height:14px;max-width:100%;max-height:100%;display:block;transform:none!important}
+#player .playerfoot button,#player .playerbar button{align-self:center;box-sizing:border-box}
+html[data-device=tv] #player .playerfoot button:focus-visible,html[data-device=tv] #player .playerbar button:focus-visible{transform:none!important;outline:2px solid var(--accent);outline-offset:-3px;background:color-mix(in srgb,var(--accent) 17%,var(--panel))}
+.drawer-channel{grid-template-columns:34px 36px minmax(0,1fr) minmax(0,auto)!important;align-items:center;gap:8px}
+.drawer-art{position:relative;display:grid;place-items:center;width:34px;height:30px;background:var(--panel);color:var(--accent);border-radius:6px;font-size:10px;overflow:hidden}
+.drawer-art img{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:contain;z-index:1;background:var(--panel)}
+.drawer-art strong,.drawer-channel strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:480px){.drawer-channel{grid-template-columns:24px 30px minmax(0,1fr)!important}.drawer-channel small{display:none}}
+
+/* Shared AIO signature: compact optical box; no layout changes on hover or focus. */
+.topbar .aio-label,.signature-footer .about-link{display:inline-grid;place-items:center;flex:0 0 36px;width:36px;height:36px;min-height:36px;padding:7px;margin:0;border-radius:8px}
+.topbar .aio-label .aio-signature,.signature-footer .about-link .aio-signature{display:block;width:22px;height:14px;max-width:100%;max-height:100%;object-fit:contain;transform:none!important}
+.topbar .aio-label:focus-visible,.signature-footer .about-link:focus-visible,#playerAbout:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;transform:none!important}
+@media(pointer:coarse){.topbar .aio-label,.signature-footer .about-link{min-width:44px;min-height:44px}}
+@media(prefers-reduced-motion:reduce){.aio-signature{animation:none!important;transition:none!important}}
+
+/* Floating player signature: preserve exact official 250:162 geometry. */
+#playerAbout{flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;padding:10px;display:grid;place-items:center;background:transparent;border-color:transparent}
+#playerAbout .aio-signature,.topbar .aio-label .aio-signature,.signature-footer .about-link .aio-signature{width:22px;height:auto;aspect-ratio:250/162;max-width:100%;max-height:100%;transform:none!important}
+#playerAbout:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;background:color-mix(in srgb,var(--accent) 12%,transparent)}
+@media(pointer:coarse){#playerAbout{flex-basis:48px;width:48px;height:48px;min-width:48px;min-height:48px}}
