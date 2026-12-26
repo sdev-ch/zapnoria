@@ -86,7 +86,7 @@ jobs:
             trap 'rm -f "$ZAP_PREVIEW_KEYSTORE"' EXIT
             printf '%s' "$PREVIEW_KEYSTORE_B64" | base64 -d > "$ZAP_PREVIEW_KEYSTORE"
           fi
-          gradle -p android :app:assembleDebug :app:lintDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest :remote:assembleDebug :remote:lintDebug :remote:testDebugUnitTest
+          gradle -p android :app:assembleDebug :app:lintDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest :remote:assembleDebug :remote:lintDebug :remote:testDebugUnitTest :remote:assembleDebugAndroidTest
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -110,6 +110,11 @@ jobs:
         with:
           name: zapnoria-remote-apk
           path: android/remote/build/outputs/apk/debug/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zapnoria-remote-instrumentation-apk
+          path: android/remote/build/outputs/apk/androidTest/debug/*.apk
+          if-no-files-found: error
       - name: Build signed release (tag only)
         if: github.ref == 'refs/tags/v0.1.3'
         env:
@@ -174,6 +179,16 @@ jobs:
         with:
           name: zapnoria-instrumentation-apk
           path: ${{ runner.temp }}/runtime-test
+      - uses: actions/download-artifact@v4
+        if: matrix.device == 'phone'
+        with:
+          name: zapnoria-remote-apk
+          path: ${{ runner.temp }}/runtime-remote
+      - uses: actions/download-artifact@v4
+        if: matrix.device == 'phone'
+        with:
+          name: zapnoria-remote-instrumentation-apk
+          path: ${{ runner.temp }}/runtime-remote-test
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
