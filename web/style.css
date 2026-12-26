@@ -134,3 +134,10 @@ html[data-device=tv] #player .playerfoot button:focus-visible,html[data-device=t
 .drawer-art img{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:contain;z-index:1;background:var(--panel)}
 .drawer-art strong,.drawer-channel strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:480px){.drawer-channel{grid-template-columns:24px 30px minmax(0,1fr)!important}.drawer-channel small{display:none}}
+
+/* Shared AIO signature: compact optical box; no layout changes on hover or focus. */
+.topbar .aio-label,.signature-footer .about-link{display:inline-grid;place-items:center;flex:0 0 36px;width:36px;height:36px;min-height:36px;padding:7px;margin:0;border-radius:8px}
+.topbar .aio-label .aio-signature,.signature-footer .about-link .aio-signature{display:block;width:22px;height:14px;max-width:100%;max-height:100%;object-fit:contain;transform:none!important}
+.topbar .aio-label:focus-visible,.signature-footer .about-link:focus-visible,#playerAbout:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;transform:none!important}
+@media(pointer:coarse){.topbar .aio-label,.signature-footer .about-link{min-width:44px;min-height:44px}}
+@media(prefers-reduced-motion:reduce){.aio-signature{animation:none!important;transition:none!important}}
