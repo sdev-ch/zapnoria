@@ -15,3 +15,6 @@ Run [51892751962](https://github.com/sdev-ch/zapnoria/actions/runs/51892751962):
 ## Changes / gate
 Preview 2 preserves application version 0.1.3, previous releases and all existing features. Tests for health counters and quality ceilings, Web diagnostic fixture screenshot, full previous acceptance pipeline. Native diagnostics must still be tested on physical devices; candidate deployment is separate from immutable binary release.
 References: https://developer.android.com/media/media3/exoplayer/analytics and https://developer.android.com/media/media3/exoplayer/track-selection .
+
+### Runtime validation infrastructure
+Preview 2 attempt 2: TV passed, phone emulator disconnected twice. Runtime jobs now install the actual preview APK and instrumentation APK from the successful build job, with SHA-256 receipts, no concurrent Gradle compilation, bounded QEMU memory/cores, all five tests mandatory and explicit Android instrumentation success markers. Infrastructure retries remain bounded; no weakened gate. No application change on main for this infrastructure repair. Web test predicates use actual function syntax instead of string eval; CSP unchanged.
