@@ -40,3 +40,6 @@
 .credits-dialog .credits-watermark svg{opacity:.065}
 @media(pointer:coarse){#siteAbout.about-link{min-height:44px}}
 @media(prefers-reduced-motion:reduce){#siteAbout .aio-signature{animation:none!important;transition:none!important}}
+
+/* Keep the original maker mark optically compact, including narrow screens. */
+#siteAbout svg.aio-signature{width:22px;height:auto;aspect-ratio:250/162;max-width:100%;transform:none!important}

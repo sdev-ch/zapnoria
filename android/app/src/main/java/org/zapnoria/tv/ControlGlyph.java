@@ -20,8 +20,9 @@ final class ControlGlyph extends Drawable {
         switch(kind){
             case "previous":case "back":path(c,15,5,8,12,15,19);break;
             case "next":path(c,9,5,16,12,9,19);break;
+            case "exit":path(c,10,4,4,4,4,20,10,20);path(c,10,12,21,12);path(c,16,7,21,12,16,17);break;
             case "pause":path(c,9,5,9,19);path(c,15,5,15,19);break;
-            case "play":path(c,7,5,16,12,7,19,7,5);break;
+            case "play":paint.setStyle(Paint.Style.FILL);path(c,7,5,19,12,7,19,7,5);paint.setStyle(Paint.Style.STROKE);break;
             case "retry":c.drawArc(4,4,20,20,0,300,false,paint);path(c,20,4,20,10,14,10);break;
             case "settings":path(c,4,7,7,7);path(c,12,7,20,7);c.drawCircle(9.5f,7,2.5f,paint);path(c,4,17,12,17);path(c,17,17,20,17);c.drawCircle(14.5f,17,2.5f,paint);break;
             case "search":c.drawCircle(10.5f,10.5f,6.5f,paint);path(c,16,16,21,21);break;

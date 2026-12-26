@@ -141,3 +141,9 @@ html[data-device=tv] #player .playerfoot button:focus-visible,html[data-device=t
 .topbar .aio-label:focus-visible,.signature-footer .about-link:focus-visible,#playerAbout:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;transform:none!important}
 @media(pointer:coarse){.topbar .aio-label,.signature-footer .about-link{min-width:44px;min-height:44px}}
 @media(prefers-reduced-motion:reduce){.aio-signature{animation:none!important;transition:none!important}}
+
+/* Floating player signature: preserve exact official 250:162 geometry. */
+#playerAbout{flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;padding:10px;display:grid;place-items:center;background:transparent;border-color:transparent}
+#playerAbout .aio-signature,.topbar .aio-label .aio-signature,.signature-footer .about-link .aio-signature{width:22px;height:auto;aspect-ratio:250/162;max-width:100%;max-height:100%;transform:none!important}
+#playerAbout:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;background:color-mix(in srgb,var(--accent) 12%,transparent)}
+@media(pointer:coarse){#playerAbout{flex-basis:48px;width:48px;height:48px;min-width:48px;min-height:48px}}
