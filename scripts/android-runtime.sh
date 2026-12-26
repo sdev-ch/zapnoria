@@ -43,7 +43,7 @@ else
   appdir=runtime-app; testdir=runtime-test; pkg=org.zapnoria.tv
   class=org.zapnoria.tv.PulseRuntimeTest
   source=android/app/src/androidTest/java/org/zapnoria/tv/PulseRuntimeTest.java
-  minimum=6
+  minimum=7
 fi
 mapfile -t app < <(find "$RUNNER_TEMP/$appdir" -type f -name '*.apk')
 mapfile -t tests < <(find "$RUNNER_TEMP/$testdir" -type f -name '*.apk')
@@ -65,7 +65,7 @@ if [ "$suite" = player ] && [ "$group" != all ]; then
   selected=()
   for method in "${methods[@]}"; do
     case "$method" in
-      launchNativePlaybackAndRemoteDrawer) partition=playback ;;
+      launchNativePlaybackAndRemoteDrawer|continuousAvHlsAfterZapping) partition=playback ;;
       dualViewRendersBothLocalFixtures) partition=dual ;;
       *) partition=core ;;
     esac

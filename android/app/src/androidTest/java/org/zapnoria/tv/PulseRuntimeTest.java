@@ -156,4 +156,29 @@ public class PulseRuntimeTest {
   assertEquals(40,first.getJSONArray("rows").length());assertTrue(first.getJSONArray("rows").getJSONObject(0).getBoolean("active"));assertEquals(5,last.getJSONArray("rows").length());assertFalse(first.toString().contains("secret.example"));assertFalse(first.toString().contains("private-0"));
   assertEquals("private-0",c.resolve(c.revision,0));assertNull(c.resolve(RemoteCatalog.empty().revision,0));assertNull(c.resolve(c.revision,45));
  }
+
+ // A first-frame-only assertion missed a field regression. Require advancing audio AND video across zaps.
+ @Test public void continuousAvHlsAfterZapping() throws Exception {
+    try(ActivityScenario<MainActivity> sc=ActivityScenario.launch(MainActivity.class)){
+       sc.onActivity(a->{try{
+          Uri fixture=Uri.parse("asset:///demo/qa-av/stream.m3u8");JSONArray list=new JSONArray();
+          for(int i=0;i<3;i++)list.put(new JSONObject().put("name","AV "+i).put("url",fixture.toString()).put("kind","hls").put("media","tv").put("group","Tests"));
+          set(a,"lineup",list);set(a,"selectedLocalMedia",fixture);set(a,"channelIndex",0);call(a,"openPlayer");
+       }catch(Exception e){throw new AssertionError(e);}});
+       for(int zap=0;zap<3;zap++){
+          if(zap>0)sc.onActivity(a->key(a,KeyEvent.KEYCODE_CHANNEL_UP));
+          long deadline=SystemClock.elapsedRealtime()+18000;AtomicBoolean progressed=new AtomicBoolean(false);
+          while(SystemClock.elapsedRealtime()<deadline&&!progressed.get()){
+             sc.onActivity(a->{ExoPlayer p=(ExoPlayer)field(a,"player");
+                assertFalse("Default route must not instantiate DSP",(boolean)field(a,"enhancedPlayer"));
+                androidx.media3.exoplayer.DecoderCounters v=p.getVideoDecoderCounters(),audio=p.getAudioDecoderCounters();
+                if(v!=null)v.ensureUpdated();if(audio!=null)audio.ensureUpdated();
+                progressed.set(p.isPlaying()&&p.getCurrentPosition()>=3000&&v!=null&&v.renderedOutputBufferCount>=45&&audio!=null&&audio.renderedOutputBufferCount>=35);
+             });SystemClock.sleep(250);
+          }
+          assertTrue("Continuous AV decode failed after tune "+zap,progressed.get());
+       }
+       sc.onActivity(a->call(a,"closePlayer"));
+    }
+ }
 }

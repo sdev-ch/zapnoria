@@ -89,6 +89,7 @@
   <string name="signal_cinema">Cinema · contrast and color</string>
   <string name="signal_dark">Dark scenes · lift</string>
   <string name="signal_single">Image processing is available in single view only.</string>
-  <string name="signal_fallback">Image processing unavailable. Original restored.</string>
+  <string name="signal_fallback">Signal processing unavailable. Original restored.</string>
   <string name="signal_resync">Resynchronize playback</string>
+  <string name="signal_resource_guard">Playback or device resources do not permit this effect. Original retained.</string>
 </resources>

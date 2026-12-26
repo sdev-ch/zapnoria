@@ -89,6 +89,7 @@
   <string name="signal_cinema">Cinéma · contraste et couleurs</string>
   <string name="signal_dark">Scènes sombres · éclaircissement</string>
   <string name="signal_single">Traitement image disponible en vue simple uniquement.</string>
-  <string name="signal_fallback">Traitement image indisponible. Retour à l’original.</string>
+  <string name="signal_fallback">Traitement du signal indisponible. Retour à l’original.</string>
   <string name="signal_resync">Resynchroniser la lecture</string>
+  <string name="signal_resource_guard">Lecture ou ressources insuffisantes pour cet effet. Original conservé.</string>
 </resources>

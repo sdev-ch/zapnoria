@@ -3,11 +3,11 @@
 // Only complete, published releases. Offline fallback links stay on the last known public version.
 (async()=>{
  const current='0.1.3',owner='sdev-ch/zapnoria',root='https://github.com/'+owner+'/releases/download/';
- const tagPattern=/^v(\d+)\.(\d+)\.(\d+)(?:-preview\.(\d+))?$/;
+ const tagPattern=/^v(\d+)\.(\d+)\.(\d+)(?:-preview\.(\d+)(?:\.(\d+))?)?$/;
  const suffixes=['Android-Preview.apk','Windows-x64-Setup.exe','Windows-x64-Portable.exe','Remote-Preview.apk'];
  const fixed=['SHA256SUMS-ANDROID.txt','SHA256SUMS-WINDOWS.txt','WINDOWS-SIGNATURES.txt','SHA256SUMS-REMOTE.txt'];
- const parse=r=>{const m=tagPattern.exec(r?.tag_name||'');return m?{r,version:m.slice(1,4).join('.'),rank:[...m.slice(1,4).map(Number),m[4]===undefined?Number.MAX_SAFE_INTEGER:Number(m[4])]}:null;};
- const cmp=(a,b)=>{for(let i=0;i<4;i++)if(a.rank[i]!==b.rank[i])return b.rank[i]-a.rank[i];return 0;};
+ const parse=r=>{const m=tagPattern.exec(r?.tag_name||'');return m?{r,version:m.slice(1,4).join('.'),rank:[...m.slice(1,4).map(Number),m[4]===undefined?Number.MAX_SAFE_INTEGER:Number(m[4]),Number(m[5]||0)]}:null;};
+ const cmp=(a,b)=>{for(let i=0;i<5;i++)if(a.rank[i]!==b.rank[i])return b.rank[i]-a.rank[i];return 0;};
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),4000);
  try{
   const response=await fetch('https://api.github.com/repos/'+owner+'/releases?per_page=30',{signal:ctrl.signal,credentials:'omit',referrerPolicy:'no-referrer'});
