@@ -69,4 +69,16 @@
   <string name="remote_qr_timer">Expires in</string>
   <string name="remote_expired">QR expired. Open Pair remote again.</string>
   <string name="reconnecting">Reconnecting</string>
+  <string name="quality_profile">Quality profile</string>
+  <string name="quality_hd">HD ceiling · 720p</string>
+  <string name="quality_saver">Data saver · 480p</string>
+  <string name="return_live">Return to live</string>
+  <string name="live_unavailable">Live position unavailable for this stream.</string>
+  <string name="metric_bitrate">Declared video bitrate</string>
+  <string name="metric_buffer">Buffered ahead</string>
+  <string name="metric_startup">Time to ready</string>
+  <string name="metric_first_frame">First frame</string>
+  <string name="metric_stalls">Rebuffer events / duration</string>
+  <string name="metric_retries">Recovery attempts</string>
+  <string name="metric_live_offset">Live offset</string>
 </resources>

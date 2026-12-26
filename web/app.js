@@ -244,6 +244,9 @@ function zap(step) { if (!playing.length)
 video.addEventListener('playing', () => {if(wallActive===0)$('#playerStatus').textContent=t('Playing');});
 video.addEventListener('error', () => {if(wallActive===0)$('#playerStatus').textContent=t('Stream unavailable or format incompatible with this browser.');});
 video.addEventListener('waiting', () => {if(wallActive===0)$('#playerStatus').textContent=t('Buffering…');});
+function signalValues(){const v=wallActive?wallSlots[wallActive-1]?.video:video;if(!v)return [];let ahead=0;for(let i=0;i<v.buffered.length;i++)if(v.buffered.start(i)<=v.currentTime&&v.buffered.end(i)>=v.currentTime){ahead=v.buffered.end(i)-v.currentTime;break;}const quality=v.getVideoPlaybackQuality?.();const engine=wallActive?wallSlots[wallActive-1]?.hls:hls;const level=engine?.levels?.[engine.currentLevel];return [[t('Resolution'),v.videoWidth&&v.videoHeight?v.videoWidth+' × '+v.videoHeight:'—'],[t('Buffered ahead'),ahead.toFixed(1)+' s'],[t('Declared video bitrate'),level?.bitrate>0?(level.bitrate/1000000).toFixed(2)+' Mbit/s':'—'],[t('Dropped frames'),quality?String(quality.droppedVideoFrames)+' / '+quality.totalVideoFrames:'—'],[t('Playback state'),v.error?t('Stream unavailable'):v.paused?t('Paused'):v.readyState<3?t('Buffering…'):t('Playing')]];}
+function openSignal(){if(!dialog.open)return;const d=ensureDialog('signalDialog');if(d.open)return;const origin=document.activeElement;d.setAttribute('aria-labelledby','signalTitle');d.innerHTML='<header class="drawer-heading"><h2 id="signalTitle">'+e(t('Stream diagnostics'))+'</h2><button type="button" id="signalClose" class="iconbtn" aria-label="'+e(t('Close'))+'">×</button></header><p class="signal-note">'+e(t('Local measurements · no data is sent'))+'</p><dl class="signal-metrics"></dl>';const draw=()=>{const list=d.querySelector('.signal-metrics');list.replaceChildren();for(const [name,value] of signalValues()){const cell=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=name;dd.textContent=value;cell.append(dt,dd);list.append(cell);}};draw();d.showModal();const timer=setInterval(()=>{if(d.open&&dialog.open)draw();else{clearInterval(timer);if(d.open)d.close();}},1000);d.addEventListener('close',()=>{clearInterval(timer);if(origin?.isConnected&&dialog.open)origin.focus({preventScroll:true});},{once:true});d.querySelector('#signalClose').onclick=()=>d.close();d.querySelector('#signalClose').focus();}
+$('#signalBtn').onclick=openSignal;
 $('#retry').onclick = () => {if(wallActive){const s=wallSlots[wallActive-1];loadWallSlot(s,s.index);syncWallHeader();}else tune();};
 $('#mute').onclick = () => {if(wallSlots.length){wallMuted=!wallMuted;applyWallAudio();}else{video.muted=!video.muted;$('#mute').textContent=video.muted?t('Unmute'):t('Mute');refreshCommandIcons();}};
 function closeWebPlayer(){leavePlayerFullscreen();resetWall();stop();dialog.close();}
@@ -482,7 +485,7 @@ app.addEventListener('change', ev => { if(ev.target.id==='rememberPrivate'){reme
     await restoreVault(await C.openVault(JSON.parse(txt), pass));
 } }); });
 // Spatial focus for TV remotes, gamepads exposed as keyboard, and keyboards.
-function moveFocus(key) { const root = $('#moreNavigation')?.open ? $('#moreNavigation') : $('#webChannelsDialog')?.open ? $('#webChannelsDialog') : $('#pinDialog')?.open ? $('#pinDialog') : $('#tvPicker')?.open ? $('#tvPicker') : $('#aboutDialog').open ? $('#aboutDialog') : dialog.open ? dialog : $('#editDialog').open ? $('#editDialog') : app; const els = Array.from(root.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea,select,a[href]')).filter(x => x.getClientRects().length && x.tabIndex >= 0 && !x.closest('[hidden],[inert]') && getComputedStyle(x).visibility === 'visible'); const cur = document.activeElement;
+function moveFocus(key) { const root = $('#signalDialog')?.open ? $('#signalDialog') : $('#moreNavigation')?.open ? $('#moreNavigation') : $('#webChannelsDialog')?.open ? $('#webChannelsDialog') : $('#pinDialog')?.open ? $('#pinDialog') : $('#tvPicker')?.open ? $('#tvPicker') : $('#aboutDialog').open ? $('#aboutDialog') : dialog.open ? dialog : $('#editDialog').open ? $('#editDialog') : app; const els = Array.from(root.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea,select,a[href]')).filter(x => x.getClientRects().length && x.tabIndex >= 0 && !x.closest('[hidden],[inert]') && getComputedStyle(x).visibility === 'visible'); const cur = document.activeElement;
     // In settings, a vertical form is traversed in reading order rather than jumping columns.
     if(tvMode && page==='settings' && root===app && ['ArrowUp','ArrowDown'].includes(key)){
         // Explicit field-to-action navigation for the M3U editor, independent of panel geometry.
@@ -518,7 +521,7 @@ function moveFocus(key) { const root = $('#moreNavigation')?.open ? $('#moreNavi
     best.focus({ preventScroll: true });
     best.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
 } }
-window.zapBack = () => { if($('#moreNavigation')?.open)$('#moreNavigation').close();else if($('#webChannelsDialog')?.open)$('#webChannelsDialog').close();else if($('#pinDialog')?.open)$('#pinDialog').close();else if($('#tvPicker')?.open)$('#tvPicker').close();else if ($('#aboutDialog').open) $('#aboutDialog').close();
+window.zapBack = () => { if($('#signalDialog')?.open)$('#signalDialog').close();else if($('#moreNavigation')?.open)$('#moreNavigation').close();else if($('#webChannelsDialog')?.open)$('#webChannelsDialog').close();else if($('#pinDialog')?.open)$('#pinDialog').close();else if($('#tvPicker')?.open)$('#tvPicker').close();else if ($('#aboutDialog').open) $('#aboutDialog').close();
 else if (dialog.open){if(playerFullscreen)leavePlayerFullscreen();else closeWebPlayer();}
 else if ($('#editDialog').open)
     $('#editDialog').close();
@@ -530,7 +533,7 @@ document.addEventListener('keydown', ev => { if(tvMode&&['Enter',' ','Select'].i
     if (window.zapBack())
         ev.preventDefault();
     return;
-} if (!$('#aboutDialog').open && !$('#webChannelsDialog')?.open && dialog.open && ['PageUp', 'PageDown', 'ChannelUp', 'ChannelDown'].includes(ev.key)) {
+} if (!$('#signalDialog')?.open && !$('#aboutDialog').open && !$('#webChannelsDialog')?.open && dialog.open && ['PageUp', 'PageDown', 'ChannelUp', 'ChannelDown'].includes(ev.key)) {
     ev.preventDefault();
     zap(['PageUp', 'ChannelUp'].includes(ev.key) ? -1 : 1);
     return;

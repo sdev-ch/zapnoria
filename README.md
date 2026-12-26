@@ -100,3 +100,6 @@ On TV open Settings → Security → Pair remote. In Zapnoria Remote scan the te
 
 ### 0.1.3 production preparation
 See [release acceptance gates](docs/RELEASE-0.1.3.md). The 0.1.3 development source branch introduces compact native controls, deterministic settings navigation, persistent local remote pairing and product chapters. The sole current and intended production version is 0.1.3, pending acceptance and packaging. The build number is not proof of stable publication. The two Android bundles require independent upload signing; hardware acceptance and store approval remain mandatory.
+
+### Signal diagnostics — 0.1.3 Preview 2 candidate
+Local stream metrics for Android and Web, optional Android quality ceilings and return to live when supported. Remote channel/volume hold repeat. [Critical audit and acceptance gaps](docs/QUALITY-AUDIT-0.1.3.md).

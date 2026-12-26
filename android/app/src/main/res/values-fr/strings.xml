@@ -69,4 +69,16 @@
   <string name="remote_qr_timer">Expire dans</string>
   <string name="remote_expired">QR expiré. Ouvrez à nouveau Appairer la télécommande.</string>
   <string name="reconnecting">Reconnexion</string>
+  <string name="quality_profile">Profil de qualité</string>
+  <string name="quality_hd">Plafond HD · 720p</string>
+  <string name="quality_saver">Économie de données · 480p</string>
+  <string name="return_live">Revenir au direct</string>
+  <string name="live_unavailable">Position du direct indisponible pour ce flux.</string>
+  <string name="metric_bitrate">Débit vidéo déclaré</string>
+  <string name="metric_buffer">Tampon disponible</string>
+  <string name="metric_startup">Temps de préparation</string>
+  <string name="metric_first_frame">Première image</string>
+  <string name="metric_stalls">Rechargements / durée</string>
+  <string name="metric_retries">Tentatives de reprise</string>
+  <string name="metric_live_offset">Décalage du direct</string>
 </resources>
