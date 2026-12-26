@@ -2,7 +2,7 @@ name: Test, build Windows and Android, publish web
 on:
   push:
     branches: [main]
-    tags: ['v0.1.2']
+    tags: ['v0.2.0']
   pull_request:
   workflow_dispatch:
     inputs:
@@ -68,7 +68,7 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools'
-      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
@@ -112,12 +112,19 @@ jobs:
           ZAP_STORE_PASSWORD: ${{ secrets.ZAP_STORE_PASSWORD }}
           ZAP_KEY_ALIAS: ${{ secrets.ZAP_KEY_ALIAS }}
           ZAP_KEY_PASSWORD: ${{ secrets.ZAP_KEY_PASSWORD }}
+          REMOTE_KEYSTORE_B64: ${{ secrets.ZAP_REMOTE_KEYSTORE_BASE64 }}
+          ZAP_REMOTE_STORE_PASSWORD: ${{ secrets.ZAP_REMOTE_STORE_PASSWORD }}
+          ZAP_REMOTE_KEY_ALIAS: ${{ secrets.ZAP_REMOTE_KEY_ALIAS }}
+          ZAP_REMOTE_KEY_PASSWORD: ${{ secrets.ZAP_REMOTE_KEY_PASSWORD }}
         run: |
           test -n "$KEYSTORE_B64" || { echo 'Release signing secrets required'; exit 1; }
           export ZAP_KEYSTORE="$RUNNER_TEMP/zapnoria.jks"
-          trap 'rm -f "$ZAP_KEYSTORE"' EXIT
+          test -n "$REMOTE_KEYSTORE_B64" || { echo 'Remote release signing secrets required'; exit 1; }
+          export ZAP_REMOTE_KEYSTORE="$RUNNER_TEMP/zapnoria-remote.jks"
+          trap 'rm -f "$ZAP_KEYSTORE" "$ZAP_REMOTE_KEYSTORE"' EXIT
+          printf '%s' "$REMOTE_KEYSTORE_B64" | base64 -d > "$ZAP_REMOTE_KEYSTORE"
           printf '%s' "$KEYSTORE_B64" | base64 -d > "$ZAP_KEYSTORE"
-          gradle -p android :app:assembleRelease
+          gradle -p android :app:assembleRelease :app:bundleRelease :remote:bundleRelease
           cp android/app/build/outputs/apk/release/app-release.apk Zapnoria.apk
           sha256sum Zapnoria.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
@@ -127,6 +134,8 @@ jobs:
           path: |
             Zapnoria.apk
             SHA256SUMS.txt
+            android/app/build/outputs/bundle/release/*.aab
+            android/remote/build/outputs/bundle/release/*.aab
   android-runtime:
     needs: [android]
     runs-on: ubuntu-latest
@@ -136,7 +145,7 @@ jobs:
       matrix:
         include:
           - device: phone
-            api: 35
+            api: 36
             target: google_apis
             arch: x86_64
             expected_tv: 'false'
@@ -159,7 +168,7 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools'
-      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
@@ -291,13 +300,13 @@ jobs:
           base = os.environ['PAGE_URL'].rstrip('/') + '/'
           sha = os.environ['EXPECTED_SHA']
           def get(path):
-              req = urllib.request.Request(base + path + '?build=' + sha, headers={'Cache-Control': 'no-cache', 'User-Agent': 'Zapnoria-CI/0.1.2'})
+              req = urllib.request.Request(base + path + '?build=' + sha, headers={'Cache-Control': 'no-cache', 'User-Agent': 'Zapnoria-CI/0.2.0'})
               with urllib.request.urlopen(req, timeout=12) as r:
                   if r.status != 200: raise RuntimeError(f'{path}: HTTP {r.status}')
                   return r.read(2 * 1024 * 1024)
           for attempt in range(12):
               try:
-                  assert json.loads(get('build.json')) == {'version': '0.1.2', 'commit': sha}, 'revision not propagated'
+                  assert json.loads(get('build.json')) == {'version': '0.2.0', 'commit': sha}, 'revision not propagated'
                   assert '🇲🇦 MA · العربية' in get('').decode('utf-8'), 'landing language option missing'
                   assert b'id="app"' in get('player.html'), 'player missing'
                   assert b'aio-signature' in get('') and b'aio-signature' in get('app.js'), 'Inline AIO signature missing'
@@ -315,7 +324,7 @@ jobs:
                   time.sleep(10)
           PYVERIFY
   release:
-    needs: [web, android, windows]
+    needs: [web, android, android-runtime, windows]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
@@ -360,17 +369,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG=v0.1.2-preview.3
+          TAG=v0.2.0-preview.3
           mkdir -p release
           test "$(find apk -type f -name '*.apk' | wc -l)" -eq 1
-          cp "$(find apk -type f -name '*.apk')" release/Zapnoria-0.1.2-Android-Preview.apk
-          cp windows/Zapnoria-0.1.2-Windows-x64-Setup.exe windows/Zapnoria-0.1.2-Windows-x64-Portable.exe windows/SHA256SUMS-WINDOWS.txt windows/WINDOWS-SIGNATURES.txt release/
-          (cd release && sha256sum -c SHA256SUMS-WINDOWS.txt && sha256sum Zapnoria-0.1.2-Android-Preview.apk > SHA256SUMS-ANDROID.txt)
+          cp "$(find apk -type f -name '*.apk')" release/Zapnoria-0.2.0-Android-Preview.apk
+          cp windows/Zapnoria-0.2.0-Windows-x64-Setup.exe windows/Zapnoria-0.2.0-Windows-x64-Portable.exe windows/SHA256SUMS-WINDOWS.txt windows/WINDOWS-SIGNATURES.txt release/
+          (cd release && sha256sum -c SHA256SUMS-WINDOWS.txt && sha256sum Zapnoria-0.2.0-Android-Preview.apk > SHA256SUMS-ANDROID.txt)
           test "$(find remote -type f -name '*.apk' | wc -l)" -eq 1
-          cp "$(find remote -type f -name '*.apk')" release/Zapnoria-0.1.2-Remote-Preview.apk
-          (cd release && sha256sum Zapnoria-0.1.2-Remote-Preview.apk > SHA256SUMS-REMOTE.txt)
+          cp "$(find remote -type f -name '*.apk')" release/Zapnoria-0.2.0-Remote-Preview.apk
+          (cd release && sha256sum Zapnoria-0.2.0-Remote-Preview.apk > SHA256SUMS-REMOTE.txt)
           cat > release-notes.md <<'NOTES'
-          # Zapnoria 0.1.2 — PRISM public preview
+          # Zapnoria 0.2.0 — PRISM public preview
           [AIO · Open source](https://aio.sdev.ch).
 
           Windows x64 guided installer and portable executable; Android / Android TV debug APK. Web single/dual/quad playback, Windows install/launch/uninstall smoke tests, Android compile/lint/unit tests and Android phone/TV emulator instrumentation passed in this workflow. Studio: distinct TV/mobile layouts, Android safe-area handling and experimental native companion APK with authenticated local commands. QR-only companion pairing with a two-minute pre-authentication window and native AIO credits panels. Cinema refinements: channel artwork at zapping, gesture feedback, optional UI sound, first-playback tips, active-pane audio focus and restored audio after exiting multiview. Includes all previous Lean-back and media-library features. Four-stream hardware/provider capacity remains unverified; no IPTV subscription or third-party channels included.
@@ -384,7 +393,7 @@ jobs:
             echo "Preview tag already exists; refusing to overwrite immutable binaries." >&2
             exit 1
           fi
-          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Zapnoria 0.1.2 STUDIO — QR pairing' --notes-file release-notes.md --prerelease --draft
+          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Zapnoria 0.2.0 STUDIO — QR pairing' --notes-file release-notes.md --prerelease --draft
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets | length' | grep -qx 8
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,isDraft,isPrerelease,assets --jq 'if (.isDraft == false and .isPrerelease == true and (.assets | length) == 8) then . else error("Preview publication verification failed") end' 
