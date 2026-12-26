@@ -19,6 +19,9 @@ final class CompanionServer implements AutoCloseable {
  final String address;
  private final ServerSocket listener;
  private final Receiver receiver;
+ interface Catalog {String page(int offset);}
+ private volatile Catalog catalog=offset->"{}";
+ void setCatalog(Catalog c){catalog=c;}
  private volatile boolean closed;
  private volatile Socket active;
  private final Thread thread;
@@ -38,6 +41,7 @@ final class CompanionServer implements AutoCloseable {
    if(closed||isExpired())continue;
    boolean ping="PING".equals(frame[0]);
    if(!paired){if(!ping)continue;paired=true;onPaired.run();}
+   if(RemoteProtocol.catalogCommand(frame[0])){String data=catalog.page(Integer.parseInt(frame[0].substring(5)));RemoteProtocol.writeLine(s.getOutputStream(),RemoteProtocol.sealCatalog(code,nonce,frame[0],data));continue;}
    if(!ping)receiver.command(frame[0]);
    RemoteProtocol.writeLine(s.getOutputStream(),RemoteProtocol.sign(code,nonce,frame[0],"ack"));
   }catch(Exception ignored){}finally{active=null;}}}

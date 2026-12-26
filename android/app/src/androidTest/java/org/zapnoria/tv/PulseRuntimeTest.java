@@ -137,8 +137,23 @@ public class PulseRuntimeTest {
       assertNull(commands.poll(100,java.util.concurrent.TimeUnit.MILLISECONDS));
       org.zapnoria.remote.RemoteClient.send(ip,CompanionServer.PORT,server.code,"RIGHT");
       assertEquals("RIGHT",commands.poll(2,java.util.concurrent.TimeUnit.SECONDS));
+      RemoteCatalog catalog=RemoteCatalog.parse("[{\"id\":\"local\",\"name\":\"Test TV\",\"kind\":\"tv\"}]");
+      server.setCatalog(offset->catalog.page(offset,"local"));
+      org.json.JSONObject result=new org.json.JSONObject(org.zapnoria.remote.RemoteClient.catalog(ip,CompanionServer.PORT,server.code,0));
+      assertEquals(catalog.revision,result.getString("revision"));assertEquals("Test TV",result.getJSONArray("rows").getJSONObject(0).getString("name"));assertNull(commands.poll(100,java.util.concurrent.TimeUnit.MILLISECONDS));
+      org.zapnoria.remote.RemoteClient.send(ip,CompanionServer.PORT,server.code,"NAV_TV");
+      assertEquals("NAV_TV",commands.poll(2,java.util.concurrent.TimeUnit.SECONDS));
       server.close();
       try{org.zapnoria.remote.RemoteClient.send(ip,CompanionServer.PORT,server.code,"OK");fail("Revoked server accepted command");}catch(java.io.IOException expected){}
     }
+ }
+
+ @Test public void remoteCatalogExcludesSourcesAndRejectsStaleSelection() throws Exception {
+  org.json.JSONArray source=new org.json.JSONArray();
+  for(int i=0;i<45;i++)source.put(new org.json.JSONObject().put("id","private-"+i).put("name","Channel "+i).put("group","News").put("kind","tv").put("url","https://secret.example/user/password"));
+  RemoteCatalog c=RemoteCatalog.parse(source.toString());
+  org.json.JSONObject first=new org.json.JSONObject(c.page(0,"private-0")),last=new org.json.JSONObject(c.page(40,""));
+  assertEquals(40,first.getJSONArray("rows").length());assertTrue(first.getJSONArray("rows").getJSONObject(0).getBoolean("active"));assertEquals(5,last.getJSONArray("rows").length());assertFalse(first.toString().contains("secret.example"));assertFalse(first.toString().contains("private-0"));
+  assertEquals("private-0",c.resolve(c.revision,0));assertNull(c.resolve(RemoteCatalog.empty().revision,0));assertNull(c.resolve(c.revision,45));
  }
 }

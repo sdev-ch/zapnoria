@@ -103,3 +103,6 @@ See [release acceptance gates](docs/RELEASE-0.1.3.md). The 0.1.3 development sou
 
 ### Signal diagnostics — 0.1.3 Preview 2 candidate
 Local stream metrics for Android and Web, optional Android quality ceilings and return to live when supported. Remote channel/volume hold repeat. [Critical audit and acceptance gaps](docs/QUALITY-AUDIT-0.1.3.md).
+
+### 0.1.3 Preview 3 — Signal & Remote candidate
+Opt-in audiovisual processing, guarded playback recovery and native Remote with left volume/right channel rockers, direct navigation and encrypted TV/radio catalog. [Design and acceptance audit](docs/SIGNAL-PREVIEW-3.md). Public deployment requires the complete candidate validation; see [Actions](https://github.com/sdev-ch/zapnoria/actions). Existing public downloads are preserved until publication succeeds.
