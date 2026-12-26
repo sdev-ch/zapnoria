@@ -103,6 +103,11 @@ jobs:
           path: android/app/build/outputs/apk/debug/*.apk
       - uses: actions/upload-artifact@v4
         with:
+          name: zapnoria-instrumentation-apk
+          path: android/app/build/outputs/apk/androidTest/debug/*.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
           name: zapnoria-remote-apk
           path: android/remote/build/outputs/apk/debug/*.apk
       - name: Build signed release (tag only)
@@ -158,21 +163,17 @@ jobs:
     name: android-runtime (${{ matrix.device }})
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: npm install --ignore-scripts && npm run vendor
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools'
-      - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/download-artifact@v4
         with:
-          gradle-version: '8.11.1'
+          name: zapnoria-preview-apk
+          path: ${{ runner.temp }}/runtime-app
+      - uses: actions/download-artifact@v4
+        with:
+          name: zapnoria-instrumentation-apk
+          path: ${{ runner.temp }}/runtime-test
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -186,7 +187,7 @@ jobs:
           api-level: ${{ matrix.api }}
           target: ${{ matrix.target }}
           arch: ${{ matrix.arch }}
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 2048 -cores 2
           disable-animations: true
           emulator-boot-timeout: 600
           script: bash scripts/android-runtime.sh ${{ matrix.expected_tv }} first
@@ -208,7 +209,7 @@ jobs:
           api-level: ${{ matrix.api }}
           target: ${{ matrix.target }}
           arch: ${{ matrix.arch }}
-          emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim -memory 2048 -cores 2
           disable-animations: true
           emulator-boot-timeout: 600
           script: bash scripts/android-runtime.sh ${{ matrix.expected_tv }} retry
@@ -229,6 +230,8 @@ jobs:
             android/app/build/outputs/androidTest-results/
             ${{ runner.temp }}/runtime-*.log
             ${{ runner.temp }}/runtime-*.state
+            ${{ runner.temp }}/runtime-*-apk-sha256.txt
+            ${{ runner.temp }}/runtime-*-logcat.txt
           if-no-files-found: ignore
   windows:
     runs-on: windows-latest
