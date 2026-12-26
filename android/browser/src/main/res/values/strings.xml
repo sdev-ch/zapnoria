@@ -35,4 +35,7 @@
 <string name="home">Home</string>
 <string name="media">Media</string>
 <string name="play_pause">Play / pause</string>
+<string name="cast_player">Cast player video to my TV</string>
+<string name="player_source">Player source</string>
+<string name="source_changed">The player source changed. Choose again.</string>
 </resources>

@@ -35,4 +35,7 @@
 <string name="home">Accueil</string>
 <string name="media">Médias</string>
 <string name="play_pause">Lecture / pause</string>
+<string name="cast_player">Diffuser la vidéo sur ma TV</string>
+<string name="player_source">Source du lecteur</string>
+<string name="source_changed">La source du lecteur a changé. Choisissez à nouveau.</string>
 </resources>

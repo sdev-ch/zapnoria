@@ -18,4 +18,19 @@ import static org.junit.Assert.*;
    assertTrue("Native WebView must discover two authorized-format fixture URLs",found.get());
   }
  }
+
+ // Synthetic selected-source properties exercise the real WebView/UI, not provider decoding.
+ @Test public void quickCastOnlyForUnambiguousSelectedVideo() throws Exception {
+  try(ActivityScenario<BrowserActivity> scenario=ActivityScenario.launch(BrowserActivity.class)){
+   for(int n=1;n<=2;n++){
+    final int count=n;
+    scenario.onActivity(a->{WebView web=a.findViewById(android.R.id.content).findViewWithTag("browser_web");String html="<!doctype html><video id='v'></video><script>Object.defineProperty(document.getElementById('v'),'currentSrc',{value:'https://example.test/film.mp4'});";
+     if(count==2)html+="const w=document.createElement('video');document.body.appendChild(w);Object.defineProperty(w,'currentSrc',{value:'https://example.test/other.mp4'});";
+     html+="</script>";web.loadDataWithBaseURL("https://example.test/test"+count,html,"text/html","UTF-8",null);});
+    AtomicBoolean found=new AtomicBoolean(false);long deadline=SystemClock.elapsedRealtime()+20000;
+    while(SystemClock.elapsedRealtime()<deadline&&!found.get()){scenario.onActivity(a->{Button b=a.findViewById(android.R.id.content).findViewWithTag("media_scan");View quick=a.findViewById(android.R.id.content).findViewWithTag("quick_cast");found.set(b!=null&&quick!=null&&a.getString(R.string.found,count).contentEquals(b.getText())&&quick.getVisibility()==(count==1?View.VISIBLE:View.GONE));});SystemClock.sleep(250);}
+    assertTrue("Quick Cast must be available only for exactly one selected video",found.get());
+   }
+  }
+ }
 }
