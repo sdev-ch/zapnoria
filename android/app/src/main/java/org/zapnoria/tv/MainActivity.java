@@ -92,7 +92,7 @@ public class MainActivity extends Activity {
     private final ExecutorService network=Executors.newFixedThreadPool(2);
     private ValueCallback<Uri[]> chooser;
     private final Runnable hideControls=()->{if(drawer!=null&&drawer.getVisibility()==View.VISIBLE)return;if(controls!=null)controls.setVisibility(View.GONE);if(playerView!=null)playerView.requestFocus();};
-    @Override public void onCreate(Bundle b){super.onCreate(b);UiModeManager manager=(UiModeManager)getSystemService(UI_MODE_SERVICE);television=(manager!=null&&manager.getCurrentModeType()==Configuration.UI_MODE_TYPE_TELEVISION)||getPackageManager().hasSystemFeature("android.software.leanback");deviceLibrary=new DeviceLibrary(this);artwork=new ChannelArtwork();setVolumeControlStream(AudioManager.STREAM_MUSIC);getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);root=new FrameLayout(this);root.setBackgroundColor(Color.rgb(8,13,24));setContentView(root);installInsets();startupTime=SystemClock.elapsedRealtime();
+    @Override public void onCreate(Bundle b){super.onCreate(b);UiModeManager manager=(UiModeManager)getSystemService(UI_MODE_SERVICE);television=(manager!=null&&manager.getCurrentModeType()==Configuration.UI_MODE_TYPE_TELEVISION)||getPackageManager().hasSystemFeature("android.software.leanback");deviceLibrary=new DeviceLibrary(this);pairingStore=new org.zapnoria.remote.PairingStore(this);artwork=new ChannelArtwork();setVolumeControlStream(AudioManager.STREAM_MUSIC);getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);root=new FrameLayout(this);root.setBackgroundColor(Color.rgb(8,13,24));setContentView(root);installInsets();startupTime=SystemClock.elapsedRealtime();
         web=new WebView(this);root.addView(web,new FrameLayout.LayoutParams(-1,-1));showStartup();WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(true);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setMediaPlaybackRequiresUserGesture(true);s.setSupportMultipleWindows(false);
         WebViewAssetLoader loader=new WebViewAssetLoader.Builder().addPathHandler("/assets/",new WebViewAssetLoader.AssetsPathHandler(this)).build();
         web.setWebViewClient(new WebViewClient(){
@@ -105,6 +105,10 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient(){@Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> cb,FileChooserParams p){if(chooser!=null)chooser.onReceiveValue(null);chooser=cb;try{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,43);return true;}catch(ActivityNotFoundException e){chooser=null;cb.onReceiveValue(null);return true;}}});
         web.addJavascriptInterface(new Bridge(),"ZapnoriaNative");web.loadUrl(ENTRY);
     }
+    private org.zapnoria.remote.PairingStore pairingStore;
+    private void forgetCompanion(){stopCompanion();if(pairingStore!=null)pairingStore.clear();}
+    private void restoreCompanion(){if(!television||pairingStore==null)return;String saved=pairingStore.load();if(!org.zapnoria.remote.RemoteProtocol.validSecret(saved))return;try{InetAddress ip=localAddress();if(companion!=null&&companion.address.equals(ip.getHostAddress()))return;stopCompanion();final int epoch=++companionEpoch;companion=new CompanionServer(ip,cmd->handler.post(()->{if(epoch==companionEpoch&&companion!=null&&isLocal())receiveRemote(cmd);}),saved,()->{});}catch(Exception ignored){}}
+    @Override protected void onResume(){super.onResume();restoreCompanion();}
     private void stopCompanion(){companionEpoch++;CompanionServer s=companion;companion=null;if(s!=null)s.close();}
     private InetAddress localAddress() throws Exception{
         android.net.ConnectivityManager cm=(android.net.ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE);
@@ -113,11 +117,11 @@ public class MainActivity extends Activity {
         for(android.net.LinkAddress link:links.getLinkAddresses()){InetAddress ip=link.getAddress();if(ip instanceof Inet4Address&&ip.isSiteLocalAddress()&&!ip.isLoopbackAddress())return ip;}throw new IOException();
     }
     private void showCompanion(){
-        if(companion!=null&&companion.isPaired()){showManaged(new AlertDialog.Builder(this).setTitle(localized(R.string.remote_title)).setMessage(localized(R.string.remote_connected)).setNegativeButton(localized(R.string.remote_disable),(d,w)->stopCompanion()).setNeutralButton(localized(R.string.remote_new_qr),(d,w)->{stopCompanion();startQrPairing();}).setPositiveButton(android.R.string.ok,null).create());return;}
-        stopCompanion();startQrPairing();
+        if(companion!=null&&companion.isPaired()){showManaged(new AlertDialog.Builder(this).setTitle(localized(R.string.remote_title)).setMessage(localized(R.string.remote_connected)).setNegativeButton(localized(R.string.remote_disable),(d,w)->forgetCompanion()).setNeutralButton(localized(R.string.remote_new_qr),(d,w)->{forgetCompanion();startQrPairing();}).setPositiveButton(android.R.string.ok,null).create());return;}
+        restoreCompanion();if(companion!=null&&companion.isPaired()){showCompanion();return;}forgetCompanion();startQrPairing();
     }
     private void startQrPairing(){
-        try{final int epoch=++companionEpoch;CompanionServer s=new CompanionServer(localAddress(),cmd->handler.post(()->{if(epoch==companionEpoch&&companion!=null&&isLocal())receiveRemote(cmd);}));companion=s;
+        try{final int epoch=++companionEpoch;CompanionServer s=new CompanionServer(localAddress(),cmd->handler.post(()->{if(epoch==companionEpoch&&companion!=null&&isLocal())receiveRemote(cmd);}),null,()->handler.post(()->{if(epoch==companionEpoch&&companion!=null&&companion.isPaired()&&!pairingStore.save(companion.code))Toast.makeText(this,"Pairing could not be saved",Toast.LENGTH_LONG).show();}));companion=s;
             String payload=org.zapnoria.remote.PairingCode.encode(s.address,s.code);
             com.google.zxing.common.BitMatrix bits=new com.google.zxing.qrcode.QRCodeWriter().encode(payload,com.google.zxing.BarcodeFormat.QR_CODE,512,512,java.util.Collections.singletonMap(com.google.zxing.EncodeHintType.MARGIN,4));
             int[] pixels=new int[bits.getWidth()*bits.getHeight()];for(int y=0;y<bits.getHeight();y++)for(int x=0;x<bits.getWidth();x++)pixels[y*bits.getWidth()+x]=bits.get(x,y)?Color.BLACK:Color.WHITE;
