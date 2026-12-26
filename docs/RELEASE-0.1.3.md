@@ -1,6 +1,6 @@
 # Zapnoria 0.1.3 — production gates
 
-The 0.1.3 source branch is not a published or certified release. Do not merge/tag/publish until CI and real-device acceptance pass. Previous public binaries remain immutable. The owner designates 0.1.1.3 for production after acceptance and packaging. Do not publish a development build under that stable tag; align stable artifact metadata in a separately validated release step. No 0.2.0 release without explicit approval.
+The 0.1.3 source branch is not a published or certified release. Do not merge/tag/publish until CI and real-device acceptance pass. Previous public binaries remain immutable. The sole current and intended production version is 0.1.3. Publish the stable tag only after acceptance and packaging, with matching artifact metadata.
 
 ## UX and functional gates
 
