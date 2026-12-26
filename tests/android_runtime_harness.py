@@ -35,6 +35,9 @@ elif args[:3] == ['shell', 'am', 'instrument']:
     if mode == 'crash':
         print('INSTRUMENTATION_ABORTED: System has crashed.')
         sys.exit(1)
+    if mode in ('provider', 'app_crash'):
+        print('INSTRUMENTATION_RESULT: shortMsg=Process crashed.')
+        sys.exit(0)
     if mode == 'assert':
         print('INSTRUMENTATION_STATUS_CODE: -2')
         print('AssertionError')
@@ -44,6 +47,9 @@ elif args[:3] == ['shell', 'am', 'instrument']:
     if mode != 'truncated':
         print('OK (1 test)')
         print('INSTRUMENTATION_CODE: -1')
+elif args[:1] == ['logcat']:
+    if os.environ['MOCK_ADB_MODE'] == 'provider':
+        print('ActivityManager: Killing 3939:org.zapnoria.tv/u0a122 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent')
 elif args[:1] == ['install']:
     print('Success')
 """
@@ -110,6 +116,16 @@ class RuntimeHarness(unittest.TestCase):
 
     def test_unrelated_binder_failure_remains_blocking(self):
         result, state, _ = self.run_gate('binder_other')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(state, 'failed')
+
+    def test_external_provider_death_is_distinct(self):
+        result, state, _ = self.run_gate('provider')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(state, 'external-provider-death')
+
+    def test_application_crash_stays_blocking(self):
+        result, state, _ = self.run_gate('app_crash')
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(state, 'failed')
 

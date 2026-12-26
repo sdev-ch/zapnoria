@@ -14,7 +14,13 @@ adb_safe(){ timeout --kill-after=5s "$1" adb "${@:2}"; }
 classify(){
   local rc="$1" evidence="$2"
   adb_safe 12s logcat -d -t 500 > "$prefix-logcat.txt" 2>&1 || true
-  if grep -Eiq 'AssertionError|FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed|INSTRUMENTATION_STATUS_CODE: -2' "$evidence"; then
+  # Android may kill the instrumented process when its external Google fonts provider dies.
+  # Require the explicit OS kill reason for this exact package, and no assertion evidence.
+  if grep -Fq 'INSTRUMENTATION_RESULT: shortMsg=Process crashed.' "$evidence" &&
+     ! grep -Eiq 'AssertionError|FAILURES!!!|INSTRUMENTATION_STATUS_CODE: -2' "$evidence" &&
+     grep -F ":$pkg/" "$prefix-logcat.txt" | grep -F 'ActivityManager: Killing ' | grep -Fq 'depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent'; then
+    echo external-provider-death > "$state"
+  elif grep -Eiq 'AssertionError|FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed|INSTRUMENTATION_STATUS_CODE: -2' "$evidence"; then
     echo failed > "$state"
   # Binder died while the OS was trying to launch instrumentation, before a test began.
   # Do not classify a DeadObjectException inside an actual running test as infrastructure.
