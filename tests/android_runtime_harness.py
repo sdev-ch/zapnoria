@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Test the shell gate with a mock ADB, not the Android runtime itself."""
+import os
+import pathlib
+import subprocess
+import tempfile
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+ADB = """#!/usr/bin/env python3
+import os, sys
+args = sys.argv[1:]
+if args == ['get-state']:
+    print('device')
+elif args == ['shell', 'getprop', 'sys.boot_completed']:
+    print('1')
+elif args[:3] == ['shell', 'am', 'instrument']:
+    method = args[args.index('-e', args.index('expectedTv'))+2].split('#')[-1]
+    print('INSTRUMENTATION_STATUS: test=' + method)
+    mode = os.environ['MOCK_ADB_MODE']
+    if mode == 'crash':
+        print('INSTRUMENTATION_ABORTED: System has crashed.')
+        sys.exit(1)
+    if mode == 'assert':
+        print('INSTRUMENTATION_STATUS_CODE: -2')
+        print('AssertionError')
+        print('FAILURES!!!')
+        sys.exit(1)
+    print('INSTRUMENTATION_STATUS_CODE: 0')
+    if mode != 'truncated':
+        print('OK (1 test)')
+        print('INSTRUMENTATION_CODE: -1')
+elif args[:1] == ['install']:
+    print('Success')
+"""
+
+class RuntimeHarness(unittest.TestCase):
+    def run_gate(self, mode, suite='player'):
+        with tempfile.TemporaryDirectory() as folder:
+            p = pathlib.Path(folder)
+            (p/'bin').mkdir()
+            fake = p/'bin'/'adb'
+            fake.write_text(ADB)
+            fake.chmod(0o755)
+            for name in ('runtime-app', 'runtime-test', 'runtime-remote', 'runtime-remote-test'):
+                (p/name).mkdir()
+                (p/name/'fixture.apk').write_bytes(name.encode())
+            env = dict(os.environ, RUNNER_TEMP=str(p), PATH=str(p/'bin')+os.pathsep+os.environ['PATH'], MOCK_ADB_MODE=mode)
+            result = subprocess.run(['bash', 'scripts/android-runtime.sh', 'false', 'test', suite],
+                                    cwd=ROOT, env=env, capture_output=True, text=True, timeout=45)
+            state = (p/'runtime-test.state').read_text().strip()
+            log = (p/'runtime-test.log').read_text()
+            return result, state, log
+
+    def test_all_player_methods_required(self):
+        result, state, log = self.run_gate('success')
+        self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
+        self.assertEqual(state, 'passed')
+        count = (ROOT/'android/app/src/androidTest/java/org/zapnoria/tv/PulseRuntimeTest.java').read_text().count('@Test public void')
+        self.assertGreaterEqual(count, 6)
+        self.assertEqual(log.count('\nPASS '), count)
+
+    def test_remote_separate_suite(self):
+        result, state, log = self.run_gate('success', 'remote')
+        self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
+        self.assertEqual(state, 'passed')
+        self.assertIn('PASS nativeDeckAndAioGeometry', log)
+
+    def test_system_crash_requires_retry(self):
+        result, state, _ = self.run_gate('crash')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(state, 'infrastructure')
+
+    def test_assertion_is_not_infrastructure(self):
+        result, state, _ = self.run_gate('assert')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(state, 'failed')
+
+    def test_incomplete_receipt_is_failure(self):
+        result, state, _ = self.run_gate('truncated')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(state, 'failed')
+
+if __name__ == '__main__':
+    unittest.main()
