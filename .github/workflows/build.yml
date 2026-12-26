@@ -162,19 +162,50 @@ jobs:
             arch: x86_64
             expected_tv: 'false'
             suite: player
-          - device: remote
+            group: core
+          - device: phone
             api: 35
             target: google_apis
             arch: x86_64
             expected_tv: 'false'
-            suite: remote
+            suite: player
+            group: playback
+          - device: phone
+            api: 35
+            target: google_apis
+            arch: x86_64
+            expected_tv: 'false'
+            suite: player
+            group: dual
           - device: tv
             api: 34
             target: android-tv
             arch: x86
             expected_tv: 'true'
             suite: player
-    name: android-runtime (${{ matrix.device }})
+            group: core
+          - device: tv
+            api: 34
+            target: android-tv
+            arch: x86
+            expected_tv: 'true'
+            suite: player
+            group: playback
+          - device: tv
+            api: 34
+            target: android-tv
+            arch: x86
+            expected_tv: 'true'
+            suite: player
+            group: dual
+          - device: remote
+            api: 35
+            target: google_apis
+            arch: x86_64
+            expected_tv: 'false'
+            suite: remote
+            group: all
+    name: android-runtime (${{ matrix.device }}-${{ matrix.group }})
     steps:
       - uses: actions/checkout@v4
       - uses: android-actions/setup-android@v3
@@ -214,10 +245,10 @@ jobs:
           api-level: ${{ matrix.api }}
           target: ${{ matrix.target }}
           arch: ${{ matrix.arch }}
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 3072 -cores 2
+          emulator-options: -no-window -gpu swiftshader -feature -Vulkan -no-snapshot -noaudio -no-boot-anim -memory 3072 -cores 2
           disable-animations: true
           emulator-boot-timeout: 600
-          script: bash scripts/android-runtime.sh ${{ matrix.expected_tv }} first ${{ matrix.suite }}
+          script: bash scripts/android-runtime.sh ${{ matrix.expected_tv }} first ${{ matrix.suite }} ${{ matrix.group }}
       - name: Classify runtime result
         id: runtime_classify
         if: always()
@@ -237,10 +268,10 @@ jobs:
           api-level: ${{ matrix.api }}
           target: ${{ matrix.target }}
           arch: ${{ matrix.arch }}
-          emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim -memory 3072 -cores 2
+          emulator-options: -no-window -gpu software -feature -Vulkan -no-snapshot -noaudio -no-boot-anim -memory 3072 -cores 2
           disable-animations: true
           emulator-boot-timeout: 600
-          script: bash scripts/android-runtime.sh ${{ matrix.expected_tv }} retry ${{ matrix.suite }}
+          script: bash scripts/android-runtime.sh ${{ matrix.expected_tv }} retry ${{ matrix.suite }} ${{ matrix.group }}
       - name: Require successful Android runtime test
         if: always()
         shell: bash
@@ -252,7 +283,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: zapnoria-runtime-${{ matrix.device }}
+          name: zapnoria-runtime-${{ matrix.device }}-${{ matrix.group }}
           path: |
             android/app/build/reports/androidTests/
             android/app/build/outputs/androidTest-results/

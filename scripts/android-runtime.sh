@@ -4,6 +4,7 @@ set -euo pipefail
 expected="$1"
 attempt="$2"
 suite="${3:-player}"
+group="${4:-all}"
 prefix="$RUNNER_TEMP/runtime-$attempt"
 state="$prefix.state"
 log="$prefix.log"
@@ -59,6 +60,22 @@ mapfile -t methods < <(sed -nE 's/^[[:space:]]*@Test public void ([A-Za-z0-9_]+)
 test "${#methods[@]}" -ge "$minimum"
 test "${#methods[@]}" -eq "$(grep -c '@Test' "$source")"
 test "${#methods[@]}" -eq "$(printf '%s\n' "${methods[@]}" | sort -u | wc -l)"
+# All six player tests are covered by three disjoint groups. Unknown/new methods go to core.
+if [ "$suite" = player ] && [ "$group" != all ]; then
+  selected=()
+  for method in "${methods[@]}"; do
+    case "$method" in
+      launchNativePlaybackAndRemoteDrawer) partition=playback ;;
+      dualViewRendersBothLocalFixtures) partition=dual ;;
+      *) partition=core ;;
+    esac
+    if [ "$group" = "$partition" ]; then selected+=("$method"); fi
+  done
+  methods=("${selected[@]}")
+  test "${#methods[@]}" -gt 0
+elif [ "$group" != all ]; then
+  echo "Invalid suite/group" >&2; exit 1
+fi
 passed=0
 for method in "${methods[@]}"; do
   receipt="$prefix-$method.log"

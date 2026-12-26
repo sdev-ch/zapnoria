@@ -83,10 +83,10 @@ public class PulseRuntimeTest {
           assertTrue(list.performItemClick(list.getChildAt(0),1,1));assertEquals(1,((int[])field(a,"paneChannels"))[0]);
           key(a,KeyEvent.KEYCODE_BACK);assertEquals(View.GONE,((View)field(a,"drawer")).getVisibility());
           key(a,KeyEvent.KEYCODE_LAST_CHANNEL);assertEquals(0,((int[])field(a,"paneChannels"))[0]);
-          key(a,KeyEvent.KEYCODE_PROG_GREEN);assertEquals(2,((int[])field(a,"paneChannels")).length);
+          View primary=(View)field(a,"playerView");android.view.ViewParent stableParent=primary.getParent();key(a,KeyEvent.KEYCODE_PROG_GREEN);assertEquals(2,((int[])field(a,"paneChannels")).length);assertSame(stableParent,primary.getParent());
           key(a,KeyEvent.KEYCODE_DPAD_RIGHT);assertEquals(1,field(a,"selectedPane"));assertEquals(0f,((ExoPlayer)field(a,"player")).getVolume(),0.001f);assertEquals(1f,((ExoPlayer)((java.util.ArrayList<?>)field(a,"extraPlayers")).get(0)).getVolume(),0.001f);
           key(a,KeyEvent.KEYCODE_DPAD_CENTER);assertEquals(View.VISIBLE,((View)field(a,"drawer")).getVisibility());
-          key(a,KeyEvent.KEYCODE_BACK);key(a,KeyEvent.KEYCODE_PROG_RED);assertEquals(1,((int[])field(a,"paneChannels")).length);assertEquals(1f,((ExoPlayer)field(a,"player")).getVolume(),.001f);
+          key(a,KeyEvent.KEYCODE_BACK);key(a,KeyEvent.KEYCODE_PROG_RED);assertSame(stableParent,primary.getParent());assertEquals(1,((int[])field(a,"paneChannels")).length);assertEquals(1f,((ExoPlayer)field(a,"player")).getVolume(),.001f);
           assertNotNull(field(a,"zapLogo"));assertNotNull(field(a,"zapInitials"));try{Method hud=MainActivity.class.getDeclaredMethod("showGestureHud",String.class,int.class);hud.setAccessible(true);hud.invoke(a,"Volume",65);assertEquals(View.VISIBLE,((View)field(a,"gestureHud")).getVisibility());assertEquals(65,((android.widget.ProgressBar)field(a,"gestureProgress")).getProgress());}catch(Exception e){throw new AssertionError(e);}
           call(a,"closePlayer");assertNull(field(a,"player"));
        });
@@ -106,7 +106,7 @@ public class PulseRuntimeTest {
           sc.onActivity(a->{ExoPlayer p=(ExoPlayer)field(a,"player");first.set(p!=null&&((long[])field(a,"tuneStarted"))[0]==0L&&p.getPlaybackState()==Player.STATE_READY);});SystemClock.sleep(150);
        }
        assertTrue("Primary first frame",first.get());
-       sc.onActivity(a->key(a,KeyEvent.KEYCODE_PROG_GREEN));
+       sc.onActivity(a->{View primary=(View)field(a,"playerView");android.view.ViewParent parent=primary.getParent();key(a,KeyEvent.KEYCODE_PROG_GREEN);assertSame(parent,primary.getParent());});
        AtomicBoolean both=new AtomicBoolean(false);end=SystemClock.elapsedRealtime()+25000;
        while(SystemClock.elapsedRealtime()<end&&!both.get()){
           sc.onActivity(a->{java.util.ArrayList<?> extras=(java.util.ArrayList<?>)field(a,"extraPlayers");if(extras.size()!=1)return;ExoPlayer p=(ExoPlayer)extras.get(0);long[] times=(long[])field(a,"tuneStarted");both.set(times[0]==0L&&times[1]==0L&&p.getPlaybackState()==Player.STATE_READY&&p.getCurrentPosition()>0);});SystemClock.sleep(150);

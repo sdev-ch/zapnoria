@@ -35,7 +35,7 @@ elif args[:1] == ['install']:
 """
 
 class RuntimeHarness(unittest.TestCase):
-    def run_gate(self, mode, suite='player'):
+    def run_gate(self, mode, suite='player', group='all'):
         with tempfile.TemporaryDirectory() as folder:
             p = pathlib.Path(folder)
             (p/'bin').mkdir()
@@ -46,7 +46,7 @@ class RuntimeHarness(unittest.TestCase):
                 (p/name).mkdir()
                 (p/name/'fixture.apk').write_bytes(name.encode())
             env = dict(os.environ, RUNNER_TEMP=str(p), PATH=str(p/'bin')+os.pathsep+os.environ['PATH'], MOCK_ADB_MODE=mode)
-            result = subprocess.run(['bash', 'scripts/android-runtime.sh', 'false', 'test', suite],
+            result = subprocess.run(['bash', 'scripts/android-runtime.sh', 'false', 'test', suite, group],
                                     cwd=ROOT, env=env, capture_output=True, text=True, timeout=45)
             state = (p/'runtime-test.state').read_text().strip()
             log = (p/'runtime-test.log').read_text()
@@ -59,6 +59,18 @@ class RuntimeHarness(unittest.TestCase):
         count = (ROOT/'android/app/src/androidTest/java/org/zapnoria/tv/PulseRuntimeTest.java').read_text().count('@Test public void')
         self.assertGreaterEqual(count, 6)
         self.assertEqual(log.count('\nPASS '), count)
+
+    def test_partitions_cover_each_player_method_once(self):
+        expected = []
+        _, _, log = self.run_gate('success')
+        expected = [line.split()[1] for line in log.splitlines() if line.startswith('PASS ')]
+        actual = []
+        for group in ('core', 'playback', 'dual'):
+            result, state, log = self.run_gate('success', group=group)
+            self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
+            self.assertEqual(state, 'passed')
+            actual.extend(line.split()[1] for line in log.splitlines() if line.startswith('PASS '))
+        self.assertCountEqual(expected, actual)
 
     def test_remote_separate_suite(self):
         result, state, log = self.run_gate('success', 'remote')
