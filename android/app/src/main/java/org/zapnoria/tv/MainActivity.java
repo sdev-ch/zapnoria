@@ -252,7 +252,7 @@ public class MainActivity extends Activity {
         }
         long pos=p.getCurrentPosition();if(pos!=enhancedLastProgress){enhancedLastProgress=pos;enhancedDeadline=now+12000;}else if(now>=enhancedDeadline)fallbackOriginal();
     }
-    private void fallbackOriginal(){if(!enhancedPlayer)return;handler.post(()->{if(enhancedPlayer&&player!=null){replacePrimary(0,0,true);Toast.makeText(this,localized(R.string.signal_fallback),Toast.LENGTH_SHORT).show();}});}
+    private void fallbackOriginal(){if(!enhancedPlayer)return;final ExoPlayer affected=player;handler.post(()->{if(enhancedPlayer&&player!=null&&player==affected){replacePrimary(0,0,true);Toast.makeText(this,localized(R.string.signal_fallback),Toast.LENGTH_SHORT).show();}});}
     private void replacePrimary(int audio,int picture,boolean resume){
         if(player==null||playerView==null)return;
         ExoPlayer old=player;MediaItem item=old.getCurrentMediaItem();long position=old.getCurrentPosition();boolean seek=resume&&old.isCurrentMediaItemSeekable()&&!old.isCurrentMediaItemLive();boolean play=old.getPlayWhenReady();
