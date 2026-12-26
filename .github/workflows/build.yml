@@ -2,7 +2,7 @@ name: Test, build Windows and Android, publish web
 on:
   push:
     branches: [main]
-    tags: ['v0.1.1.3']
+    tags: ['v0.1.3']
   pull_request:
   workflow_dispatch:
     inputs:
@@ -106,7 +106,7 @@ jobs:
           name: zapnoria-remote-apk
           path: android/remote/build/outputs/apk/debug/*.apk
       - name: Build signed release (tag only)
-        if: github.ref == 'refs/tags/v0.1.1.3'
+        if: github.ref == 'refs/tags/v0.1.3'
         env:
           KEYSTORE_B64: ${{ secrets.ZAP_KEYSTORE_BASE64 }}
           ZAP_STORE_PASSWORD: ${{ secrets.ZAP_STORE_PASSWORD }}
