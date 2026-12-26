@@ -22,7 +22,7 @@ public final class BrowserActivity extends ComponentActivity {
  private static final int BG=0xff0b1725,ACCENT=0xff72f5d9;
  private WebView web;private EditText address;private TextView status;private Button media;private LinearLayout root;private PairingCode receiver;
  private ActivityResultLauncher<ScanOptions> scanner;private final ExecutorService worker=Executors.newSingleThreadExecutor();
- private boolean busy,dead;private int generation;private String script;private final ArrayList<JSONObject> candidates=new ArrayList<>();
+ private boolean busy,dead;private final android.os.Handler discoveryHandler=new android.os.Handler(android.os.Looper.getMainLooper());private final Runnable rescan=()->{if(!dead&&web!=null)scan(false);};private int generation;private String script;private final ArrayList<JSONObject> candidates=new ArrayList<>();
  private int dp(float x){return Math.round(x*getResources().getDisplayMetrics().density);}
  private String s(int id){return getString(id);}
  private GradientDrawable glass(int a,int b,int radius){GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{a,b});g.setCornerRadius(dp(radius));g.setStroke(dp(1),0x447da3be);return g;}
@@ -31,7 +31,7 @@ public final class BrowserActivity extends ComponentActivity {
  private void addIcon(LinearLayout row,String name,int label,Runnable r){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(dp(48),dp(48));p.setMargins(dp(2),0,dp(2),0);row.addView(icon(name,label,r),p);}
  private void message(int id){status.setText(id);}
  private void show(AlertDialog d){d.show();Window w=d.getWindow();if(w!=null){w.setBackgroundDrawable(glass(0xed192b3a,0xe60b1725,24));w.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);w.setDimAmount(.28f);}}
- @SuppressLint("SetJavaScriptEnabled")
+ @SuppressLint({"SetJavaScriptEnabled","ClickableViewAccessibility"})
  @Override public void onCreate(Bundle state){super.onCreate(state);scanner=registerForActivityResult(new ScanContract(),r->{if(r.getContents()!=null)pair(r.getContents());});
   try(java.io.InputStream in=getAssets().open("discover.js")){java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();byte[] b=new byte[2048];for(int n;(n=in.read(b))!=-1;)out.write(b,0,n);script=out.toString("UTF-8");}catch(Exception e){script="[]";}
   root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff203849,BG}));root.setPadding(dp(6),0,dp(6),dp(5));setContentView(root);
@@ -41,7 +41,8 @@ public final class BrowserActivity extends ComponentActivity {
   address.setOnEditorActionListener((v,action,event)->{open(address.getText().toString());return true;});
   web=new WebView(this);web.setTag("browser_web");WebSettings st=web.getSettings();st.setJavaScriptEnabled(true);st.setDomStorageEnabled(true);st.setAllowFileAccess(false);st.setAllowContentAccess(false);st.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);st.setMediaPlaybackRequiresUserGesture(true);st.setJavaScriptCanOpenWindowsAutomatically(false);st.setSupportMultipleWindows(false);st.setBuiltInZoomControls(true);st.setDisplayZoomControls(false);if(android.os.Build.VERSION.SDK_INT>=26)st.setSafeBrowsingEnabled(true);CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
   web.setWebChromeClient(new WebChromeClient(){@Override public void onPermissionRequest(PermissionRequest r){r.deny();}@Override public void onGeolocationPermissionsShowPrompt(String o,GeolocationPermissions.Callback c){c.invoke(o,false,false);}});
-  web.setWebViewClient(new WebViewClient(){@Override public boolean shouldOverrideUrlLoading(WebView v,String u){return !MediaPolicy.web(u);}@Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return !MediaPolicy.web(r.getUrl().toString());}@Override public void onPageStarted(WebView v,String u,Bitmap f){generation++;candidates.clear();media.setText(R.string.scan);address.setText(u);}@Override public void onPageFinished(WebView v,String u){if(MediaPolicy.web(u)){address.setText(u);scan(false);}}});
+  web.setWebViewClient(new WebViewClient(){@Override public boolean shouldOverrideUrlLoading(WebView v,String u){return !MediaPolicy.web(u);}@Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return !MediaPolicy.web(r.getUrl().toString());}@Override public void onPageStarted(WebView v,String u,Bitmap f){generation++;candidates.clear();media.setText(R.string.scan);address.setText(u);}@Override public void onPageFinished(WebView v,String u){if(MediaPolicy.web(u)){address.setText(u);scan(false);discoveryHandler.removeCallbacks(rescan);discoveryHandler.postDelayed(rescan,900);}}});
+  web.setOnTouchListener((v,event)->{if(event.getActionMasked()==MotionEvent.ACTION_UP){discoveryHandler.removeCallbacks(rescan);discoveryHandler.postDelayed(rescan,650);}return false;});
   web.setDownloadListener((u,agent,disposition,mime,length)->message(R.string.invalid));root.addView(web,new LinearLayout.LayoutParams(-1,0,1));
   status=new TextView(this);status.setTextColor(0xffb7d1de);status.setTextSize(12);status.setMaxLines(2);status.setPadding(dp(4),dp(4),dp(4),dp(4));root.addView(status);message(R.string.ready);
   LinearLayout controls=new LinearLayout(this);controls.setGravity(Gravity.CENTER_VERTICAL);addIcon(controls,"back",R.string.back,()->{if(web.canGoBack())web.goBack();});addIcon(controls,"forward",R.string.forward,()->{if(web.canGoForward())web.goForward();});addIcon(controls,"reload",R.string.reload,()->web.reload());media=button(R.string.scan,()->scan(true));media.setTag("media_scan");controls.addView(media,new LinearLayout.LayoutParams(0,dp(48),1));addIcon(controls,"play",R.string.play_pause,()->command("PLAY_PAUSE"));root.addView(controls);
@@ -60,9 +61,9 @@ public final class BrowserActivity extends ComponentActivity {
  private void options(){show(new AlertDialog.Builder(this).setTitle(R.string.settings).setItems(new String[]{s(R.string.home),s(R.string.pair),s(R.string.privacy),s(R.string.about)},(d,i)->{if(i==0)home();else if(i==1)pairMenu();else if(i==2)show(new AlertDialog.Builder(this).setMessage(R.string.clear_confirm).setPositiveButton(android.R.string.ok,(x,y)->{CookieManager.getInstance().removeAllCookies(null);WebStorage.getInstance().deleteAllData();web.clearCache(true);web.clearHistory();message(R.string.privacy_done);}).setNegativeButton(R.string.cancel,null).create());else about();}).create());}
  private void about(){show(new AlertDialog.Builder(this).setTitle(R.string.app_name).setMessage(s(R.string.about_text)+"\n\n"+s(R.string.legal)).setPositiveButton(android.R.string.ok,null).create());}
  @Override protected void onSaveInstanceState(Bundle out){super.onSaveInstanceState(out);web.saveState(out);}
- @Override protected void onPause(){super.onPause();web.onPause();}
+ @Override protected void onPause(){super.onPause();discoveryHandler.removeCallbacks(rescan);web.onPause();}
  @Override protected void onResume(){super.onResume();if(web!=null)web.onResume();}
- @Override protected void onDestroy(){dead=true;receiver=null;worker.shutdownNow();if(web!=null){web.stopLoading();root.removeView(web);web.destroy();}super.onDestroy();}
+ @Override protected void onDestroy(){dead=true;discoveryHandler.removeCallbacksAndMessages(null);receiver=null;worker.shutdownNow();if(web!=null){web.stopLoading();root.removeView(web);web.destroy();}super.onDestroy();}
  @Override public void onBackPressed(){if(web.canGoBack())web.goBack();else super.onBackPressed();}
  private final class Glyph extends Drawable{
   final String kind;final Paint p=new Paint(3);Glyph(String k){kind=k;}

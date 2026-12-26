@@ -39,6 +39,11 @@ if [ "$suite" = remote ]; then
   class=org.zapnoria.remote.RemoteLayoutTest
   source=android/remote/src/androidTest/java/org/zapnoria/remote/RemoteLayoutTest.java
   minimum=1
+elif [ "$suite" = browser ]; then
+  appdir=runtime-browser; testdir=runtime-browser-test; pkg=org.zapnoria.browser
+  class=org.zapnoria.browser.BrowserRuntimeTest
+  source=android/browser/src/androidTest/java/org/zapnoria/browser/BrowserRuntimeTest.java
+  minimum=1
 else
   appdir=runtime-app; testdir=runtime-test; pkg=org.zapnoria.tv
   class=org.zapnoria.tv.PulseRuntimeTest

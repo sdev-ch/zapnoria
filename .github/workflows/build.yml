@@ -101,7 +101,7 @@ jobs:
             trap 'rm -f "$ZAP_PREVIEW_KEYSTORE"' EXIT
             printf '%s' "$PREVIEW_KEYSTORE_B64" | base64 -d > "$ZAP_PREVIEW_KEYSTORE"
           fi
-          gradle -p android :app:assembleDebug :app:lintDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest :remote:assembleDebug :remote:lintDebug :remote:testDebugUnitTest :remote:assembleDebugAndroidTest :browser:assembleDebug :browser:lintDebug :browser:testDebugUnitTest
+          gradle -p android :app:assembleDebug :app:lintDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest :remote:assembleDebug :remote:lintDebug :remote:testDebugUnitTest :remote:assembleDebugAndroidTest :browser:assembleDebug :browser:lintDebug :browser:testDebugUnitTest :browser:assembleDebugAndroidTest
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -136,6 +136,11 @@ jobs:
         with:
           name: zapnoria-browser-apk
           path: android/browser/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zapnoria-browser-instrumentation-apk
+          path: android/browser/build/outputs/apk/androidTest/debug/*.apk
           if-no-files-found: error
       - name: Build signed release (tag only)
         if: github.ref == 'refs/tags/v0.1.3'
@@ -240,6 +245,13 @@ jobs:
             expected_tv: 'false'
             suite: remote
             group: all
+          - device: browser
+            api: 35
+            target: google_apis
+            arch: x86_64
+            expected_tv: 'false'
+            suite: browser
+            group: all
     name: android-runtime (${{ matrix.device }}-${{ matrix.group }})
     steps:
       - uses: actions/checkout@v4
@@ -266,6 +278,16 @@ jobs:
         with:
           name: zapnoria-remote-instrumentation-apk
           path: ${{ runner.temp }}/runtime-remote-test
+      - uses: actions/download-artifact@v4
+        if: matrix.suite == 'browser'
+        with:
+          name: zapnoria-browser-apk
+          path: ${{ runner.temp }}/runtime-browser
+      - uses: actions/download-artifact@v4
+        if: matrix.suite == 'browser'
+        with:
+          name: zapnoria-browser-instrumentation-apk
+          path: ${{ runner.temp }}/runtime-browser-test
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

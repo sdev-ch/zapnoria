@@ -5,3 +5,5 @@ Scope: Android-only companion, not a new browser engine. Android System WebView,
 Native translucent panels, 48 dp icon targets, original AIO vector and EN/FR resources. No JavaScript bridge to native Android, no file/content access, mixed content blocked, third-party cookies disabled, web permissions denied. Browser security updates depend on the device's Android System WebView.
 
 CI builds Android debug APK and runs lint and unit tests, checks discovery logic, and retains all existing platform validation. The APK is an Actions artifact, not a published release. Physical WebView/QR/cast/library persistence and visual testing remain required; no signed store build. Android developer security reference: https://developer.android.com/privacy-and-security/security-tips .
+
+A debounced scan after page load and touch interaction updates candidate count without automatically playing or transmitting media. A separate mandatory Browser emulator test now opens a synthetic HTTPS-based HTML fixture inside Android WebView and verifies detection of two direct links, rejecting a credential-bearing link. This is not a live provider compatibility test.
