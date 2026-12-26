@@ -31,3 +31,12 @@
 .story-phase img{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:14px;filter:drop-shadow(0 12px 22px #0006)}.story-symbol{color:var(--a);display:grid;place-items:center;min-height:230px}.story-symbol svg{width:min(70%,240px)}
 @media(prefers-reduced-motion:no-preference){.story-phase.story-enter{animation:story-enter .65s cubic-bezier(.2,.8,.2,1) both}@keyframes story-enter{from{opacity:.25;transform:translateY(18px)}to{opacity:1;transform:none}}}
 @media(max-width:720px){.product-story{padding:55px 5%}.story-phase{grid-template-columns:1fr;gap:18px}.story-phase.reverse .story-copy{order:0}.story-phase img{max-height:330px}}
+
+/* AIO is a maker signature, not a competing brand. Keep the original vector optical ratio. */
+#siteAbout.about-link{min-height:36px;display:inline-flex;align-items:center;gap:7px;padding:6px 9px}
+#siteAbout .aio-signature{width:21px;height:14px;flex:0 0 21px;display:block;transform:none}
+#siteAbout:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.credits-dialog .credits-head .aio-signature{width:40px;height:26px;flex:none}
+.credits-dialog .credits-watermark svg{opacity:.065}
+@media(pointer:coarse){#siteAbout.about-link{min-height:44px}}
+@media(prefers-reduced-motion:reduce){#siteAbout .aio-signature{animation:none!important;transition:none!important}}
