@@ -147,6 +147,12 @@ public class PulseRuntimeTest {
       server.setCastReceiver(casts::offer);String link="https://example.com/fixture.m3u8";
       org.zapnoria.remote.RemoteClient.cast(ip,CompanionServer.PORT,server.code,link);
       assertEquals(link,casts.poll(2,java.util.concurrent.TimeUnit.SECONDS));
+      java.util.concurrent.LinkedBlockingQueue<String> additions=new java.util.concurrent.LinkedBlockingQueue<>();
+      server.setLibraryReceiver((cmd,url)->additions.offer(cmd+" "+url));
+      org.zapnoria.remote.RemoteClient.addMedia(ip,CompanionServer.PORT,server.code,"ADD_RADIO","https://example.org/radio.mp3");
+      assertEquals("ADD_RADIO https://example.org/radio.mp3",additions.poll(2,java.util.concurrent.TimeUnit.SECONDS));
+      try{org.zapnoria.remote.RemoteClient.addMedia(ip,CompanionServer.PORT,server.code,"ADD_TV","https://example.org/live.m3u8?token=x");fail("Temporary link accepted");}catch(java.io.IOException expected){}
+
       try{org.zapnoria.remote.RemoteClient.cast(ip,CompanionServer.PORT,server.code,"file:///private");fail("Invalid cast accepted");}catch(java.io.IOException expected){}assertNull(casts.poll(100,java.util.concurrent.TimeUnit.MILLISECONDS));
       server.close();
       try{org.zapnoria.remote.RemoteClient.send(ip,CompanionServer.PORT,server.code,"OK");fail("Revoked server accepted command");}catch(java.io.IOException expected){}

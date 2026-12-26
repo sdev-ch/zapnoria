@@ -4,3 +4,5 @@ rootProject.name = 'Zapnoria'
 include ':app'
 
 include ':remote'
+
+include ':browser'

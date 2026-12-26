@@ -23,6 +23,9 @@ final class CompanionServer implements AutoCloseable {
  private volatile Catalog catalog=offset->"{}";
  private volatile Receiver castReceiver=value->{};
  void setCastReceiver(Receiver r){castReceiver=r;}
+ interface LibraryReceiver {void add(String cmd,String url);}
+ private volatile LibraryReceiver libraryReceiver=(cmd,url)->{};
+ void setLibraryReceiver(LibraryReceiver r){libraryReceiver=r;}
  private CastHttpServer browserCast;
  void setCatalog(Catalog c){catalog=c;}
  private volatile boolean closed;
@@ -46,7 +49,7 @@ final class CompanionServer implements AutoCloseable {
    boolean ping="PING".equals(frame[0]);
    if(!paired){if(!ping)continue;paired=true;onPaired.run();}
    if(RemoteProtocol.catalogCommand(frame[0])){String data=catalog.page(Integer.parseInt(frame[0].substring(5)));RemoteProtocol.writeLine(s.getOutputStream(),RemoteProtocol.sealCatalog(code,nonce,frame[0],data));continue;}
-   if("CAST_URL".equals(frame[0])){String url=RemoteProtocol.openCatalog(code,nonce,frame[0],RemoteProtocol.readCatalog(s.getInputStream()));if(!org.zapnoria.remote.CastLink.valid(url))continue;castReceiver.command(url);}else if(!ping)receiver.command(frame[0]);
+   if(RemoteProtocol.libraryCommand(frame[0])){String url=RemoteProtocol.openCatalog(code,nonce,frame[0],RemoteProtocol.readCatalog(s.getInputStream()));if(!org.zapnoria.remote.CastLink.permanent(url))continue;libraryReceiver.add(frame[0],url);}else if("CAST_URL".equals(frame[0])){String url=RemoteProtocol.openCatalog(code,nonce,frame[0],RemoteProtocol.readCatalog(s.getInputStream()));if(!org.zapnoria.remote.CastLink.valid(url))continue;castReceiver.command(url);}else if(!ping)receiver.command(frame[0]);
    RemoteProtocol.writeLine(s.getOutputStream(),RemoteProtocol.sign(code,nonce,frame[0],"ack"));
   }catch(Exception ignored){}finally{active=null;}}}
  @Override public void close(){closed=true;if(browserCast!=null)browserCast.close();try{listener.close();}catch(IOException ignored){}Socket s=active;if(s!=null)try{s.close();}catch(IOException ignored){}}

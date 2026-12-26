@@ -94,4 +94,5 @@
   <string name="signal_resource_guard">Playback or device resources do not permit this effect. Original retained.</string>
   <string name="cast_title">Zapnoria Cast</string>
   <string name="cast_confirm">Play this link from the paired device? Source:</string>
+<string name="browser_add">Add media from Zapnoria Browser?</string>
 </resources>
