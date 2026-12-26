@@ -117,6 +117,7 @@ jobs:
           ZAP_REMOTE_KEY_ALIAS: ${{ secrets.ZAP_REMOTE_KEY_ALIAS }}
           ZAP_REMOTE_KEY_PASSWORD: ${{ secrets.ZAP_REMOTE_KEY_PASSWORD }}
         run: |
+          test "$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME#v}" || { echo 'Stable tag and source version mismatch; release blocked'; exit 1; }
           test -n "$KEYSTORE_B64" || { echo 'Release signing secrets required'; exit 1; }
           export ZAP_KEYSTORE="$RUNNER_TEMP/zapnoria.jks"
           test -n "$REMOTE_KEYSTORE_B64" || { echo 'Remote release signing secrets required'; exit 1; }
