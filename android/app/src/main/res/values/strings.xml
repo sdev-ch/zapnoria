@@ -92,4 +92,6 @@
   <string name="signal_fallback">Signal processing unavailable. Original restored.</string>
   <string name="signal_resync">Resynchronize playback</string>
   <string name="signal_resource_guard">Playback or device resources do not permit this effect. Original retained.</string>
+  <string name="cast_title">Zapnoria Cast</string>
+  <string name="cast_confirm">Play this link from the paired device? Source:</string>
 </resources>

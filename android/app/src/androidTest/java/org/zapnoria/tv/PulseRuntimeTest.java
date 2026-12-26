@@ -143,6 +143,11 @@ public class PulseRuntimeTest {
       assertEquals(catalog.revision,result.getString("revision"));assertEquals("Test TV",result.getJSONArray("rows").getJSONObject(0).getString("name"));assertNull(commands.poll(100,java.util.concurrent.TimeUnit.MILLISECONDS));
       org.zapnoria.remote.RemoteClient.send(ip,CompanionServer.PORT,server.code,"NAV_TV");
       assertEquals("NAV_TV",commands.poll(2,java.util.concurrent.TimeUnit.SECONDS));
+      java.util.concurrent.LinkedBlockingQueue<String> casts=new java.util.concurrent.LinkedBlockingQueue<>();
+      server.setCastReceiver(casts::offer);String link="https://example.com/fixture.m3u8";
+      org.zapnoria.remote.RemoteClient.cast(ip,CompanionServer.PORT,server.code,link);
+      assertEquals(link,casts.poll(2,java.util.concurrent.TimeUnit.SECONDS));
+      try{org.zapnoria.remote.RemoteClient.cast(ip,CompanionServer.PORT,server.code,"file:///private");fail("Invalid cast accepted");}catch(java.io.IOException expected){}assertNull(casts.poll(100,java.util.concurrent.TimeUnit.MILLISECONDS));
       server.close();
       try{org.zapnoria.remote.RemoteClient.send(ip,CompanionServer.PORT,server.code,"OK");fail("Revoked server accepted command");}catch(java.io.IOException expected){}
     }

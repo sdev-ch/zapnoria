@@ -92,4 +92,6 @@
   <string name="signal_fallback">Traitement du signal indisponible. Retour à l’original.</string>
   <string name="signal_resync">Resynchroniser la lecture</string>
   <string name="signal_resource_guard">Lecture ou ressources insuffisantes pour cet effet. Original conservé.</string>
+  <string name="cast_title">Zapnoria Cast</string>
+  <string name="cast_confirm">Lire ce lien envoyé par l’appareil associé ? Source :</string>
 </resources>

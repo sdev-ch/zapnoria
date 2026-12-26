@@ -6,6 +6,7 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const fsSync = require('node:fs');
 const { fetchText } = require('./transport.cjs');
+const {startCompanion,privateIp}=require('./companion.cjs');const qr=require('./qrcode.cjs');let companion=null,pairing=false;
 const HOME = 'zapnoria://app/index.html';
 const WEB = path.join(__dirname, 'web');
 const FILES = new Set(['index.html','app.js','core.js','i18n.js','style.css','icon.svg','aio-logo.svg','locales/fr.js','locales/global.js','locales/de.js','locales/es.js','locales/pt.js','locales/it.js','locales/ar.js','locales/zh.js','locales/hi.js','locales/ja.js','locales/ru.js','guide-loader.js','sources.js','demo/aurora.webm','demo/horizon.webm','vendor/hls.min.js','vendor/HLS-LICENSE']);
@@ -40,7 +41,7 @@ async function createWindow() {
     win.webContents.on('will-navigate', event => event.preventDefault());
     win.webContents.on('will-frame-navigate', event => event.preventDefault());
     win.webContents.on('will-attach-webview', event => event.preventDefault());
-    win.on('closed', () => { win = null; });
+    win.on('closed', () => { companion?.close();companion=null;win = null; });
     win.once('ready-to-show', () => { if (!smoke && win) win.show(); });
     await win.loadURL(HOME);
     if (smoke) {
@@ -73,6 +74,9 @@ else {
             finally { fetching--; }
         });
         ipcMain.on('zap:language', (event, value) => { if (trusted(event) && ['en','fr'].includes(value) && value !== language) { language = value; setupMenu(language); } });
+        ipcMain.handle('zap:remote-pair',async event=>{if(!trusted(event)||pairing)return null;pairing=true;try{companion?.close();companion=null;const addresses=Object.values(os.networkInterfaces()).flat().filter(x=>x&&!x.internal&&privateIp(x.address)).map(x=>x.address);if(!addresses.length)return null;const target=addresses[0];companion=await startCompanion(target,value=>{if(win?.webContents.getURL()===HOME)win.webContents.send('zap:remote-command',value);},url=>{if(win?.webContents.getURL()===HOME)win.webContents.send('zap:cast-request',url);});const code=qr(0,'M');code.addData(companion.payload);code.make();const size=code.getModuleCount(),matrix=Array.from({length:size},(_,r)=>Array.from({length:size},(_,c)=>code.isDark(r,c)));return {payload:companion.payload,matrix};}catch{return null;}finally{pairing=false;}});
+        ipcMain.on('zap:remote-catalog',(event,rows,current)=>{if(trusted(event))companion?.catalog(rows,current);});
+        ipcMain.on('zap:remote-stop',event=>{if(trusted(event)){companion?.close();companion=null;}});
         setupMenu(language);
         await createWindow();
     }).catch(() => app.exit(1));
