@@ -98,5 +98,5 @@ TV-focused channel spotlight, separate mobile composition, structured settings a
 ### QR pairing (0.1.2 Preview 2 candidate)
 On TV open Settings → Security → Pair remote. In Zapnoria Remote scan the temporary QR. No manual IP or code entry; both devices need the same private network. Use matching Preview 2 or later APKs. QR expiry is 120 seconds before authentication; revoke on TV. Native and web About surfaces feature the original AIO vector and AI-assisted engineering credits. See [the audit](docs/LEANBACK.md).
 
-### 0.2.0 production preparation
-See [release acceptance gates](docs/RELEASE-0.2.0.md). The 0.2.0 source branch introduces compact native controls, deterministic settings navigation, persistent local remote pairing and product chapters. The build number is not proof of stable publication. The two Android bundles require independent upload signing; hardware acceptance and store approval remain mandatory.
+### 0.1.3 production preparation
+See [release acceptance gates](docs/RELEASE-0.1.3.md). The 0.1.3 development source branch introduces compact native controls, deterministic settings navigation, persistent local remote pairing and product chapters. The designated production version is 0.1.1.3, pending acceptance and packaging; 0.2.0 is not authorized. The build number is not proof of stable publication. The two Android bundles require independent upload signing; hardware acceptance and store approval remain mandatory.
