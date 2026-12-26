@@ -18,4 +18,14 @@ public class RemoteProtocolTest {
    com.google.zxing.BinaryBitmap bitmap=new com.google.zxing.BinaryBitmap(new com.google.zxing.common.HybridBinarizer(new com.google.zxing.RGBLuminanceSource(384,384,pixels)));
    assertEquals(expected,new com.google.zxing.qrcode.QRCodeReader().decode(bitmap).getText());
  }
+
+ @Test public void authenticatedCatalogAndCommands() throws Exception {
+  String key=RemoteProtocol.randomHex(),nonce=RemoteProtocol.randomHex(),cmd="LIST_40",data="{\"name\":\"Radio Suisse\"}";
+  String sealed=RemoteProtocol.sealCatalog(key,nonce,cmd,data);
+  assertEquals(data,RemoteProtocol.openCatalog(key,nonce,cmd,sealed));assertFalse(sealed.contains("Radio"));
+  assertTrue(RemoteProtocol.validCommand("NAV_SETTINGS"));assertTrue(RemoteProtocol.validCommand("TUNE_"+nonce+"_19999"));assertFalse(RemoteProtocol.validCommand("TUNE_0_3"));assertFalse(RemoteProtocol.validCommand("LIST_-1"));
+  for(String bad:new String[]{sealed.substring(0,sealed.length()-2)+(sealed.endsWith("00")?"01":"00"),sealed.substring(0,sealed.length()-2)}){try{RemoteProtocol.openCatalog(key,nonce,cmd,bad);fail("tampered catalog");}catch(java.security.GeneralSecurityException expected){}}
+  try{RemoteProtocol.openCatalog(key,RemoteProtocol.randomHex(),cmd,sealed);fail("replayed catalog");}catch(java.security.GeneralSecurityException expected){}
+  try{RemoteProtocol.openCatalog(key,nonce,"LIST_0",sealed);fail("wrong page");}catch(java.security.GeneralSecurityException expected){}
+ }
 }
