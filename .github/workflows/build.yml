@@ -1,8 +1,8 @@
 name: Test, build Windows and Android, publish web
 on:
   push:
-    branches: [main, 'release/0.2.0-polish', 'develop/0.1.3-signal']
-    tags: ['v0.1.3']
+    branches: [main, 'release/0.2.0-polish', 'develop/0.1.3-signal', 'develop/0.1.3-cast', 'develop/0.1.3-browser']
+    tags: ['v0.1.4']
   pull_request:
   workflow_dispatch:
     inputs:
@@ -24,6 +24,14 @@ jobs:
       - run: npm install --ignore-scripts
       - run: npm run check && npm test && npm run vendor
       - run: python tests/android_runtime_harness.py
+      - run: node --test desktop/tests/companion.test.cjs
+      - run: node --check extension/popup.js
+      - run: node --test tests/browser-discovery.test.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zapnoria-chrome-extension-preview
+          path: extension/
+          if-no-files-found: error
       - run: python -m pip install playwright
       - run: python -m playwright install --with-deps chromium
       - run: python tests/aurora_browser.py
@@ -93,7 +101,7 @@ jobs:
             trap 'rm -f "$ZAP_PREVIEW_KEYSTORE"' EXIT
             printf '%s' "$PREVIEW_KEYSTORE_B64" | base64 -d > "$ZAP_PREVIEW_KEYSTORE"
           fi
-          gradle -p android :app:assembleDebug :app:lintDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest :remote:assembleDebug :remote:lintDebug :remote:testDebugUnitTest :remote:assembleDebugAndroidTest
+          gradle -p android :app:assembleDebug :app:lintDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest :remote:assembleDebug :remote:lintDebug :remote:testDebugUnitTest :remote:assembleDebugAndroidTest :browser:assembleDebug :browser:lintDebug :browser:testDebugUnitTest :browser:assembleDebugAndroidTest
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -103,6 +111,8 @@ jobs:
             android/app/build/test-results/testDebugUnitTest/
             android/remote/build/test-results/testDebugUnitTest/
             android/remote/build/reports/lint-results-debug.html
+            android/browser/build/reports/lint-results-debug.html
+            android/browser/build/test-results/testDebugUnitTest/
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
@@ -122,8 +132,18 @@ jobs:
           name: zapnoria-remote-instrumentation-apk
           path: android/remote/build/outputs/apk/androidTest/debug/*.apk
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zapnoria-browser-apk
+          path: android/browser/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zapnoria-browser-instrumentation-apk
+          path: android/browser/build/outputs/apk/androidTest/debug/*.apk
+          if-no-files-found: error
       - name: Build signed release (tag only)
-        if: github.ref == 'refs/tags/v0.1.3'
+        if: github.ref == 'refs/tags/v0.1.4'
         env:
           KEYSTORE_B64: ${{ secrets.ZAP_KEYSTORE_BASE64 }}
           ZAP_STORE_PASSWORD: ${{ secrets.ZAP_STORE_PASSWORD }}
@@ -225,6 +245,13 @@ jobs:
             expected_tv: 'false'
             suite: remote
             group: all
+          - device: browser
+            api: 35
+            target: google_apis
+            arch: x86_64
+            expected_tv: 'false'
+            suite: browser
+            group: all
     name: android-runtime (${{ matrix.device }}-${{ matrix.group }})
     steps:
       - uses: actions/checkout@v4
@@ -251,6 +278,16 @@ jobs:
         with:
           name: zapnoria-remote-instrumentation-apk
           path: ${{ runner.temp }}/runtime-remote-test
+      - uses: actions/download-artifact@v4
+        if: matrix.suite == 'browser'
+        with:
+          name: zapnoria-browser-apk
+          path: ${{ runner.temp }}/runtime-browser
+      - uses: actions/download-artifact@v4
+        if: matrix.suite == 'browser'
+        with:
+          name: zapnoria-browser-instrumentation-apk
+          path: ${{ runner.temp }}/runtime-browser-test
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -402,14 +439,15 @@ jobs:
           base = os.environ['PAGE_URL'].rstrip('/') + '/'
           sha = os.environ['EXPECTED_SHA']
           def get(path):
-              req = urllib.request.Request(base + path + '?build=' + sha, headers={'Cache-Control': 'no-cache', 'User-Agent': 'Zapnoria-CI/0.1.3'})
+              req = urllib.request.Request(base + path + '?build=' + sha, headers={'Cache-Control': 'no-cache', 'User-Agent': 'Zapnoria-CI/0.1.4'})
               with urllib.request.urlopen(req, timeout=12) as r:
                   if r.status != 200: raise RuntimeError(f'{path}: HTTP {r.status}')
                   return r.read(2 * 1024 * 1024)
           for attempt in range(12):
               try:
-                  assert json.loads(get('build.json')) == {'version': '0.1.3', 'commit': sha}, 'revision not propagated'
+                  assert json.loads(get('build.json')) == {'version': '0.1.4', 'commit': sha}, 'revision not propagated'
                   assert '<option value="ar">عربي</option>' in get('').decode('utf-8') and '🇲🇦' not in get('').decode('utf-8'), 'landing language name or flag regression'
+                  assert b'id="suite"' in get('') and b'Browser-Preview.apk' in get('') and b'Chrome-Extension.zip' in get(''), 'suite landing missing'
                   assert b'id="app"' in get('player.html'), 'player missing'
                   assert b'aio-signature' in get('') and b'aio-signature' in get('app.js'), 'Inline AIO signature missing'
                   assert b'webtv.m3u' in get('sources.js'), 'Swiss WebTV preset missing'
@@ -465,31 +503,41 @@ jobs:
         with:
           name: zapnoria-remote-apk
           path: remote
+      - uses: actions/download-artifact@v4
+        with:
+          name: zapnoria-browser-apk
+          path: browser
+      - uses: actions/download-artifact@v4
+        with:
+          name: zapnoria-chrome-extension-preview
+          path: extension
       - name: Verify assets and publish public prerelease
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          TAG=v0.1.3-preview.3.1
+          TAG=v0.1.4-preview.1
           mkdir -p release
           test "$(find apk -type f -name '*.apk' | wc -l)" -eq 1
-          cp "$(find apk -type f -name '*.apk')" release/Zapnoria-0.1.3-Android-Preview.apk
-          cp windows/Zapnoria-0.1.3-Windows-x64-Setup.exe windows/Zapnoria-0.1.3-Windows-x64-Portable.exe windows/SHA256SUMS-WINDOWS.txt windows/WINDOWS-SIGNATURES.txt release/
-          (cd release && sha256sum -c SHA256SUMS-WINDOWS.txt && sha256sum Zapnoria-0.1.3-Android-Preview.apk > SHA256SUMS-ANDROID.txt)
+          cp "$(find apk -type f -name '*.apk')" release/Zapnoria-0.1.4-Android-Preview.apk
+          cp windows/Zapnoria-0.1.4-Windows-x64-Setup.exe windows/Zapnoria-0.1.4-Windows-x64-Portable.exe windows/SHA256SUMS-WINDOWS.txt windows/WINDOWS-SIGNATURES.txt release/
+          (cd release && sha256sum -c SHA256SUMS-WINDOWS.txt && sha256sum Zapnoria-0.1.4-Android-Preview.apk > SHA256SUMS-ANDROID.txt)
           test "$(find remote -type f -name '*.apk' | wc -l)" -eq 1
-          cp "$(find remote -type f -name '*.apk')" release/Zapnoria-0.1.3-Remote-Preview.apk
-          (cd release && sha256sum Zapnoria-0.1.3-Remote-Preview.apk > SHA256SUMS-REMOTE.txt)
+          cp "$(find remote -type f -name '*.apk')" release/Zapnoria-0.1.4-Remote-Preview.apk
+          (cd release && sha256sum Zapnoria-0.1.4-Remote-Preview.apk > SHA256SUMS-REMOTE.txt)
+          test "$(find browser -type f -name '*.apk' | wc -l)" -eq 1
+          cp "$(find browser -type f -name '*.apk')" release/Zapnoria-0.1.4-Browser-Preview.apk
+          test -f extension/manifest.json
+          (cd extension && zip -q -r ../release/Zapnoria-0.1.4-Chrome-Extension.zip .)
+          (cd release && sha256sum Zapnoria-0.1.4-Browser-Preview.apk > SHA256SUMS-BROWSER.txt && sha256sum Zapnoria-0.1.4-Chrome-Extension.zip > SHA256SUMS-EXTENSION.txt)
           cat > release-notes.md <<'NOTES'
-          # Zapnoria 0.1.3 — PRISM public preview
-          [AIO · Open source](https://aio.sdev.ch).
-
-          Windows x64 guided installer and portable executable; Android / Android TV debug APK. Web single/dual/quad playback, Windows install/launch/uninstall smoke tests, Android compile/lint/unit tests and Android 15 phone and Android 14 TV emulator instrumentation passed in this workflow (Android 16 target SDK retained; Android 16 runtime acceptance remains pending). Studio: distinct TV/mobile layouts, Android safe-area handling and experimental native companion APK with authenticated local commands. QR-only companion pairing with a two-minute pre-authentication window, native AIO credits panels, proportion-preserving AIO artwork, floating TV dock and recycled channel rows. Cinema refinements: channel artwork at zapping, gesture feedback, optional UI sound, first-playback tips, active-pane audio focus and restored audio after exiting multiview. Includes all previous Lean-back and media-library features. Local Signal diagnostics, Android quality ceilings and return-to-live, repeated remote channel/volume commands. Four-stream hardware/provider capacity remains unverified; no IPTV subscription or third-party channels included.
-
-          Playback repair: standard Media3 pipeline by default; processing must be explicitly enabled and is bypassed on resource pressure, stalled playback or decoder error. Continuous A/V HLS decoding and repeated tuning are mandatory tests.
-
-          **Preview, not a stable signed release.** Windows Authenticode status is reported in WINDOWS-SIGNATURES.txt. Android is debug-signed; a later build may require uninstalling the existing app. Keep credentials backed up securely. Real device and provider playback acceptance is not yet complete. Do not disable security protections. Verify SHA-256 before installing.
-
+          # Zapnoria 0.1.4 — One media universe
+          AIO · Open source. Player for Android, Android TV, Windows and Web; Android Remote and Browser; Chrome desktop extension.
+          Browser prioritizes the selected HTML5 media source and offers direct Cast to paired receivers, or confirmed TV/radio library additions. Remote supports Android TV and Windows. Optional Signal profiles and MultiView remain available; original playback is the default.
+          All required CI jobs must pass before publication: Web, Windows, Android build/lint/unit, ten emulator groups including Browser, and exact Pages revision. Emulator tests are not physical-device or universal provider acceptance.
+          Chrome extension: extract the ZIP and load the unpacked folder in developer mode. Not a universal Chromecast receiver; no DRM or session bypass. Browser uses directly exposed HTTPS media URLs; compatibility depends on sources. No content subscriptions included.
+          Android debug-signed preview, Windows signature status in WINDOWS-SIGNATURES.txt. Not a signed stable/store release. Verify checksums; back up configuration before updating.
           Web: https://sdev-ch.github.io/zapnoria/
           NOTES
           printf '\nSource commit: `%s`\n' "$GITHUB_SHA" >> release-notes.md
@@ -497,7 +545,7 @@ jobs:
             echo "Preview tag already exists; refusing to overwrite immutable binaries." >&2
             exit 1
           fi
-          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Zapnoria 0.1.3 — Preview 3 playback repair' --notes-file release-notes.md --prerelease --draft
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets | length' | grep -qx 8
+          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Zapnoria 0.1.4 — One media universe' --notes-file release-notes.md --prerelease --draft
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets | length' | grep -qx 12
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,isDraft,isPrerelease,assets --jq 'if (.isDraft == false and .isPrerelease == true and (.assets | length) == 8) then . else error("Preview publication verification failed") end' 
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,isDraft,isPrerelease,assets --jq 'if (.isDraft == false and .isPrerelease == true and (.assets | length) == 12) then . else error("Preview publication verification failed") end' 

@@ -28,4 +28,14 @@ public class RemoteProtocolTest {
   try{RemoteProtocol.openCatalog(key,RemoteProtocol.randomHex(),cmd,sealed);fail("replayed catalog");}catch(java.security.GeneralSecurityException expected){}
   try{RemoteProtocol.openCatalog(key,nonce,"LIST_0",sealed);fail("wrong page");}catch(java.security.GeneralSecurityException expected){}
  }
+
+ @Test public void castPayloadAuthenticationAndLinkValidation() throws Exception {
+  String key=RemoteProtocol.randomHex(),nonce=RemoteProtocol.randomHex(),link="https://example.com/video.m3u8?access=demo";
+  assertTrue(CastLink.valid(link));assertFalse(CastLink.valid("file:///secret"));assertFalse(CastLink.valid("https://user:pass@example.com/a"));assertFalse(CastLink.valid("javascript:alert(1)"));
+  String frame=RemoteProtocol.sealCatalog(key,nonce,"CAST_URL",link);
+  assertEquals(link,RemoteProtocol.openCatalog(key,nonce,"CAST_URL",frame));
+  try{RemoteProtocol.openCatalog(key,nonce,"LIST_0",frame);fail("Wrong action");}catch(java.security.GeneralSecurityException expected){}
+  try{RemoteProtocol.openCatalog(key,RemoteProtocol.randomHex(),"CAST_URL",frame);fail("Replay");}catch(java.security.GeneralSecurityException expected){}
+ }
+ @Test public void libraryPayloadIsBoundToAction() throws Exception {String key=RemoteProtocol.randomHex(),nonce=RemoteProtocol.randomHex(),url="https://example.org/radio.mp3";assertTrue(CastLink.permanent(url));assertFalse(CastLink.permanent(url+"?token=temporary"));String sealed=RemoteProtocol.sealCatalog(key,nonce,"ADD_RADIO",url);assertEquals(url,RemoteProtocol.openCatalog(key,nonce,"ADD_RADIO",sealed));try{RemoteProtocol.openCatalog(key,nonce,"ADD_TV",sealed);fail("Wrong action");}catch(java.security.GeneralSecurityException expected){}}
 }

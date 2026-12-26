@@ -18,7 +18,7 @@
   <string name="invalid_stream">URL de flux invalide</string>
   <string name="channel">Chaîne</string>
   <string name="about">À propos</string>
-  <string name="about_title">À propos de Zapnoria · 0.1.2</string>
+  <string name="about_title">À propos de Zapnoria · 0.1.4</string>
   <string name="about_close">Fermer</string>
   <string name="about_credits">AIO · Conception et ingénierie logicielle assistées par l’intelligence artificielle en Suisse. Développement open source sous direction humaine.\n\nTechnologies : Android Media3, HTML, CSS, JavaScript, Electron, NSIS, HLS.js, XMLTV et Web Crypto.\n\nRessources : IPTV-CH / WebTV, catalogue XMLTV et test HLS Mux. Merci à GitHub pour l’hébergement du code, des compilations et du site.\n\nSources externes facultatives : droits, abonnements et restrictions réseau applicables. Aucune affiliation à un fournisseur revendiquée.</string>
   <string name="channels">Chaînes</string>
@@ -92,4 +92,7 @@
   <string name="signal_fallback">Traitement du signal indisponible. Retour à l’original.</string>
   <string name="signal_resync">Resynchroniser la lecture</string>
   <string name="signal_resource_guard">Lecture ou ressources insuffisantes pour cet effet. Original conservé.</string>
+  <string name="cast_title">Zapnoria Cast</string>
+  <string name="cast_confirm">Lire ce lien envoyé par l’appareil associé ? Source :</string>
+<string name="browser_add">Ajouter le média de Zapnoria Browser ?</string>
 </resources>

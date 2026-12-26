@@ -18,3 +18,7 @@ Merci à GitHub et aux communautés open source. Contributions : [Issues](https:
 
 ### Démarrage et pictogrammes
 Le Z de Zapnoria apparaît pendant l’initialisation réelle. Les premiers logos visibles sont prioritaires, les autres sont chargés progressivement. Les commandes utilisent des tracés vectoriels locaux. AIO demeure le label discret du développeur.
+
+## 0.1.4 — Un univers multimédia
+
+Browser Android, Cast Chrome, Remote Android pour TV/Windows, Player et Signal sont réunis dans une version commune. La publication de la préversion dépend de la réussite de tous les contrôles GitHub. Les flux compatibles doivent être directement accessibles et autorisés. Les tests physiques et les signatures de distribution restent nécessaires. [Téléchargements](https://github.com/sdev-ch/zapnoria/releases) · [Site](https://sdev-ch.github.io/zapnoria/).

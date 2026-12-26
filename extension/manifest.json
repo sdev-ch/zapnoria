@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Zapnoria Cast",
+  "version": "0.1.4",
+  "description": "Send directly available, authorized media links to your paired Zapnoria player.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "declarativeNetRequest"
+  ],
+  "optional_host_permissions": [
+    "http://*/*"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "privacy",
+        "enabled": false,
+        "path": "rules.json"
+      }
+    ]
+  }
+}

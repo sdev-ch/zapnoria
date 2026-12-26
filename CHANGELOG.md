@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.4 — One media universe (preview candidate)
+- Integrate Browser, Cast and Windows Remote with Android TV and Android player.
+- Prioritize the selected HTML5 media source; confirmed TV/radio library additions.
+- New responsive suite landing and unified downloads, including Browser APK and Chrome ZIP.
+- Retain mandatory native HLS/zapping, MultiView, Remote, Browser and Web/Windows checks; verify the deployed revision and complete release assets.
+- Preserve original playback by default, optional resource-aware Signal, and previous public releases.
+
+
 ## 0.1.1 — PRISM candidate
 
 - Real web/Windows 1/2/4-view, selected audio, active-pane zapping, resource cleanup.

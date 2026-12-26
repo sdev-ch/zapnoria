@@ -18,6 +18,14 @@
   </p>
 </div>
 
+## 0.1.4 — One media universe
+
+[![Build and validation](https://github.com/sdev-ch/zapnoria/actions/workflows/build.yml/badge.svg)](https://github.com/sdev-ch/zapnoria/actions) · [Download](https://github.com/sdev-ch/zapnoria/releases) · [Live website](https://sdev-ch.github.io/zapnoria/)
+
+Discover with **Browser**, send with **Cast**, watch with **Player**, control with **Remote**, and improve with optional **Signal**. The 0.1.4 integrates the validated Browser and Cast development branches, with Android TV and Windows receivers and a shared local protocol. The release workflow publishes a complete preview with six packages and six verification files only after all required checks. No subscription, no in-app advertising, no bundled content. Compatible authorized direct media only; not a universal Chromecast/DRM receiver. Physical hardware acceptance and signed store distribution remain pending.
+
+[Browser documentation](docs/BROWSER.md) · [Chrome extension](extension/README.md) · [French documentation](docs/README.fr.md)
+
 ## A different way to watch
 
 Zapnoria is an independent media player for your authorized sources. Discover live TV, radio and films, arrange your channels, and watch several streams with one selected audio source. No Zapnoria account or television subscription is supplied.
@@ -99,7 +107,7 @@ TV-focused channel spotlight, separate mobile composition, structured settings a
 On TV open Settings → Security → Pair remote. In Zapnoria Remote scan the temporary QR. No manual IP or code entry; both devices need the same private network. Use matching Preview 2 or later APKs. QR expiry is 120 seconds before authentication; revoke on TV. Native and web About surfaces feature the original AIO vector and AI-assisted engineering credits. See [the audit](docs/LEANBACK.md).
 
 ### 0.1.3 production preparation
-See [release acceptance gates](docs/RELEASE-0.1.3.md). The 0.1.3 development source branch introduces compact native controls, deterministic settings navigation, persistent local remote pairing and product chapters. The sole current and intended production version is 0.1.3, pending acceptance and packaging. The build number is not proof of stable publication. The two Android bundles require independent upload signing; hardware acceptance and store approval remain mandatory.
+See [release acceptance gates](docs/RELEASE-0.1.3.md). The 0.1.3 development source branch introduces compact native controls, deterministic settings navigation, persistent local remote pairing and product chapters. At that stage the intended production version was 0.1.3, pending acceptance and packaging. The build number is not proof of stable publication. The two Android bundles require independent upload signing; hardware acceptance and store approval remain mandatory.
 
 ### Signal diagnostics — 0.1.3 Preview 2 candidate
 Local stream metrics for Android and Web, optional Android quality ceilings and return to live when supported. Remote channel/volume hold repeat. [Critical audit and acceptance gaps](docs/QUALITY-AUDIT-0.1.3.md).
