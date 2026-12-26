@@ -81,4 +81,14 @@
   <string name="metric_stalls">Rechargements / durée</string>
   <string name="metric_retries">Tentatives de reprise</string>
   <string name="metric_live_offset">Décalage du direct</string>
+  <string name="signal_picture">Traitement image (expérimental)</string>
+  <string name="signal_audio">Traitement audio</string>
+  <string name="signal_original">Original · sans traitement</string>
+  <string name="signal_voice">Clarté des voix</string>
+  <string name="signal_night">Nuit · compression dynamique</string>
+  <string name="signal_cinema">Cinéma · contraste et couleurs</string>
+  <string name="signal_dark">Scènes sombres · éclaircissement</string>
+  <string name="signal_single">Traitement image disponible en vue simple uniquement.</string>
+  <string name="signal_fallback">Traitement image indisponible. Retour à l’original.</string>
+  <string name="signal_resync">Resynchroniser la lecture</string>
 </resources>

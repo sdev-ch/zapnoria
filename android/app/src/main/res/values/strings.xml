@@ -81,4 +81,14 @@
   <string name="metric_stalls">Rebuffer events / duration</string>
   <string name="metric_retries">Recovery attempts</string>
   <string name="metric_live_offset">Live offset</string>
+  <string name="signal_picture">Image processing (experimental)</string>
+  <string name="signal_audio">Audio processing</string>
+  <string name="signal_original">Original · bypass</string>
+  <string name="signal_voice">Voice clarity</string>
+  <string name="signal_night">Night · dynamic compression</string>
+  <string name="signal_cinema">Cinema · contrast and color</string>
+  <string name="signal_dark">Dark scenes · lift</string>
+  <string name="signal_single">Image processing is available in single view only.</string>
+  <string name="signal_fallback">Image processing unavailable. Original restored.</string>
+  <string name="signal_resync">Resynchronize playback</string>
 </resources>
