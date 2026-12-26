@@ -16,8 +16,22 @@ elif args == ['shell', 'getprop', 'sys.boot_completed']:
     print('1')
 elif args[:3] == ['shell', 'am', 'instrument']:
     method = args[args.index('-e', args.index('expectedTv'))+2].split('#')[-1]
-    print('INSTRUMENTATION_STATUS: test=' + method)
     mode = os.environ['MOCK_ADB_MODE']
+    if mode == 'binder_start':
+        print('onError: commandError=true message=null')
+        print('android.os.DeadObjectException')
+        print('    at android.app.IActivityManager$Stub$Proxy.startInstrumentation(IActivityManager.java:6181)')
+        print('    at com.android.commands.am.Instrument.run(Instrument.java:533)')
+        sys.exit(1)
+    print('INSTRUMENTATION_STATUS: test=' + method)
+    if mode == 'binder_test':
+        print('android.os.DeadObjectException')
+        print('    at android.app.IActivityManager$Stub$Proxy.startInstrumentation(IActivityManager.java:6181)')
+        print('    at com.android.commands.am.Instrument.run(Instrument.java:533)')
+        sys.exit(1)
+    if mode == 'binder_other':
+        print('android.os.DeadObjectException')
+        sys.exit(1)
     if mode == 'crash':
         print('INSTRUMENTATION_ABORTED: System has crashed.')
         sys.exit(1)
@@ -82,6 +96,22 @@ class RuntimeHarness(unittest.TestCase):
         result, state, _ = self.run_gate('crash')
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(state, 'infrastructure')
+
+    def test_system_binder_failure_before_test_requires_retry(self):
+        result, state, log = self.run_gate('binder_start')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(state, 'infrastructure')
+        self.assertNotIn('PASS ', log)
+
+    def test_binder_failure_after_test_started_remains_blocking(self):
+        result, state, _ = self.run_gate('binder_test')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(state, 'failed')
+
+    def test_unrelated_binder_failure_remains_blocking(self):
+        result, state, _ = self.run_gate('binder_other')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(state, 'failed')
 
     def test_assertion_is_not_infrastructure(self):
         result, state, _ = self.run_gate('assert')

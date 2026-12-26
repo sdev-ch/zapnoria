@@ -16,9 +16,16 @@ classify(){
   adb_safe 12s logcat -d -t 500 > "$prefix-logcat.txt" 2>&1 || true
   if grep -Eiq 'AssertionError|FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed|INSTRUMENTATION_STATUS_CODE: -2' "$evidence"; then
     echo failed > "$state"
+  # Binder died while the OS was trying to launch instrumentation, before a test began.
+  # Do not classify a DeadObjectException inside an actual running test as infrastructure.
+  elif grep -Fq 'android.os.DeadObjectException' "$evidence" &&
+       grep -Eq 'IActivityManager\$Stub\$Proxy\.startInstrumentation' "$evidence" &&
+       grep -Fq 'com.android.commands.am.Instrument.run' "$evidence" &&
+       ! grep -Eq '^INSTRUMENTATION_STATUS: test=|^INSTRUMENTATION_STATUS_CODE:' "$evidence"; then
+    echo infrastructure > "$state"
   elif grep -Eiq 'INSTRUMENTATION_ABORTED: System has crashed|device offline|device.*not found|not online|no connected devices|emulator.*disconnected' "$evidence" || [ "$(adb_safe 8s get-state 2>/dev/null || true)" != device ]; then
     echo infrastructure > "$state"
-  elif ! adb_safe 8s shell getprop sys.boot_completed >/dev/null 2>&1; then
+  elif [ "$(adb_safe 8s shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" != 1 ]; then
     echo infrastructure > "$state"
   else
     echo failed > "$state"
@@ -65,7 +72,7 @@ mapfile -t methods < <(sed -nE 's/^[[:space:]]*@Test public void ([A-Za-z0-9_]+)
 test "${#methods[@]}" -ge "$minimum"
 test "${#methods[@]}" -eq "$(grep -c '@Test' "$source")"
 test "${#methods[@]}" -eq "$(printf '%s\n' "${methods[@]}" | sort -u | wc -l)"
-# All six player tests are covered by three disjoint groups. Unknown/new methods go to core.
+# All player tests are covered by four disjoint groups. Unknown/new methods go to core.
 if [ "$suite" = player ] && [ "$group" != all ]; then
   selected=()
   for method in "${methods[@]}"; do
