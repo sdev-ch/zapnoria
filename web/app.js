@@ -485,6 +485,11 @@ app.addEventListener('change', ev => { if(ev.target.id==='rememberPrivate'){reme
 function moveFocus(key) { const root = $('#moreNavigation')?.open ? $('#moreNavigation') : $('#webChannelsDialog')?.open ? $('#webChannelsDialog') : $('#pinDialog')?.open ? $('#pinDialog') : $('#tvPicker')?.open ? $('#tvPicker') : $('#aboutDialog').open ? $('#aboutDialog') : dialog.open ? dialog : $('#editDialog').open ? $('#editDialog') : app; const els = Array.from(root.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea,select,a[href]')).filter(x => x.getClientRects().length && x.tabIndex >= 0 && !x.closest('[hidden],[inert]') && getComputedStyle(x).visibility === 'visible'); const cur = document.activeElement;
     // In settings, a vertical form is traversed in reading order rather than jumping columns.
     if(tvMode && page==='settings' && root===app && ['ArrowUp','ArrowDown'].includes(key)){
+        // Explicit field-to-action navigation for the M3U editor, independent of panel geometry.
+        const pair=key==='ArrowDown'&&cur?.id==='m3uText'?'[data-action="pasteM3u"]':key==='ArrowUp'&&cur?.dataset?.action==='pasteM3u'?'#m3uText':key==='ArrowDown'&&cur?.id==='sourceRemember'?'#sourceForm button[type="submit"]':null;
+        const target=pair&&root.querySelector(pair);
+        if(target&&els.includes(target)){target.focus({preventScroll:true});target.scrollIntoView({block:'nearest',inline:'nearest'});return;}
+
         const scope=cur?.closest('form')||cur?.closest('.panel');
         const local=scope?els.filter(x=>scope.contains(x)):[];
         const i=local.indexOf(cur), step=key==='ArrowDown'?1:-1;

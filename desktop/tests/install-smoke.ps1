@@ -9,7 +9,7 @@ function Run-Checked($file, $arguments) {
     if (!(Test-Path $file)) { throw "Missing executable: $file" }
     $p = Start-Process -FilePath $file -ArgumentList $arguments -PassThru
     if (!$p.WaitForExit(120000)) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; throw 'Process timeout' }
-    if ($p.ExitCode -ne 0) { throw "Process failed with code $($p.ExitCode)" }
+    if ($p.ExitCode -ne 0) { if ($env:ZAP_SMOKE_RESULT -and (Test-Path $env:ZAP_SMOKE_RESULT)) { Write-Host (Get-Content $env:ZAP_SMOKE_RESULT -Raw) }; throw "Process failed with code $($p.ExitCode): $file" }
 }
 if (Test-Path $installDir) { throw 'Test installation directory already exists; use an isolated machine.' }
 $env:ZAP_SMOKE_RESULT = Join-Path $env:TEMP ('zapnoria-smoke-result-' + [guid]::NewGuid() + '.json')

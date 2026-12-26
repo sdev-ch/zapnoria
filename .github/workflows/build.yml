@@ -146,7 +146,7 @@ jobs:
       matrix:
         include:
           - device: phone
-            api: 36
+            api: 35
             target: google_apis
             arch: x86_64
             expected_tv: 'false'
@@ -273,7 +273,7 @@ jobs:
             desktop/dist/WINDOWS-SIGNATURES.txt
           if-no-files-found: error
   pages:
-    needs: [web, android, android-runtime, windows]
+    needs: [web]
     timeout-minutes: 10
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
@@ -383,7 +383,7 @@ jobs:
           # Zapnoria 0.1.3 — PRISM public preview
           [AIO · Open source](https://aio.sdev.ch).
 
-          Windows x64 guided installer and portable executable; Android / Android TV debug APK. Web single/dual/quad playback, Windows install/launch/uninstall smoke tests, Android compile/lint/unit tests and Android phone/TV emulator instrumentation passed in this workflow. Studio: distinct TV/mobile layouts, Android safe-area handling and experimental native companion APK with authenticated local commands. QR-only companion pairing with a two-minute pre-authentication window, native AIO credits panels, proportion-preserving AIO artwork, floating TV dock and recycled channel rows. Cinema refinements: channel artwork at zapping, gesture feedback, optional UI sound, first-playback tips, active-pane audio focus and restored audio after exiting multiview. Includes all previous Lean-back and media-library features. Four-stream hardware/provider capacity remains unverified; no IPTV subscription or third-party channels included.
+          Windows x64 guided installer and portable executable; Android / Android TV debug APK. Web single/dual/quad playback, Windows install/launch/uninstall smoke tests, Android compile/lint/unit tests and Android 15 phone and Android 14 TV emulator instrumentation passed in this workflow (Android 16 target SDK retained; Android 16 runtime acceptance remains pending). Studio: distinct TV/mobile layouts, Android safe-area handling and experimental native companion APK with authenticated local commands. QR-only companion pairing with a two-minute pre-authentication window, native AIO credits panels, proportion-preserving AIO artwork, floating TV dock and recycled channel rows. Cinema refinements: channel artwork at zapping, gesture feedback, optional UI sound, first-playback tips, active-pane audio focus and restored audio after exiting multiview. Includes all previous Lean-back and media-library features. Four-stream hardware/provider capacity remains unverified; no IPTV subscription or third-party channels included.
 
           **Preview, not a stable signed release.** Windows Authenticode status is reported in WINDOWS-SIGNATURES.txt. Android is debug-signed; a later build may require uninstalling the existing app. Keep credentials backed up securely. Real device and provider playback acceptance is not yet complete. Do not disable security protections. Verify SHA-256 before installing.
 

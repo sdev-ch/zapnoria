@@ -47,7 +47,7 @@ with sync_playwright() as pw:
  assert 'init7.net' in p.locator('#sourceUrl').input_value()
  p.locator('#swissPreset').focus();p.evaluate("zapRemoteKey('Enter')");assert p.locator('#tvPicker').is_visible();p.evaluate("zapRemoteKey('ArrowRight')");assert p.locator('#tvPicker .picker-close').evaluate('(el)=>el===document.activeElement');p.evaluate("zapRemoteKey('Enter')");assert not p.locator('#tvPicker').is_visible();assert p.locator('#swissPreset').evaluate('(el)=>el===document.activeElement')
  p.evaluate("zapRemoteKey('Enter')");assert p.locator('#tvPicker').is_visible();p.evaluate('zapBack()');assert not p.locator('#tvPicker').is_visible()
- p.locator('#m3uText').fill(M3U);p.locator('#m3uText').focus();p.evaluate("zapRemoteKey('ArrowDown')");assert p.get_by_role('button',name='Import text').evaluate('(el)=>el===document.activeElement');p.evaluate("zapRemoteKey('Enter')")
+ p.locator('#m3uText').fill(M3U);p.locator('#m3uText').focus();p.evaluate("zapRemoteKey('ArrowDown')");assert p.get_by_role('button',name='Import text').evaluate('(el)=>el===document.activeElement');p.evaluate("zapRemoteKey('ArrowUp')");assert p.locator('#m3uText').evaluate('(el)=>el===document.activeElement');p.evaluate("zapRemoteKey('ArrowDown')");p.evaluate("zapRemoteKey('Enter')")
  p.wait_for_function('cfg.channels.length===2')
  p.locator('#sourceRemember').focus();p.evaluate("zapRemoteKey('ArrowDown')");assert p.locator('#sourceForm button[type=submit]').evaluate('(el)=>el===document.activeElement')
  p.locator('#m3uText').fill(PRIVATE);p.get_by_role('button',name='Import text').click()
