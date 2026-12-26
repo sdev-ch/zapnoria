@@ -65,7 +65,7 @@ class RuntimeHarness(unittest.TestCase):
         _, _, log = self.run_gate('success')
         expected = [line.split()[1] for line in log.splitlines() if line.startswith('PASS ')]
         actual = []
-        for group in ('core', 'playback', 'dual'):
+        for group in ('core', 'playback', 'dual', 'hls'):
             result, state, log = self.run_gate('success', group=group)
             self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
             self.assertEqual(state, 'passed')
@@ -87,6 +87,24 @@ class RuntimeHarness(unittest.TestCase):
         result, state, _ = self.run_gate('assert')
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(state, 'failed')
+
+    def test_retry_policy_is_bounded_by_failure_class(self):
+        with tempfile.TemporaryDirectory() as folder:
+            p = pathlib.Path(folder)
+            env = dict(os.environ, RUNNER_TEMP=str(p))
+            for state, log, outcome, want in [
+                ('infrastructure', 'INSTRUMENTATION_ABORTED: System has crashed', 'failure', 'true'),
+                ('failed', 'device offline', 'failure', 'false'),
+                ('started', 'Process crashed.', 'failure', 'false'),
+                ('infrastructure', 'AssertionError', 'failure', 'false'),
+                ('started', '', 'cancelled', 'true'),
+                ('passed', '', 'success', 'false'),
+                ('passed', '', 'failure', 'false'),
+            ]:
+                (p/'runtime-first.state').write_text(state)
+                (p/'runtime-first.log').write_text(log)
+                r = subprocess.run(['bash','scripts/runtime-retry.sh',outcome,'first'], cwd=ROOT,env=env,capture_output=True,text=True,check=True)
+                self.assertEqual(r.stdout.strip(),want,(state,log,outcome))
 
     def test_incomplete_receipt_is_failure(self):
         result, state, _ = self.run_gate('truncated')

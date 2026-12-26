@@ -171,14 +171,21 @@ public class PulseRuntimeTest {
           set(a,"lineup",list);set(a,"selectedLocalMedia",fixture);set(a,"channelIndex",0);call(a,"openPlayer");
        }catch(Exception e){throw new AssertionError(e);}});
        for(int zap=0;zap<3;zap++){
-          if(zap>0)sc.onActivity(a->key(a,KeyEvent.KEYCODE_CHANNEL_UP));
-          long deadline=SystemClock.elapsedRealtime()+18000;AtomicBoolean progressed=new AtomicBoolean(false);
+          final int expectedChannel=zap;
+          if(zap>0)sc.onActivity(a->{key(a,KeyEvent.KEYCODE_CHANNEL_UP);assertEquals(expectedChannel,((int[])field(a,"paneChannels"))[0]);});
+          long deadline=SystemClock.elapsedRealtime()+25000;AtomicBoolean progressed=new AtomicBoolean(false);
+          final long[] basePosition={-1};final int[] baseVideo={-1},baseAudio={-1};
           while(SystemClock.elapsedRealtime()<deadline&&!progressed.get()){
              sc.onActivity(a->{ExoPlayer p=(ExoPlayer)field(a,"player");
                 assertFalse("Default route must not instantiate DSP",(boolean)field(a,"enhancedPlayer"));
                 androidx.media3.exoplayer.DecoderCounters v=p.getVideoDecoderCounters(),audio=p.getAudioDecoderCounters();
                 if(v!=null)v.ensureUpdated();if(audio!=null)audio.ensureUpdated();
-                progressed.set(p.isPlaying()&&p.getCurrentPosition()>=3000&&v!=null&&v.renderedOutputBufferCount>=45&&audio!=null&&audio.renderedOutputBufferCount>=35);
+                assertEquals(expectedChannel,((int[])field(a,"paneChannels"))[0]);
+                if(p.isPlaying()&&v!=null&&audio!=null){
+                    long position=p.getCurrentPosition();int vr=v.renderedOutputBufferCount,ar=audio.renderedOutputBufferCount;
+                    if(basePosition[0]<0||position<basePosition[0]||vr<baseVideo[0]||ar<baseAudio[0]){basePosition[0]=position;baseVideo[0]=vr;baseAudio[0]=ar;}
+                    progressed.set(position-basePosition[0]>=2000&&vr-baseVideo[0]>=45&&ar-baseAudio[0]>=35);
+                }
              });SystemClock.sleep(250);
           }
           assertTrue("Continuous AV decode failed after tune "+zap,progressed.get());

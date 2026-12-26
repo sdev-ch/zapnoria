@@ -37,3 +37,6 @@ First repair CI attempt: explicit FFmpeg install required on runner; old flag as
 
 ### Cast & Windows companion branch
 Candidate only. See [extension instructions and limits](../extension/README.md). New encrypted media-link action for Android Remote, Android receiver and Windows; Windows implements existing authenticated LAN controls and catalog. Browser extension explicit tab inspection and encrypted local handoff; no universal Chromecast, DRM or DNS bypass. Separate branch until critical playback repair passes. Physical QR, Chrome permission/firewall, cross-device playback and complete security acceptance pending.
+
+### Validation repair — 26 December 2026
+Aligned with main's four-group phone/TV matrix, including dedicated continuous HLS on both platforms, per-tune A/V decoder counter deltas and channel selection, and three bounded attempts only for infrastructure failures. TV first trial uses emulator 36.3.10 build 14472402, with alternate 16970787. No application crash or assertion accepted as a pass. Cast LAN tests retained. Landing adds explicit experimental Cast/Windows Remote section; not deployed from this branch. Physical playback and LAN acceptance still open.
