@@ -183,6 +183,13 @@ jobs:
             expected_tv: 'false'
             suite: player
             group: dual
+          - device: phone
+            api: 35
+            target: google_apis
+            arch: x86_64
+            expected_tv: 'false'
+            suite: player
+            group: hls
           - device: tv
             api: 34
             target: android-tv
@@ -204,6 +211,13 @@ jobs:
             expected_tv: 'true'
             suite: player
             group: dual
+          - device: tv
+            api: 34
+            target: android-tv
+            arch: x86
+            expected_tv: 'true'
+            suite: player
+            group: hls
           - device: remote
             api: 35
             target: google_apis

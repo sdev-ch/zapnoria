@@ -65,7 +65,8 @@ if [ "$suite" = player ] && [ "$group" != all ]; then
   selected=()
   for method in "${methods[@]}"; do
     case "$method" in
-      launchNativePlaybackAndRemoteDrawer|continuousAvHlsAfterZapping) partition=playback ;;
+      launchNativePlaybackAndRemoteDrawer) partition=playback ;;
+      continuousAvHlsAfterZapping) partition=hls ;;
       dualViewRendersBothLocalFixtures) partition=dual ;;
       *) partition=core ;;
     esac

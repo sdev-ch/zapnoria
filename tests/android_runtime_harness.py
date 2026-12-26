@@ -65,7 +65,7 @@ class RuntimeHarness(unittest.TestCase):
         _, _, log = self.run_gate('success')
         expected = [line.split()[1] for line in log.splitlines() if line.startswith('PASS ')]
         actual = []
-        for group in ('core', 'playback', 'dual'):
+        for group in ('core', 'playback', 'dual', 'hls'):
             result, state, log = self.run_gate('success', group=group)
             self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
             self.assertEqual(state, 'passed')
